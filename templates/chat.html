@@ -101,7 +101,7 @@ let favs = JSON.parse(localStorage.getItem('favs') || '[]');
 let comms = JSON.parse(localStorage.getItem('comms') || '["Whatsup Official Community"]');
 let recorder = null, audioChunks = new Array(), isRec = false, capturedPhoto = null;
 
-function fmtTime(ts){ return new Date(ts).toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit'}); }
+function fmtTime(ts){ return ts ? new Date(Number(ts)).toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit'}) : ''; }
 function handleBodyClick(e){ unlock(); let m=document.getElementById('top-menu'); if(m && !e.target.closest('.top-icons') && !e.target.closest('#top-menu')) m.style.display='none'; }
 function toggleMenu(e){ e.stopPropagation(); let m=document.getElementById('top-menu'); m.style.display=m.style.display==='block'?'none':'block'; }
 function menuAction(n){
