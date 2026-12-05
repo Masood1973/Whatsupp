@@ -35,22 +35,52 @@ with get_db() as conn:
         """)
         conn.commit()
 
-ICON_SVG = """<svg xmlns="http://w3.org" viewBox="0 0 512 512">
-<rect width="512" height="512" rx="115" fill="#25D366"/>
-<path d="M256 96c-88.4 0-160 67.2-160 150 0 33.4 11.7 64.3 31.4 89.2L104 416l86.6-22.3c20.5 7.9 42.6 12.3 65.4 12.3 88.4 0 160-67.2 160-150S344.4 96 256 96z" fill="#fff"/>
-<path d="M180 215l28 85 48-65 48 65 28-85" fill="none" stroke="#128C7E" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/>
-</svg>"""
+import zlib, struct
 
-@app.route("/icon.svg")
-def icon():
-    return Response(ICON_SVG, mimetype="image/svg+xml")
+def make_png(size):
+    # Green (#25D366) rounded app icon PNG generator
+    raw = bytearray()
+    c = size // 2
+    r_outer = (size * 0.36) ** 2
+    r_inner = (size * 0.22) ** 2
+    for y in range(size):
+        raw.append(0)
+        for x in range(size):
+            d = (x - c) ** 2 + (y - c) ** 2
+            if r_inner < d < r_outer:
+                raw.extend([255, 255, 255, 255])  # White ring
+            else:
+                raw.extend([37, 211, 102, 255])   # Whatsup Green
+    def chunk(tag, data):
+        return struct.pack("!I", len(data)) + tag + data + struct.pack("!I", zlib.crc32(tag + data))
+    ihdr = struct.pack("!IIBBBBB", size, size, 8, 6, 0, 0, 0)
+    return b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", ihdr) + chunk(b"IDAT", zlib.compress(bytes(raw))) + chunk(b"IEND", b"")
+
+@app.route("/icon-192.png")
+def icon192():
+    return Response(make_png(192), mimetype="image/png")
+
+@app.route("/icon-512.png")
+def icon512():
+    return Response(make_png(512), mimetype="image/png")
+
+@app.route("/sw.js")
+def sw():
+    return Response("self.addEventListener('fetch', function(e){});", mimetype="application/javascript")
 
 @app.route("/manifest.json")
 def manifest():
     return jsonify({
-        "name": "Whatsup", "short_name": "Whatsup", "start_url": "/",
-        "display": "standalone", "background_color": "#ffffff", "theme_color": "#25D366",
-        "icons": [{"src": "/icon.svg", "sizes": "512x512", "type": "image/svg+xml"}]
+        "name": "Whatsup",
+        "short_name": "Whatsup",
+        "start_url": "/",
+        "display": "standalone",
+        "background_color": "#ffffff",
+        "theme_color": "#25D366",
+        "icons": [
+            {"src": "/icon-192.png", "sizes": "192x192", "type": "image/png"},
+            {"src": "/icon-512.png", "sizes": "512x512", "type": "image/png"}
+        ]
     })
 
 def send_otp(email):
