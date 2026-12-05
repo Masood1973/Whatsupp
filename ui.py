@@ -87,3 +87,5 @@ CHAT_HTML = """<!DOCTYPE html>
 <script>const ME = "USER_PLACEHOLDER";</script>
 <script src="/static/script.js"></script>
 </body></html>"""
+<script src="/static/app1.js"></script>
+<script src="/static/app2.js"></script>
