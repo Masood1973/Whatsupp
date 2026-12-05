@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Whatsup</title>
+    <style>
+        body { font-family: sans-serif; background: #111b21; color: white; margin: 0; }
+        .header { background: #202c33; padding: 15px; display: flex; justify-content: space-between; align-items: center; }
+        .user-item { padding: 15px; border-bottom: 1px solid #202c33; cursor: pointer; }
+        #chat-box { display: none; flex-direction: column; height: 90vh; }
+        #messages { flex: 1; padding: 15px; overflow-y: auto; }
+        .msg { padding: 8px 12px; margin: 5px 0; border-radius: 8px; max-width: 70%; }
+        .me { background: #005c4b; margin-left: auto; }
+        .other { background: #202c33; }
+        .input-area { display: flex; padding: 10px; background: #202c33; }
+        input { flex: 1; padding: 10px; border-radius: 20px; border: none; }
+        button { margin-left: 8px; padding: 10px 15px; border-radius: 20px; border: none; background: #00a884; color: white; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <span id="title">Whatsup ({{ current_user }})</span>
+        <a href="/logout" style="color:#00a884; text-decoration:none;">Logout</a>
+    </div>
+
+    <div id="user-list"></div>
+
+    <div id="chat-box">
+        <div id="messages"></div>
+        <div class="input-area">
+            <input type="text" id="msg-input" placeholder="Message likhein...">
+            <button onclick="sendMsg()">Send</button>
+            <button onclick="closeChat()" style="background:#3b4a54;">Back</button>
+        </div>
+    </div>
+
+    <script>const ME = "{{ current_user }}";</script>
+    <script src="/static/script.js"></script>
+</body>
+</html>
