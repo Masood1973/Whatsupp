@@ -192,15 +192,22 @@ def status():
 
 @app.route("/api/calls", methods=["GET", "POST"])
 def calls():
-    if "user" not in session: return jsonify([])
+    if "user" not in session:
+        return jsonify([])
     me = session["user"]
     with get_db() as conn:
         with conn.cursor() as cur:
             if request.method == "POST":
-                cur.execute("INSERT INTO calls (caller, receiver, call_type) VALUES (%s, %s, %s)", (me, request.json.get("to"), request.json.get("type")))
+                cur.execute(
+                    "INSERT INTO calls (caller, receiver, call_type) VALUES (%s, %s, %s)",
+                    (me, request.json.get("to"), request.json.get("type"))
+                )
                 conn.commit()
                 return jsonify({"ok": 1})
-            cur.execute("SELECT caller, receiver, call_type, EXTRACT(EPOCH FROM created_at) * 1000 AS ts FROM calls WHERE caller=%s OR receiver=%s ORDER BY id DESC LIMIT 20", (me, me))
+            cur.execute(
+                "SELECT caller, receiver, call_type, EXTRACT(EPOCH FROM created_at) * 1000 AS ts FROM calls WHERE caller=%s OR receiver=%s ORDER BY id DESC LIMIT 20",
+                (me, me)
+            )
             return jsonify(cur.fetchall())
 
 @app.route("/logout")
@@ -209,4 +216,5 @@ def logout():
     return redirect("/")
 
 if __name__ == "__main__":
-app.run(host="0.0.0.0", port=5000)
+    app.run(host="0.0.0.0", port=5000)
+
