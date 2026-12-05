@@ -48,7 +48,7 @@ def make_png(size):
         raw.append(0)
         for x in range(size):
             d = (x - c) ** 2 + (y - c) ** 2
-            raw.extend([255, 255, 255, 255] if r_inner < d < r_outer else)
+        raw.extend([255, 255, 255, 255] if r_inner < d < r_outer else)
     def chunk(tag, data):
         return struct.pack("!I", len(data)) + tag + data + struct.pack("!I", zlib.crc32(tag + data))
     ihdr = struct.pack("!IIBBBBB", size, size, 8, 6, 0, 0, 0)
