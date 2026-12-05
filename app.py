@@ -1,12 +1,8 @@
+import os
 from flask import Flask, render_template_string
 from flask_socketio import SocketIO, send
 
-import os
-
-if __name__ == '__main__':
-    port = int(os.environ.get("PORT", 5000))
-    socketio.run(app, host='0.0.0.0', port=port, allow_unsafe_werkzeug=True)
-    app = Flask(__name__)
+app = Flask(__name__)
 app.config['SECRET_KEY'] = 'whatsup_secret_key_123'
 socketio = SocketIO(app, cors_allowed_origins="*")
 
@@ -105,5 +101,5 @@ def handle_message(data):
     send(data, broadcast=True)
 
 if __name__ == '__main__':
-    print("Whatsup server chal raha hai! Browser mein kholein: http://127.0.0.1:5000")
-    socketio.run(app, debug=True, allow_unsafe_werkzeug=True)
+    port = int(os.environ.get("PORT", 5000))
+    socketio.run(app, host='0.0.0.0', port=port, allow_unsafe_werkzeug=True)
