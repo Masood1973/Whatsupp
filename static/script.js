@@ -1,5 +1,10 @@
 let active = null, lastU = 0, lastM = 0, ctx = null, usersData = [], curFilter = 'all';
 let favs = JSON.parse(localStorage.getItem('favs') || '[]');
+let recorder = null, audioChunks = [], isRec = false;
+
+function fmtTime(ts) {
+    return new Date(ts).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+}
 
 function unlock() {
     if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)();
@@ -25,6 +30,12 @@ function toast(t) {
     e.innerText = t; e.style.display = 'block';
     ding();
     setTimeout(() => { e.style.display = 'none'; }, 3500);
+}
+
+function toggleBtn() {
+    let hasTxt = document.getElementById('minput').value.trim().length > 0;
+    document.getElementById('mic-btn').style.display = hasTxt ? 'none' : 'flex';
+    document.getElementById('send-btn').style.display = hasTxt ? 'flex' : 'none';
 }
 
 function switchTab(t, el) {
@@ -84,7 +95,7 @@ function loadStatus() {
         document.getElementById('status-list').innerHTML = s.length ? s.map(x => `
             <div class="user-item">
                 <div><b>⭕ ${x.username}</b><div style="font-size:14px;margin-top:4px">${x.text}</div></div>
-                <small style="color:#777">${x.time}</small>
+                <small style="color:#777">${fmtTime(x.ts)}</small>
             </div>`).join('') : '<p style="color:#777">Abhi koi status nahi hai.</p>';
     });
 }
@@ -112,7 +123,7 @@ function loadCalls() {
         document.getElementById('call-logs').innerHTML = c.map(x => `
             <div class="user-item">
                 <span>${x.call_type === 'Video' ? '📹' : '📞'} ${x.caller === ME ? 'Outgoing: ' + x.receiver : 'Incoming: ' + x.caller}</span>
-                <small style="color:#777">${x.time}</small>
+                <small style="color:#777">${fmtTime(x.ts)}</small>
             </div>`).join('');
     });
 }
@@ -148,15 +159,32 @@ function back() {
     loadUsers();
 }
 
+function renderMsgBody(x) {
+    if (x.msg_type === 'image') {
+        return `<img src="${x.file_data}" style="max-width:200px;border-radius:6px;display:block"><a class="dl-btn" href="${x.file_data}" download="${x.file_name || 'photo.png'}">⬇ Download Photo</a>`;
+    }
+    if (x.msg_type === 'audio') {
+        return `<audio controls src="${x.file_data}" style="max-width:210px;height:36px"></audio>`;
+    }
+    if (x.msg_type === 'file') {
+        return `<div>📄 <b>${x.file_name}</b></div><a class="dl-btn" href="${x.file_data}" download="${x.file_name}">⬇ Download File</a>`;
+    }
+    return x.text;
+}
+
 function loadMsgs() {
     if (!active) { loadUsers(); loadStatus(); return; }
     fetch('/api/messages/' + active).then(r => r.json()).then(m => {
         if (m.length > lastM && lastM > 0 && m[m.length - 1].sender !== ME) ding();
-        lastM = m.length;
-        document.getElementById('messages').innerHTML = m.map(x => {
-            let ticks = x.sender === ME ? `<span class="tick ${x.seen ? 'seen' : ''}">✓✓</span>` : '';
-            return `<div class="msg ${x.sender === ME ? 'me' : 'other'}">${x.text}${ticks}</div>`;
-        }).join('');
+        if (m.length !== lastM) {
+            lastM = m.length;
+            let box = document.getElementById('messages');
+            box.innerHTML = m.map(x => {
+                let ticks = x.sender === ME ? `<span class="tick ${x.seen ? 'seen' : ''}">✓✓</span>` : '';
+                return `<div class="msg ${x.sender === ME ? 'me' : 'other'}">${renderMsgBody(x)}${ticks}</div>`;
+            }).join('');
+            box.scrollTop = box.scrollHeight;
+        }
     });
 }
 
@@ -166,11 +194,62 @@ function send() {
     fetch('/api/messages/' + active, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ text: i.value })
-    }).then(() => { i.value = ''; loadMsgs(); });
+        body: JSON.stringify({ text: i.value, type: 'text' })
+    }).then(() => { i.value = ''; toggleBtn(); loadMsgs(); });
 }
 
+function sendFile(inp) {
+    let f = inp.files[0];
+    if (!f || !active) return;
+    let reader = new FileReader();
+    reader.onload = function(e) {
+        let type = f.type.startsWith('image/') ? 'image' : 'file';
+        fetch('/api/messages/' + active, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ type: type, file_data: e.target.result, file_name: f.name })
+        }).then(() => { inp.value = ''; loadMsgs(); });
+    };
+    reader.readAsDataURL(f);
+}
+
+async function toggleRec() {
+    let btn = document.getElementById('mic-btn');
+    if (!isRec) {
+        try {
+            let stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+            recorder = new MediaRecorder(stream);
+            audioChunks = [];
+            recorder.ondataavailable = e => audioChunks.push(e.data);
+            recorder.onstop = () => {
+                let blob = new Blob(audioChunks, { type: 'audio/webm' });
+                let reader = new FileReader();
+                reader.onload = e => {
+                    fetch('/api/messages/' + active, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ type: 'audio', file_data: e.target.result, file_name: 'voice.webm' })
+                    }).then(() => loadMsgs());
+                };
+                reader.readAsDataURL(blob);
+                stream.getTracks().forEach(t => t.stop());
+            };
+            recorder.start();
+            isRec = true;
+            btn.style.background = '#ef4444';
+            btn.innerText = '⏹';
+        } catch (err) {
+            alert('Mic permission allow karein!');
+        }
+    } else {
+        recorder.stop();
+        isRec = false;
+        btn.style.background = '#25D366';
+        btn.innerText = '🎤';
+    }
+}
+
+if ('serviceWorker' in navigator) { navigator.serviceWorker.register('/sw.js'); }
 setInterval(loadMsgs, 3000);
 loadUsers();
 loadStatus();
-if ('serviceWorker' in navigator) { navigator.serviceWorker.register('/sw.js'); }
