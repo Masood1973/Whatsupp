@@ -20,8 +20,10 @@ with get_db() as conn:
                 phone TEXT, username TEXT UNIQUE, password TEXT
             );
             CREATE TABLE IF NOT EXISTS messages (
-                id SERIAL PRIMARY KEY, sender TEXT, receiver TEXT, text TEXT
+                id SERIAL PRIMARY KEY, sender TEXT, receiver TEXT,
+                text TEXT, seen BOOLEAN DEFAULT FALSE
             );
+            ALTER TABLE messages ADD COLUMN IF NOT EXISTS seen BOOLEAN DEFAULT FALSE;
         """)
         conn.commit()
 
@@ -32,8 +34,8 @@ def send_otp(email):
     if mu and mp and email:
         try:
             msg = EmailMessage()
-            msg.set_content(f"Your WhatsApp OTP is: {otp}")
-            msg["Subject"], msg["From"], msg["To"] = "WhatsApp OTP", mu, email
+            msg.set_content(f"Your Whatsup OTP is: {otp}")
+            msg["Subject"], msg["From"], msg["To"] = "Whatsup OTP", mu, email
             with smtplib.SMTP_SSL("https://gmail.com", 465) as s:
                 s.login(mu, mp)
                 s.send_message(msg)
@@ -115,10 +117,15 @@ def chat():
 def get_users():
     if "user" not in session:
         return jsonify([])
+    me = session["user"]
     with get_db() as conn:
         with conn.cursor() as cur:
-            cur.execute("SELECT username FROM users_v2 WHERE username != %s", (session["user"],))
-            return jsonify([r["username"] for r in cur.fetchall()])
+            cur.execute("""
+                SELECT u.username,
+                (SELECT COUNT(*) FROM messages m WHERE m.sender = u.username AND m.receiver = %s AND m.seen = FALSE) AS unread
+                FROM users_v2 u WHERE u.username != %s
+            """, (me, me))
+            return jsonify(cur.fetchall())
 
 @app.route("/api/messages/<other>", methods=["GET", "POST"])
 def msgs(other):
@@ -128,12 +135,14 @@ def msgs(other):
     with get_db() as conn:
         with conn.cursor() as cur:
             if request.method == "POST":
-                cur.execute("INSERT INTO messages (sender, receiver, text) VALUES (%s, %s, %s)",
+                cur.execute("INSERT INTO messages (sender, receiver, text, seen) VALUES (%s, %s, %s, FALSE)",
                             (me, other, request.json.get("text")))
                 conn.commit()
                 return jsonify({"ok": 1})
+            cur.execute("UPDATE messages SET seen = TRUE WHERE sender = %s AND receiver = %s AND seen = FALSE", (other, me))
+            conn.commit()
             cur.execute(
-                "SELECT sender, text FROM messages WHERE (sender=%s AND receiver=%s) OR (sender=%s AND receiver=%s) ORDER BY id",
+                "SELECT sender, text, seen FROM messages WHERE (sender=%s AND receiver=%s) OR (sender=%s AND receiver=%s) ORDER BY id",
                 (me, other, other, me)
             )
             return jsonify(cur.fetchall())
