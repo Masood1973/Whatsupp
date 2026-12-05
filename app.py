@@ -353,10 +353,31 @@ APP_HTML = """<!DOCTYPE html>
         renderChats();
     });
 
-    function openAddModal() {
+        function openAddModal() {
         document.getElementById('addError').style.display = 'none';
         document.getElementById('contactQuery').value = '';
+        var listBox = document.getElementById('registeredUsersList');
+        listBox.innerHTML = '<div style="padding:10px; color:#667781; font-size:13px;">Loading users...</div>';
         document.getElementById('addModal').classList.add('open');
+
+        fetch('/api/all_users')
+            .then(function(res) { return res.json(); })
+            .then(function(users) {
+                listBox.innerHTML = '';
+                if (users.length === 0) {
+                    listBox.innerHTML = '<div style="padding:10px; color:#667781; font-size:13px;">Abhi koi aur user register nahi hua.</div>';
+                }
+                users.forEach(function(u) {
+                    var item = document.createElement('div');
+                    item.style.cssText = 'padding:10px; border-bottom:1px solid #f0f2f5; cursor:pointer; font-weight:600; color:#111b21; display:flex; align-items:center; gap:10px;';
+                    item.innerHTML = '<span style="width:30px; height:30px; border-radius:50%; background:#1ea952; color:#fff; display:inline-flex; align-items:center; justify-content:center; font-size:14px;">' + u.charAt(0).toUpperCase() + '</span>' + u;
+                    item.onclick = function() {
+                        document.getElementById('contactQuery').value = u;
+                        submitAddContact();
+                    };
+                    listBox.appendChild(item);
+                });
+            });
     }
 
     function closeAddModal() {
