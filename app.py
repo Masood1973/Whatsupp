@@ -35,7 +35,6 @@ with get_db() as conn:
         """)
         conn.commit()
 
-# Custom Whatsup App Icon (Green rounded bubble with 'W' & chat dot)
 ICON_SVG = """<svg xmlns="http://w3.org" viewBox="0 0 512 512">
 <rect width="512" height="512" rx="115" fill="#25D366"/>
 <path d="M256 96c-88.4 0-160 67.2-160 150 0 33.4 11.7 64.3 31.4 89.2L104 416l86.6-22.3c20.5 7.9 42.6 12.3 65.4 12.3 88.4 0 160-67.2 160-150S344.4 96 256 96z" fill="#fff"/>
@@ -49,12 +48,8 @@ def icon():
 @app.route("/manifest.json")
 def manifest():
     return jsonify({
-        "name": "Whatsup",
-        "short_name": "Whatsup",
-        "start_url": "/",
-        "display": "standalone",
-        "background_color": "#ffffff",
-        "theme_color": "#25D366",
+        "name": "Whatsup", "short_name": "Whatsup", "start_url": "/",
+        "display": "standalone", "background_color": "#ffffff", "theme_color": "#25D366",
         "icons": [{"src": "/icon.svg", "sizes": "512x512", "type": "image/svg+xml"}]
     })
 
@@ -77,9 +72,9 @@ def send_otp(email):
 
 def render_auth(tab="in", msg="", is_err=False, vals=None):
     v = vals or {}
-    html = AUTH_HTML
     box = f'<div class="{"err" if is_err else "msg"}">{msg}</div>' if msg else ""
-    html = html.replace("MSG_PLACEHOLDER", box).replace("TAB_IN", "active" if tab == "in" else "").replace("TAB_UP", "active" if tab == "up" else "")
+    html = AUTH_HTML.replace("MSG_PLACEHOLDER", box)
+    html = html.replace("TAB_IN", "active" if tab == "in" else "").replace("TAB_UP", "active" if tab == "up" else "")
     html = html.replace("DISP_IN", "block" if tab == "in" else "none").replace("DISP_UP", "block" if tab == "up" else "none")
     for k, key in [("VAL_IN_U","in_u"),("VAL_IN_P","in_p"),("VAL_NAME","name"),("VAL_EMAIL","email"),("VAL_PHONE","phone"),("VAL_UP_U","up_u"),("VAL_UP_P","up_p"),("VAL_UP_CP","up_cp")]:
         html = html.replace(k, v.get(key, ""))
