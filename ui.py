@@ -1,6 +1,6 @@
 AUTH_HTML = """<!DOCTYPE html>
 <html><head><meta name="viewport" content="width=device-width, initial-scale=1.0">
-<link rel="manifest" href="/manifest.json"><link rel="icon" href="/icon.svg"><meta name="theme-color" content="#25D366"><title>Whatsup</title><style>
+<link rel="manifest" href="/manifest.json"><link rel="icon" href="/icon-192.png"><meta name="theme-color" content="#25D366"><title>Whatsup</title><style>
 *{box-sizing:border-box;font-family:sans-serif}body{margin:0;background:#f0f2f5;display:flex;justify-content:center;align-items:center;min-height:100vh;padding:15px}
 .box{background:#fff;padding:20px;border-radius:14px;width:100%;max-width:350px;box-shadow:0 2px 10px rgba(0,0,0,0.1)}h2{color:#25D366;text-align:center;margin:0 0 12px}
 .tabs{display:flex;margin-bottom:12px;border-bottom:2px solid #eee}.tab{flex:1;text-align:center;padding:8px;font-weight:bold;color:#667781;cursor:pointer}.tab.active{color:#25D366;border-bottom:2px solid #25D366}
@@ -19,7 +19,7 @@ input{width:100%;padding:10px;margin:5px 0;border:1px solid #ccc;border-radius:8
 
 CHAT_HTML = """<!DOCTYPE html>
 <html><head><meta name="viewport" content="width=device-width, initial-scale=1.0">
-<link rel="manifest" href="/manifest.json"><link rel="icon" href="/icon.svg"><meta name="theme-color" content="#25D366"><title>Whatsup</title><style>
+<link rel="manifest" href="/manifest.json"><link rel="icon" href="/icon-192.png"><meta name="theme-color" content="#25D366"><title>Whatsup</title><style>
 *{box-sizing:border-box;font-family:sans-serif}body{margin:0;background:#fff;height:100vh;display:flex;flex-direction:column}
 .header{padding:14px 16px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #eee}.logo{color:#25D366;font-size:22px;font-weight:bold}
 .chips{display:flex;gap:8px;padding:10px 16px}.chip{background:#f0f2f5;padding:6px 14px;border-radius:20px;font-size:13px;cursor:pointer}.chip.active{background:#d9fdd3;color:#15803d;font-weight:bold}
@@ -32,8 +32,12 @@ CHAT_HTML = """<!DOCTYPE html>
 #modal,#call-modal{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.5);justify-content:center;align-items:center;z-index:99}
 .mbox{background:#fff;padding:20px;border-radius:12px;width:85%;max-width:300px;text-align:center}.mbox input{width:100%;padding:10px;margin:10px 0;border:1px solid #ccc;border-radius:6px}
 #chat-box{display:none;flex-direction:column;height:100vh;background:#efeae2;z-index:50}#messages{flex:1;padding:12px;overflow-y:auto;display:flex;flex-direction:column}
-.msg{padding:8px 12px;margin:4px 0;border-radius:8px;max-width:75%}.me{background:#d9fdd3;align-self:flex-end}.other{background:#fff;align-self:flex-start}
-.tick{font-size:12px;margin-left:6px;color:#8696a0;font-weight:bold}.tick.seen{color:#53bdeb}.inp{display:flex;padding:8px;background:#f0f2f5;gap:8px}.inp input{flex:1;padding:10px;border-radius:20px;border:none}
+.msg{padding:8px 12px;margin:4px 0;border-radius:8px;max-width:78%;word-wrap:break-word}.me{background:#d9fdd3;align-self:flex-end}.other{background:#fff;align-self:flex-start}
+.tick{font-size:12px;margin-left:6px;color:#8696a0;font-weight:bold}.tick.seen{color:#53bdeb}
+.inp{display:flex;padding:8px;background:#f0f2f5;gap:6px;align-items:center}
+.inp input[type=text]{flex:1;padding:10px 14px;border-radius:20px;border:none;outline:none}
+.cbtn{width:40px;height:40px;border-radius:50%;border:none;background:#25D366;color:#fff;font-size:17px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.dl-btn{display:inline-block;margin-top:5px;padding:4px 10px;background:#128C7E;color:#fff;text-decoration:none;border-radius:12px;font-size:12px}
 #toast{display:none;position:fixed;top:12px;left:50%;transform:translateX(-50%);background:#111b21;color:#fff;padding:10px 18px;border-radius:20px;font-size:13px;z-index:999}
 </style></head><body onclick="unlock()"><div id="toast"></div>
 <div id="home" style="display:flex;flex-direction:column;height:100vh">
@@ -52,7 +56,7 @@ CHAT_HTML = """<!DOCTYPE html>
       <input id="st-input" placeholder="Apna status likhein..." style="flex:1;padding:10px;border:1px solid #ccc;border-radius:20px">
       <button onclick="postStatus()" style="background:#25D366;color:#fff;border:none;padding:0 16px;border-radius:20px;font-weight:bold">Post</button>
     </div>
-    <h4 style="margin:6px 0;color:#54656f">Recent Updates</h4>
+    <h4 style="margin:6px 0;color:#54656f">Recent Updates (24h)</h4>
     <div id="status-list"></div>
   </div>
   <div id="tab-calls" class="list-area" style="display:none;padding:12px">
@@ -69,7 +73,17 @@ CHAT_HTML = """<!DOCTYPE html>
 </div>
 <div id="modal"><div class="mbox"><h3>Nayi Chat</h3><input id="new-u" placeholder="Username likhein"><button onclick="document.getElementById('modal').style.display='none'">Cancel</button><button onclick="startChat()" style="background:#25D366;color:#fff;border:none;padding:8px 14px;border-radius:6px">Chat</button></div></div>
 <div id="call-modal"><div class="mbox" style="background:#111b21;color:#fff"><div style="font-size:40px">📞</div><h3 id="calling-name">Calling...</h3><p style="color:#25D366">Ringing...</p><button onclick="document.getElementById('call-modal').style.display='none'" style="background:#ef4444;color:#fff;border:none;padding:10px 24px;border-radius:24px;font-weight:bold">End Call</button></div></div>
-<div id="chat-box"><div class="header"><span onclick="back()" style="font-size:20px;cursor:pointer">←</span><strong id="ctitle"></strong><span onclick="makeCall(active,'Audio')" style="font-size:20px;cursor:pointer">📞</span></div><div id="messages"></div><div class="inp"><input id="minput" placeholder="Message"><button onclick="send()" style="background:#25D366;color:#fff;border:none;border-radius:50%;width:40px">➤</button></div></div>
+<div id="chat-box">
+  <div class="header"><span onclick="back()" style="font-size:20px;cursor:pointer">←</span><strong id="ctitle"></strong><span onclick="makeCall(active,'Audio')" style="font-size:20px;cursor:pointer">📞</span></div>
+  <div id="messages"></div>
+  <div class="inp">
+    <input type="file" id="file-inp" style="display:none" onchange="sendFile(this)">
+    <button class="cbtn" style="background:#54656f" onclick="document.getElementById('file-inp').click()">📎</button>
+    <input type="text" id="minput" placeholder="Message" oninput="toggleBtn()">
+    <button id="mic-btn" class="cbtn" onclick="toggleRec()">🎤</button>
+    <button id="send-btn" class="cbtn" style="display:none" onclick="send()">➤</button>
+  </div>
+</div>
 <script>const ME = "USER_PLACEHOLDER";</script>
 <script src="/static/script.js"></script>
 </body></html>"""
