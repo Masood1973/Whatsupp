@@ -183,16 +183,17 @@ def msgs(other):
             cur.execute("SELECT sender, text, seen FROM messages WHERE (sender=%s AND receiver=%s) OR (sender=%s AND receiver=%s) ORDER BY id", (me, other, other, me))
             return jsonify(cur.fetchall())
 
+
 @app.route("/api/status", methods=["GET", "POST"])
 def status():
     if "user" not in session: return jsonify([])
     me = session["user"]
     with get_db() as conn:
         with conn.cursor() as cur:
+            cur.execute("DELETE FROM statuses WHERE created_at < NOW() - INTERVAL '24 hours'")
             if request.method == "POST":
                 cur.execute("INSERT INTO statuses (username, text) VALUES (%s, %s)", (me, request.json.get("text")))
-                conn.commit()
-                return jsonify({"ok": 1})
+            conn.commit()
             cur.execute("SELECT username, text, to_char(created_at, 'HH24:MI') as time FROM statuses ORDER BY id DESC LIMIT 30")
             return jsonify(cur.fetchall())
 
