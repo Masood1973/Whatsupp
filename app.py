@@ -446,7 +446,7 @@ def signup():
         conn.close()
         session['username'] = username
         return redirect(url_for('home'))
-    except psycopg2.IntegrityError:
+    except psycopg.IntegrityError:
         return render_template_string(AUTH_HTML, error="Username or Email already exists.")
 
 @app.route('/login', methods=['POST'])
