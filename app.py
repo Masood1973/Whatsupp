@@ -486,6 +486,19 @@ def logout():
     session.clear()
     return redirect(url_for('home'))
 
+@app.route('/api/all_users')
+def all_users():
+    if 'username' not in session:
+        return jsonify([])
+    me = session['username']
+    conn = get_db()
+    c = conn.cursor()
+    c.execute("SELECT username FROM users WHERE username != %s ORDER BY username ASC", (me,))
+    rows = c.fetchall()
+    c.close()
+    conn.close()
+    return jsonify([r[0] for r in rows])
+
 @app.route('/api/add_contact', methods=['POST'])
 def add_contact():
     if 'username' not in session:
@@ -499,19 +512,19 @@ def add_contact():
     if not target:
         c.close()
         conn.close()
-        return jsonify({"error": "User not found! Pehle friend ka account Sign Up karwayein."})
+        return jsonify({"error": "User not found!"})
     target_user = target[0]
     if target_user == me:
         c.close()
         conn.close()
-        return jsonify({"error": "Aap apna khud ka naam add nahi kar sakte."})
+        return jsonify({"error": "Aap khud ko add nahi kar sakte."})
     c.execute("INSERT INTO contacts (owner, contact_username) VALUES (%s, %s) ON CONFLICT DO NOTHING", (me, target_user))
     c.execute("INSERT INTO contacts (owner, contact_username) VALUES (%s, %s) ON CONFLICT DO NOTHING", (target_user, me))
     conn.commit()
     c.close()
     conn.close()
     return jsonify({"username": target_user})
-
+    
 @app.route('/api/messages/<peer>')
 def get_messages(peer):
     if 'username' not in session:
