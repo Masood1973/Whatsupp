@@ -1,13 +1,12 @@
 import os, random, smtplib, zlib, struct
 from email.message import EmailMessage
-from flask import Flask, request, redirect, session, jsonify, Response
+from flask import Flask, render_template, request, redirect, session, jsonify, Response
 import psycopg
 from psycopg.rows import dict_row
-from ui import AUTH_HTML, CHAT_HTML
 
 app = Flask(__name__)
 app.secret_key = "whatsup_otp_secret_99"
-app.config["MAX_CONTENT_LENGTH"] = 16 * 1024 * 1024  # 16MB max upload
+app.config["MAX_CONTENT_LENGTH"] = 16 * 1024 * 1024
 DATABASE_URL = os.environ.get("DATABASE_URL")
 
 def get_db():
@@ -33,22 +32,18 @@ with get_db() as conn:
                 id SERIAL PRIMARY KEY, caller TEXT, receiver TEXT,
                 call_type TEXT, created_at TIMESTAMP DEFAULT NOW()
             );
-            ALTER TABLE messages ADD COLUMN IF NOT EXISTS seen BOOLEAN DEFAULT FALSE;
-            ALTER TABLE messages ADD COLUMN IF NOT EXISTS msg_type TEXT DEFAULT 'text';
-            ALTER TABLE messages ADD COLUMN IF NOT EXISTS file_data TEXT;
-            ALTER TABLE messages ADD COLUMN IF NOT EXISTS file_name TEXT;
         """)
         conn.commit()
 
 def make_png(size):
     raw = bytearray()
     c = size // 2
-    r_outer, r_inner = (size * 0.36) ** 2, (size * 0.22) ** 2
+    r_out, r_in = (size * 0.36) ** 2, (size * 0.22) ** 2
     for y in range(size):
         raw.append(0)
         for x in range(size):
             d = (x - c) ** 2 + (y - c) ** 2
-        raw.extend(b"\xff\xff\xff\xff" if r_inner < d < r_outer else b"\x25\xd3\x66\xff")
+            raw.extend(b"\xff\xff\xff\xff" if r_in < d < r_out else b"\x25\xd3\x66\xff")
     def chunk(tag, data):
         return struct.pack("!I", len(data)) + tag + data + struct.pack("!I", zlib.crc32(tag + data))
     ihdr = struct.pack("!IIBBBBB", size, size, 8, 6, 0, 0, 0)
@@ -91,59 +86,52 @@ def send_otp(email):
             pass
     return f"Demo OTP: {otp}"
 
-def render_auth(tab="in", msg="", is_err=False, vals=None):
-    v = vals or {}
-    box = f'<div class="{"err" if is_err else "msg"}">{msg}</div>' if msg else ""
-    html = AUTH_HTML.replace("MSG_PLACEHOLDER", box)
-    html = html.replace("TAB_IN", "active" if tab == "in" else "").replace("TAB_UP", "active" if tab == "up" else "")
-    html = html.replace("DISP_IN", "block" if tab == "in" else "none").replace("DISP_UP", "block" if tab == "up" else "none")
-    for k, key in [("VAL_IN_U","in_u"),("VAL_IN_P","in_p"),("VAL_NAME","name"),("VAL_EMAIL","email"),("VAL_PHONE","phone"),("VAL_UP_U","up_u"),("VAL_UP_P","up_p"),("VAL_UP_CP","up_cp")]:
-        html = html.replace(k, v.get(key, ""))
-    return html
-
 @app.route("/", methods=["GET", "POST"])
 def index():
     if "user" in session: return redirect("/chat")
+    tab, msg, is_err, vals = "in", "", False, {}
     if request.method == "POST":
         ftype, step = request.form.get("form_type"), request.form.get("step")
         if ftype == "signup":
-            fields = [("name","name"),("email","email"),("phone","phone"),("up_u","username"),("up_p","password"),("up_cp","confirm_password")]
-            vals = {k: request.form.get(f, "").strip() for k, f in fields}
-            if vals["up_p"] != vals["up_cp"]:
-                return render_auth("up", "Passwords match nahi kar rahe!", True, vals)
-            if step == "send_otp":
-                return render_auth("up", send_otp(vals["email"]), False, vals)
-            if step == "verify":
+            tab = "up"
+            vals = {k: request.form.get(k, "").strip() for k in ["name","email","phone","username","password","confirm_password"]}
+            if vals["password"] != vals["confirm_password"]:
+                msg, is_err = "Passwords match nahi kar rahe!", True
+            elif step == "send_otp":
+                msg = send_otp(vals["email"])
+            elif step == "verify":
                 if request.form.get("otp", "").strip() != session.get("otp"):
-                    return render_auth("up", "Ghalat OTP!", True, vals)
-                with get_db() as conn:
-                    with conn.cursor() as cur:
-                        cur.execute("INSERT INTO users_v2 (name, email, phone, username, password) VALUES (%s,%s,%s,%s,%s) ON CONFLICT DO NOTHING",
-                                    (vals["name"], vals["email"], vals["phone"], vals["up_u"], vals["up_p"]))
-                        conn.commit()
-                session["user"] = vals["up_u"]
-                return redirect("/chat")
-        if ftype == "signin":
+                    msg, is_err = "Ghalat OTP!", True
+                else:
+                    with get_db() as conn:
+                        with conn.cursor() as cur:
+                            cur.execute("INSERT INTO users_v2 (name, email, phone, username, password) VALUES (%s,%s,%s,%s,%s) ON CONFLICT DO NOTHING",
+                                        (vals["name"], vals["email"], vals["phone"], vals["username"], vals["password"]))
+                            conn.commit()
+                    session["user"] = vals["username"]
+                    return redirect("/chat")
+        elif ftype == "signin":
             vals = {"in_u": request.form.get("username","").strip(), "in_p": request.form.get("password","").strip()}
             with get_db() as conn:
                 with conn.cursor() as cur:
                     cur.execute("SELECT * FROM users_v2 WHERE username=%s AND password=%s", (vals["in_u"], vals["in_p"]))
                     user = cur.fetchone()
             if not user:
-                return render_auth("in", "Username ya Password ghalat hai!", True, vals)
-            if step == "send_otp":
-                return render_auth("in", send_otp(user["email"]), False, vals)
-            if step == "verify":
+                msg, is_err = "Username ya Password ghalat hai!", True
+            elif step == "send_otp":
+                msg = send_otp(user["email"])
+            elif step == "verify":
                 if request.form.get("otp", "").strip() != session.get("otp"):
-                    return render_auth("in", "Ghalat OTP!", True, vals)
-                session["user"] = vals["in_u"]
-                return redirect("/chat")
-    return render_auth("in")
+                    msg, is_err = "Ghalat OTP!", True
+                else:
+                    session["user"] = vals["in_u"]
+                    return redirect("/chat")
+    return render_template("login.html", tab=tab, msg=msg, is_err=is_err, v=vals)
 
 @app.route("/chat")
 def chat():
     if "user" not in session: return redirect("/")
-    return CHAT_HTML.replace("USER_PLACEHOLDER", session["user"])
+    return render_template("chat.html", me=session["user"])
 
 @app.route("/api/users")
 def get_users():
@@ -166,10 +154,8 @@ def msgs(other):
         with conn.cursor() as cur:
             if request.method == "POST":
                 d = request.json
-                cur.execute(
-                    "INSERT INTO messages (sender, receiver, text, seen, msg_type, file_data, file_name) VALUES (%s,%s,%s,FALSE,%s,%s,%s)",
-                    (me, other, d.get("text", ""), d.get("type", "text"), d.get("file_data", ""), d.get("file_name", ""))
-                )
+                cur.execute("INSERT INTO messages (sender, receiver, text, seen, msg_type, file_data, file_name) VALUES (%s,%s,%s,FALSE,%s,%s,%s)",
+                            (me, other, d.get("text", ""), d.get("type", "text"), d.get("file_data", ""), d.get("file_name", "")))
                 conn.commit()
                 return jsonify({"ok": 1})
             cur.execute("UPDATE messages SET seen = TRUE WHERE sender = %s AND receiver = %s AND seen = FALSE", (other, me))
@@ -192,22 +178,15 @@ def status():
 
 @app.route("/api/calls", methods=["GET", "POST"])
 def calls():
-    if "user" not in session:
-        return jsonify([])
+    if "user" not in session: return jsonify([])
     me = session["user"]
     with get_db() as conn:
         with conn.cursor() as cur:
             if request.method == "POST":
-                cur.execute(
-                    "INSERT INTO calls (caller, receiver, call_type) VALUES (%s, %s, %s)",
-                    (me, request.json.get("to"), request.json.get("type"))
-                )
+                cur.execute("INSERT INTO calls (caller, receiver, call_type) VALUES (%s, %s, %s)", (me, request.json.get("to"), request.json.get("type")))
                 conn.commit()
                 return jsonify({"ok": 1})
-            cur.execute(
-                "SELECT caller, receiver, call_type, EXTRACT(EPOCH FROM created_at) * 1000 AS ts FROM calls WHERE caller=%s OR receiver=%s ORDER BY id DESC LIMIT 20",
-                (me, me)
-            )
+            cur.execute("SELECT caller, receiver, call_type, EXTRACT(EPOCH FROM created_at) * 1000 AS ts FROM calls WHERE caller=%s OR receiver=%s ORDER BY id DESC LIMIT 20", (me, me))
             return jsonify(cur.fetchall())
 
 @app.route("/logout")
@@ -217,4 +196,3 @@ def logout():
 
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=5000)
-
