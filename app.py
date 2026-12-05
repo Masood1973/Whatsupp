@@ -4,14 +4,13 @@ import psycopg
 from psycopg.rows import dict_row
 
 app = Flask(__name__)
-app.secret_key = "whatsup_secret_key"
+app.secret_key = "whatsup_new_secret_key_99"
 
 DATABASE_URL = os.environ.get("DATABASE_URL")
 
 def get_db():
     return psycopg.connect(DATABASE_URL, row_factory=dict_row)
-    
-# Database tables khud banane ke liye
+
 with get_db() as conn:
     with conn.cursor() as cur:
         cur.execute("""
@@ -31,13 +30,10 @@ with get_db() as conn:
 
 @app.route("/", methods=["GET", "POST"])
 def login():
-    if "user" in session:
-        return redirect("/chat")
     if request.method == "POST":
         username = request.form["username"].strip()
         password = request.form["password"].strip()
         action = request.form["action"]
-        
         with get_db() as conn:
             with conn.cursor() as cur:
                 if action == "register":
@@ -86,7 +82,7 @@ def messages(other_user):
 
 @app.route("/logout")
 def logout():
-    session.pop("user", None)
+    session.clear()
     return redirect("/")
 
 if __name__ == "__main__":
