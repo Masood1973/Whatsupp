@@ -173,3 +173,4 @@ function send() {
 setInterval(loadMsgs, 3000);
 loadUsers();
 loadStatus();
+if ('serviceWorker' in navigator) { navigator.serviceWorker.register('/sw.js'); }
