@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Whatsup Login</title>
+    <style>
+        body { font-family: sans-serif; background: #111b21; color: white; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; }
+        .box { background: #202c33; padding: 25px; border-radius: 10px; width: 85%; max-width: 320px; text-align: center; }
+        input { width: 90%; padding: 12px; margin: 10px 0; border-radius: 5px; border: none; }
+        button { width: 45%; padding: 10px; margin-top: 10px; border: none; border-radius: 5px; background: #00a884; color: white; font-weight: bold; }
+    </style>
+</head>
+<body>
+    <div class="box">
+        <h2>Whatsup</h2>
+        <form method="POST">
+            <input type="text" name="username" placeholder="Username" required>
+            <input type="password" name="password" placeholder="Password" required>
+            <button type="submit" name="action" value="login">Login</button>
+            <button type="submit" name="action" value="register" style="background:#3b4a54;">Sign Up</button>
+        </form>
+    </div>
+</body>
+</html>
