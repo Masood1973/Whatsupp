@@ -1,7 +1,7 @@
 import os
 from flask import Flask, render_template, request, redirect, session, jsonify
-import psycopg2
-from psycopg2.extras import RealDictCursor
+import psycopg
+from psycopg.rows import dict_row
 
 app = Flask(__name__)
 app.secret_key = "whatsup_secret_key"
@@ -9,8 +9,8 @@ app.secret_key = "whatsup_secret_key"
 DATABASE_URL = os.environ.get("DATABASE_URL")
 
 def get_db():
-    return psycopg2.connect(DATABASE_URL, cursor_factory=RealDictCursor)
-
+    return psycopg.connect(DATABASE_URL, row_factory=dict_row)
+    
 # Database tables khud banane ke liye
 with get_db() as conn:
     with conn.cursor() as cur:
