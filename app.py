@@ -165,7 +165,7 @@ APP_HTML = """<!DOCTYPE html>
     <div id="tab-updates" class="tab-screen"><i class="fa-regular fa-circle-dot" style="font-size:48px; color:#1ea952;"></i><h3>Updates</h3><p>No status updates right now.</p></div>
     <div id="tab-communities" class="tab-screen"><i class="fa-solid fa-users" style="font-size:48px; color:#1ea952;"></i><h3>Communities</h3><p>Manage your communities here.</p></div>
     <div id="tab-calls" class="tab-screen"><i class="fa-solid fa-phone" style="font-size:48px; color:#1ea952;"></i><h3>Calls</h3><p>No recent calls.</p></div>
-    <button class="fab" onclick="openAddModal()" title="Add Contact"><i class="fa-solid fa-comment-medical"></i></button>
+    <button class="fab" onclick="openAddModal()" title="Add Contact" style="font-size:32px; font-weight:bold;">+</button>
     <div class="bottom-nav">
         <div class="nav-item active" onclick="switchTab('chats', this)"><div class="nav-icon-wrap"><i class="fa-solid fa-message"></i><span class="nav-badge" id="navBadge" style="display:none;">0</span></div><span>Chats</span></div>
         <div class="nav-item" onclick="switchTab('updates', this)"><div class="nav-icon-wrap"><i class="fa-regular fa-circle-dot"></i></div><span>Updates</span></div>
@@ -463,15 +463,15 @@ def add_contact():
     query = request.json.get('query', '').strip()
     conn = sqlite3.connect(DB_NAME)
     c = conn.cursor()
-    c.execute("SELECT username FROM users WHERE username = ? OR email = ?", (query, query.lower()))
+    c.execute("SELECT username FROM users WHERE LOWER(username) = ? OR LOWER(email) = ?", (query.lower(), query.lower()))
     target = c.fetchone()
     if not target:
         conn.close()
-        return jsonify({"error": "User not found! Ask your friend to Sign Up first."})
+        return jsonify({"error": "User not found! Pehle friend ka account Sign Up karwayein."})
     target_user = target[0]
     if target_user == me:
         conn.close()
-        return jsonify({"error": "You cannot add yourself."})
+        return jsonify({"error": "Aap apna khud ka naam add nahi kar sakte."})
     c.execute("INSERT OR IGNORE INTO contacts (owner, contact_username) VALUES (?, ?)", (me, target_user))
     c.execute("INSERT OR IGNORE INTO contacts (owner, contact_username) VALUES (?, ?)", (target_user, me))
     conn.commit()
