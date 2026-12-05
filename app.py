@@ -1,4 +1,4 @@
-import os, random, smtplib
+import os, random, smtplib, zlib, struct
 from email.message import EmailMessage
 from flask import Flask, request, redirect, session, jsonify, Response
 import psycopg
@@ -7,6 +7,7 @@ from ui import AUTH_HTML, CHAT_HTML
 
 app = Flask(__name__)
 app.secret_key = "whatsup_otp_secret_99"
+app.config["MAX_CONTENT_LENGTH"] = 16 * 1024 * 1024  # 16MB max upload
 DATABASE_URL = os.environ.get("DATABASE_URL")
 
 def get_db():
@@ -21,7 +22,8 @@ with get_db() as conn:
             );
             CREATE TABLE IF NOT EXISTS messages (
                 id SERIAL PRIMARY KEY, sender TEXT, receiver TEXT,
-                text TEXT, seen BOOLEAN DEFAULT FALSE
+                text TEXT, seen BOOLEAN DEFAULT FALSE,
+                msg_type TEXT DEFAULT 'text', file_data TEXT, file_name TEXT
             );
             CREATE TABLE IF NOT EXISTS statuses (
                 id SERIAL PRIMARY KEY, username TEXT, text TEXT,
@@ -32,51 +34,40 @@ with get_db() as conn:
                 call_type TEXT, created_at TIMESTAMP DEFAULT NOW()
             );
             ALTER TABLE messages ADD COLUMN IF NOT EXISTS seen BOOLEAN DEFAULT FALSE;
+            ALTER TABLE messages ADD COLUMN IF NOT EXISTS msg_type TEXT DEFAULT 'text';
+            ALTER TABLE messages ADD COLUMN IF NOT EXISTS file_data TEXT;
+            ALTER TABLE messages ADD COLUMN IF NOT EXISTS file_name TEXT;
         """)
         conn.commit()
 
-import zlib, struct
-
 def make_png(size):
-    # Green (#25D366) rounded app icon PNG generator
     raw = bytearray()
     c = size // 2
-    r_outer = (size * 0.36) ** 2
-    r_inner = (size * 0.22) ** 2
+    r_outer, r_inner = (size * 0.36) ** 2, (size * 0.22) ** 2
     for y in range(size):
         raw.append(0)
         for x in range(size):
             d = (x - c) ** 2 + (y - c) ** 2
-            if r_inner < d < r_outer:
-                raw.extend([255, 255, 255, 255])  # White ring
-            else:
-                raw.extend([37, 211, 102, 255])   # Whatsup Green
+            raw.extend([255, 255, 255, 255] if r_inner < d < r_outer else)
     def chunk(tag, data):
         return struct.pack("!I", len(data)) + tag + data + struct.pack("!I", zlib.crc32(tag + data))
     ihdr = struct.pack("!IIBBBBB", size, size, 8, 6, 0, 0, 0)
     return b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", ihdr) + chunk(b"IDAT", zlib.compress(bytes(raw))) + chunk(b"IEND", b"")
 
 @app.route("/icon-192.png")
-def icon192():
-    return Response(make_png(192), mimetype="image/png")
+def icon192(): return Response(make_png(192), mimetype="image/png")
 
 @app.route("/icon-512.png")
-def icon512():
-    return Response(make_png(512), mimetype="image/png")
+def icon512(): return Response(make_png(512), mimetype="image/png")
 
 @app.route("/sw.js")
-def sw():
-    return Response("self.addEventListener('fetch', function(e){});", mimetype="application/javascript")
+def sw(): return Response("self.addEventListener('fetch', function(e){});", mimetype="application/javascript")
 
 @app.route("/manifest.json")
 def manifest():
     return jsonify({
-        "name": "Whatsup",
-        "short_name": "Whatsup",
-        "start_url": "/",
-        "display": "standalone",
-        "background_color": "#ffffff",
-        "theme_color": "#25D366",
+        "name": "Whatsup", "short_name": "Whatsup", "start_url": "/",
+        "display": "standalone", "background_color": "#ffffff", "theme_color": "#25D366",
         "icons": [
             {"src": "/icon-192.png", "sizes": "192x192", "type": "image/png"},
             {"src": "/icon-512.png", "sizes": "512x512", "type": "image/png"}
@@ -112,8 +103,7 @@ def render_auth(tab="in", msg="", is_err=False, vals=None):
 
 @app.route("/", methods=["GET", "POST"])
 def index():
-    if "user" in session:
-        return redirect("/chat")
+    if "user" in session: return redirect("/chat")
     if request.method == "POST":
         ftype, step = request.form.get("form_type"), request.form.get("step")
         if ftype == "signup":
@@ -175,14 +165,17 @@ def msgs(other):
     with get_db() as conn:
         with conn.cursor() as cur:
             if request.method == "POST":
-                cur.execute("INSERT INTO messages (sender, receiver, text, seen) VALUES (%s, %s, %s, FALSE)", (me, other, request.json.get("text")))
+                d = request.json
+                cur.execute(
+                    "INSERT INTO messages (sender, receiver, text, seen, msg_type, file_data, file_name) VALUES (%s,%s,%s,FALSE,%s,%s,%s)",
+                    (me, other, d.get("text", ""), d.get("type", "text"), d.get("file_data", ""), d.get("file_name", ""))
+                )
                 conn.commit()
                 return jsonify({"ok": 1})
             cur.execute("UPDATE messages SET seen = TRUE WHERE sender = %s AND receiver = %s AND seen = FALSE", (other, me))
             conn.commit()
-            cur.execute("SELECT sender, text, seen FROM messages WHERE (sender=%s AND receiver=%s) OR (sender=%s AND receiver=%s) ORDER BY id", (me, other, other, me))
+            cur.execute("SELECT sender, text, seen, msg_type, file_data, file_name FROM messages WHERE (sender=%s AND receiver=%s) OR (sender=%s AND receiver=%s) ORDER BY id", (me, other, other, me))
             return jsonify(cur.fetchall())
-
 
 @app.route("/api/status", methods=["GET", "POST"])
 def status():
@@ -194,7 +187,7 @@ def status():
             if request.method == "POST":
                 cur.execute("INSERT INTO statuses (username, text) VALUES (%s, %s)", (me, request.json.get("text")))
             conn.commit()
-            cur.execute("SELECT username, text, to_char(created_at, 'HH24:MI') as time FROM statuses ORDER BY id DESC LIMIT 30")
+            cur.execute("SELECT username, text, EXTRACT(EPOCH FROM created_at) * 1000 AS ts FROM statuses ORDER BY id DESC LIMIT 30")
             return jsonify(cur.fetchall())
 
 @app.route("/api/calls", methods=["GET", "POST"])
@@ -207,7 +200,7 @@ def calls():
                 cur.execute("INSERT INTO calls (caller, receiver, call_type) VALUES (%s, %s, %s)", (me, request.json.get("to"), request.json.get("type")))
                 conn.commit()
                 return jsonify({"ok": 1})
-            cur.execute("SELECT caller, receiver, call_type, to_char(created_at, 'DD Mon HH24:MI') as time FROM calls WHERE caller=%s OR receiver=%s ORDER BY id DESC LIMIT 20", (me, me))
+            cur.execute("SELECT caller, receiver, call_type, EXTRACT(EPOCH FROM created_at) * 1000 AS ts FROM calls WHERE caller=%s OR receiver=%s ORDER BY id DESC LIMIT 20", (me, me))
             return jsonify(cur.fetchall())
 
 @app.route("/logout")
@@ -216,4 +209,4 @@ def logout():
     return redirect("/")
 
 if __name__ == "__main__":
-    app.run(host="0.0.0.0", port=5000)
+app.run(host="0.0.0.0", port=5000)
