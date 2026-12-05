@@ -1,5 +1,5 @@
 import os
-import sqlite3
+import psycopg2
 from flask import Flask, render_template_string, request, redirect, url_for, session, jsonify
 from flask_socketio import SocketIO, emit, join_room
 from werkzeug.security import generate_password_hash, check_password_hash
@@ -8,18 +8,44 @@ app = Flask(__name__)
 app.config['SECRET_KEY'] = 'whatsup_private_secret_key_786'
 socketio = SocketIO(app, cors_allowed_origins="*", async_mode='threading')
 
-DB_NAME = "whatsup_app.db"
+DATABASE_URL = os.environ.get("DATABASE_URL")
+
+def get_db():
+    return psycopg2.connect(DATABASE_URL)
 
 def init_db():
-    conn = sqlite3.connect(DB_NAME)
+    conn = get_db()
     c = conn.cursor()
-    c.execute('CREATE TABLE IF NOT EXISTS users (id INTEGER PRIMARY KEY AUTOINCREMENT, username TEXT UNIQUE NOT NULL, email TEXT UNIQUE NOT NULL, password TEXT NOT NULL)')
-    c.execute('CREATE TABLE IF NOT EXISTS contacts (owner TEXT NOT NULL, contact_username TEXT NOT NULL, UNIQUE(owner, contact_username))')
-    c.execute('CREATE TABLE IF NOT EXISTS private_messages (id INTEGER PRIMARY KEY AUTOINCREMENT, sender TEXT NOT NULL, receiver TEXT NOT NULL, text TEXT NOT NULL, time TEXT NOT NULL)')
+    c.execute('''
+        CREATE TABLE IF NOT EXISTS users (
+            id SERIAL PRIMARY KEY,
+            username VARCHAR(100) UNIQUE NOT NULL,
+            email VARCHAR(150) UNIQUE NOT NULL,
+            password TEXT NOT NULL
+        )
+    ''')
+    c.execute('''
+        CREATE TABLE IF NOT EXISTS contacts (
+            owner VARCHAR(100) NOT NULL,
+            contact_username VARCHAR(100) NOT NULL,
+            UNIQUE(owner, contact_username)
+        )
+    ''')
+    c.execute('''
+        CREATE TABLE IF NOT EXISTS private_messages (
+            id SERIAL PRIMARY KEY,
+            sender VARCHAR(100) NOT NULL,
+            receiver VARCHAR(100) NOT NULL,
+            text TEXT NOT NULL,
+            time VARCHAR(20) NOT NULL
+        )
+    ''')
     conn.commit()
+    c.close()
     conn.close()
 
 init_db()
+
 
 AUTH_HTML = """<!DOCTYPE html>
 <html lang="en">
@@ -391,15 +417,16 @@ def home():
     if 'username' not in session:
         return render_template_string(AUTH_HTML)
     me = session['username']
-    conn = sqlite3.connect(DB_NAME)
+    conn = get_db()
     c = conn.cursor()
-    c.execute("SELECT contact_username FROM contacts WHERE owner = ?", (me,))
+    c.execute("SELECT contact_username FROM contacts WHERE owner = %s", (me,))
     rows = c.fetchall()
     contacts = []
     for (peer,) in rows:
-        c.execute("SELECT text, time FROM private_messages WHERE (sender = ? AND receiver = ?) OR (sender = ? AND receiver = ?) ORDER BY id DESC LIMIT 1", (me, peer, peer, me))
+        c.execute("SELECT text, time FROM private_messages WHERE (sender = %s AND receiver = %s) OR (sender = %s AND receiver = %s) ORDER BY id DESC LIMIT 1", (me, peer, peer, me))
         last = c.fetchone()
         contacts.append({"username": peer, "last_msg": last[0] if last else "", "time": last[1] if last else "", "unread": 0})
+    c.close()
     conn.close()
     return render_template_string(APP_HTML, username=me, contacts=contacts)
 
@@ -411,24 +438,26 @@ def signup():
     if not username or not email or not password:
         return render_template_string(AUTH_HTML, error="All fields are required.")
     try:
-        conn = sqlite3.connect(DB_NAME)
+        conn = get_db()
         c = conn.cursor()
-        c.execute("INSERT INTO users (username, email, password) VALUES (?, ?, ?)", (username, email, generate_password_hash(password)))
+        c.execute("INSERT INTO users (username, email, password) VALUES (%s, %s, %s)", (username, email, generate_password_hash(password)))
         conn.commit()
+        c.close()
         conn.close()
         session['username'] = username
         return redirect(url_for('home'))
-    except sqlite3.IntegrityError:
+    except psycopg2.IntegrityError:
         return render_template_string(AUTH_HTML, error="Username or Email already exists.")
 
 @app.route('/login', methods=['POST'])
 def login():
     identifier = request.form.get('identifier', '').strip()
     password = request.form.get('password', '')
-    conn = sqlite3.connect(DB_NAME)
+    conn = get_db()
     c = conn.cursor()
-    c.execute("SELECT username, password FROM users WHERE username = ? OR email = ?", (identifier, identifier.lower()))
+    c.execute("SELECT username, password FROM users WHERE LOWER(username) = %s OR LOWER(email) = %s", (identifier.lower(), identifier.lower()))
     user = c.fetchone()
+    c.close()
     conn.close()
     if user and check_password_hash(user[1], password):
         session['username'] = user[0]
@@ -439,14 +468,16 @@ def login():
 def forgot():
     email = request.form.get('email', '').strip().lower()
     new_pw = request.form.get('new_password', '')
-    conn = sqlite3.connect(DB_NAME)
+    conn = get_db()
     c = conn.cursor()
-    c.execute("SELECT id FROM users WHERE email = ?", (email,))
+    c.execute("SELECT id FROM users WHERE LOWER(email) = %s", (email,))
     if not c.fetchone():
+        c.close()
         conn.close()
         return render_template_string(AUTH_HTML, error="No account found with this email.")
-    c.execute("UPDATE users SET password = ? WHERE email = ?", (generate_password_hash(new_pw), email))
+    c.execute("UPDATE users SET password = %s WHERE LOWER(email) = %s", (generate_password_hash(new_pw), email))
     conn.commit()
+    c.close()
     conn.close()
     return render_template_string(AUTH_HTML, success="Password updated! Now please Sign In.")
 
@@ -461,20 +492,23 @@ def add_contact():
         return jsonify({"error": "Unauthorized"}), 401
     me = session['username']
     query = request.json.get('query', '').strip()
-    conn = sqlite3.connect(DB_NAME)
+    conn = get_db()
     c = conn.cursor()
-    c.execute("SELECT username FROM users WHERE LOWER(username) = ? OR LOWER(email) = ?", (query.lower(), query.lower()))
+    c.execute("SELECT username FROM users WHERE LOWER(username) = %s OR LOWER(email) = %s", (query.lower(), query.lower()))
     target = c.fetchone()
     if not target:
+        c.close()
         conn.close()
         return jsonify({"error": "User not found! Pehle friend ka account Sign Up karwayein."})
     target_user = target[0]
     if target_user == me:
+        c.close()
         conn.close()
         return jsonify({"error": "Aap apna khud ka naam add nahi kar sakte."})
-    c.execute("INSERT OR IGNORE INTO contacts (owner, contact_username) VALUES (?, ?)", (me, target_user))
-    c.execute("INSERT OR IGNORE INTO contacts (owner, contact_username) VALUES (?, ?)", (target_user, me))
+    c.execute("INSERT INTO contacts (owner, contact_username) VALUES (%s, %s) ON CONFLICT DO NOTHING", (me, target_user))
+    c.execute("INSERT INTO contacts (owner, contact_username) VALUES (%s, %s) ON CONFLICT DO NOTHING", (target_user, me))
     conn.commit()
+    c.close()
     conn.close()
     return jsonify({"username": target_user})
 
@@ -483,10 +517,11 @@ def get_messages(peer):
     if 'username' not in session:
         return jsonify([])
     me = session['username']
-    conn = sqlite3.connect(DB_NAME)
+    conn = get_db()
     c = conn.cursor()
-    c.execute("SELECT sender, text, time FROM private_messages WHERE (sender = ? AND receiver = ?) OR (sender = ? AND receiver = ?) ORDER BY id ASC", (me, peer, peer, me))
+    c.execute("SELECT sender, text, time FROM private_messages WHERE (sender = %s AND receiver = %s) OR (sender = %s AND receiver = %s) ORDER BY id ASC", (me, peer, peer, me))
     rows = c.fetchall()
+    c.close()
     conn.close()
     return jsonify([{"sender": r[0], "text": r[1], "time": r[2]} for r in rows])
 
@@ -496,11 +531,12 @@ def on_register(data):
 
 @socketio.on('private_message')
 def on_private_message(data):
-    conn = sqlite3.connect(DB_NAME)
+    conn = get_db()
     c = conn.cursor()
-    c.execute("INSERT INTO private_messages (sender, receiver, text, time) VALUES (?, ?, ?, ?)", (data['sender'], data['receiver'], data['text'], data['time']))
-    c.execute("INSERT OR IGNORE INTO contacts (owner, contact_username) VALUES (?, ?)", (data['receiver'], data['sender']))
+    c.execute("INSERT INTO private_messages (sender, receiver, text, time) VALUES (%s, %s, %s, %s)", (data['sender'], data['receiver'], data['text'], data['time']))
+    c.execute("INSERT INTO contacts (owner, contact_username) VALUES (%s, %s) ON CONFLICT DO NOTHING", (data['receiver'], data['sender']))
     conn.commit()
+    c.close()
     conn.close()
     emit('new_private_message', data, room=data['receiver'])
 
