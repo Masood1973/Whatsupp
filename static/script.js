@@ -19,10 +19,7 @@ function renderUsers(users) {
     list.innerHTML = users.map(u => `
         <div class="user-item" onclick="openChat('${u}')">
             <div class="avatar">${u[0].toUpperCase()}</div>
-            <div class="user-info">
-                <h4>${u}</h4>
-                <p>Tap to chat</p>
-            </div>
+            <div class="user-info"><h4>${u}</h4><p>Tap to chat</p></div>
         </div>
     `).join('');
 }
@@ -32,11 +29,27 @@ function filterUsers() {
     renderUsers(allUsers.filter(u => u.toLowerCase().includes(q)));
 }
 
-function addContactPrompt() {
-    const name = prompt("Naye dost ka username likhein:");
-    if (name && name.trim()) {
-        openChat(name.trim());
+function openModal() { document.getElementById('modal').style.display = 'flex'; }
+function closeModal() { document.getElementById('modal').style.display = 'none'; }
+
+function startNewChat() {
+    const name = document.getElementById('new-user-input').value.trim();
+    if (name) {
+        document.getElementById('new-user-input').value = '';
+        closeModal();
+        openChat(name);
     }
+}
+
+function setChip(el) {
+    document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+    el.classList.add('active');
+}
+
+function setNav(el, tab) {
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    el.classList.add('active');
+    if (tab !== 'Chats') alert(tab + ' section jald aa raha hai!');
 }
 
 function openChat(user) {
@@ -61,9 +74,7 @@ function loadMessages() {
         .then(res => res.json())
         .then(msgs => {
             const box = document.getElementById('messages');
-            box.innerHTML = msgs.map(m => `
-                <div class="msg ${m.sender === ME ? 'me' : 'other'}">${m.text}</div>
-            `).join('');
+            box.innerHTML = msgs.map(m => `<div class="msg ${m.sender === ME ? 'me' : 'other'}">${m.text}</div>`).join('');
         });
 }
 
