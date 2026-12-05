@@ -2,23 +2,104 @@
 <html>
 <head>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Whatsup Login</title>
+    <title>Whatsup</title>
     <style>
-        body { font-family: sans-serif; background: #111b21; color: white; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; }
-        .box { background: #202c33; padding: 25px; border-radius: 10px; width: 85%; max-width: 320px; text-align: center; }
-        input { width: 90%; padding: 12px; margin: 10px 0; border-radius: 5px; border: none; }
-        button { width: 45%; padding: 10px; margin-top: 10px; border: none; border-radius: 5px; background: #00a884; color: white; font-weight: bold; }
+        * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+        body { background: #ffffff; color: #111b21; margin: 0; height: 100vh; display: flex; flex-direction: column; }
+        
+        /* Top Header */
+        .header { padding: 14px 16px 8px; display: flex; justify-content: space-between; align-items: center; }
+        .logo { color: #25D366; font-size: 23px; font-weight: 700; letter-spacing: -0.5px; }
+        .icons { display: flex; gap: 18px; align-items: center; font-size: 20px; color: #111b21; }
+        .icons a { text-decoration: none; color: #111b21; font-size: 14px; font-weight: 600; }
+
+        /* Search & Filters */
+        .search-box { padding: 4px 16px 10px; }
+        .search-box input { width: 100%; background: #f0f2f5; border: none; padding: 11px 18px; border-radius: 24px; font-size: 15px; outline: none; }
+        .chips { display: flex; gap: 8px; padding: 0 16px 10px; overflow-x: auto; scrollbar-width: none; }
+        .chip { background: #f0f2f5; color: #54656f; padding: 6px 14px; border-radius: 20px; font-size: 13px; font-weight: 500; white-space: nowrap; }
+        .chip.active { background: #d9fdd3; color: #15803d; font-weight: 600; }
+
+        /* Chat List */
+        #user-list { flex: 1; overflow-y: auto; padding-bottom: 80px; }
+        .user-item { display: flex; align-items: center; gap: 14px; padding: 12px 16px; cursor: pointer; }
+        .user-item:active { background: #f5f6f6; }
+        .avatar { width: 48px; height: 48px; border-radius: 50%; background: #dfe5e7; display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: bold; color: #54656f; }
+        .user-info h4 { margin: 0; font-size: 16px; color: #111b21; }
+        .user-info p { margin: 3px 0 0; font-size: 13px; color: #667781; }
+
+        /* Floating Green Plus Button */
+        .fab { position: fixed; bottom: 78px; right: 18px; width: 56px; height: 56px; background: #25D366; color: white; border-radius: 16px; border: none; font-size: 26px; box-shadow: 0 4px 10px rgba(0,0,0,0.2); cursor: pointer; display: flex; align-items: center; justify-content: center; }
+
+        /* Bottom Nav */
+        .bottom-nav { position: fixed; bottom: 0; width: 100%; background: #ffffff; border-top: 1px solid #f0f2f5; display: flex; justify-content: space-around; padding: 8px 0; }
+        .nav-item { display: flex; flex-direction: column; align-items: center; font-size: 12px; color: #54656f; gap: 4px; font-weight: 500; }
+        .nav-item.active { color: #111b21; font-weight: 700; }
+        .nav-icon { padding: 3px 16px; border-radius: 16px; font-size: 18px; }
+        .nav-item.active .nav-icon { background: #d9fdd3; }
+
+        /* Chat Screen */
+        #chat-box { display: none; flex-direction: column; height: 100vh; background: #efeae2; }
+        .chat-header { background: #ffffff; padding: 12px 16px; display: flex; align-items: center; gap: 12px; border-bottom: 1px solid #e9edef; }
+        #messages { flex: 1; padding: 15px; overflow-y: auto; display: flex; flex-direction: column; }
+        .msg { padding: 8px 12px; margin: 4px 0; border-radius: 10px; max-width: 75%; font-size: 15px; box-shadow: 0 1px 1px rgba(0,0,0,0.1); }
+        .me { background: #d9fdd3; align-self: flex-end; }
+        .other { background: #ffffff; align-self: flex-start; }
+        .input-area { display: flex; padding: 8px 12px; gap: 8px; background: #f0f2f5; align-items: center; }
+        .input-area input { flex: 1; padding: 11px 16px; border-radius: 24px; border: none; outline: none; font-size: 15px; }
+        .send-btn { width: 44px; height: 44px; border-radius: 50%; border: none; background: #25D366; color: white; font-size: 18px; cursor: pointer; }
     </style>
 </head>
 <body>
-    <div class="box">
-        <h2>Whatsup</h2>
-        <form method="POST">
-            <input type="text" name="username" placeholder="Username" required>
-            <input type="password" name="password" placeholder="Password" required>
-            <button type="submit" name="action" value="login">Login</button>
-            <button type="submit" name="action" value="register" style="background:#3b4a54;">Sign Up</button>
-        </form>
+
+    <!-- Home Screen -->
+    <div id="home-screen" style="display:flex; flex-direction:column; height:100vh;">
+        <div class="header">
+            <span class="logo">WhatsApp</span>
+            <div class="icons">
+                <span>📷</span>
+                <a href="/logout" title="Logout">⋮ Logout</a>
+            </div>
+        </div>
+
+        <div class="search-box">
+            <input type="text" id="search-input" onkeyup="filterUsers()" placeholder="🔍  Ask Meta AI or Search">
+        </div>
+
+        <div class="chips">
+            <div class="chip active">All</div>
+            <div class="chip">Favorites</div>
+            <div class="chip">Communities</div>
+            <div class="chip">Unread</div>
+        </div>
+
+        <div id="user-list"></div>
+
+        <button class="fab" onclick="addContactPrompt()">+</button>
+
+        <div class="bottom-nav">
+            <div class="nav-item active"><div class="nav-icon">💬</div><span>Chats</span></div>
+            <div class="nav-item"><div class="nav-icon">⭕</div><span>Updates</span></div>
+            <div class="nav-item"><div class="nav-icon">👥</div><span>Communities</span></div>
+            <div class="nav-item"><div class="nav-icon">📞</div><span>Calls</span></div>
+        </div>
     </div>
+
+    <!-- Active Chat Screen -->
+    <div id="chat-box">
+        <div class="chat-header">
+            <span onclick="closeChat()" style="font-size:22px; cursor:pointer;">←</span>
+            <div class="avatar" style="width:36px; height:36px; font-size:16px;" id="chat-avatar">U</div>
+            <strong id="chat-title" style="font-size:17px;">User</strong>
+        </div>
+        <div id="messages"></div>
+        <div class="input-area">
+            <input type="text" id="msg-input" placeholder="Message">
+            <button class="send-btn" onclick="sendMsg()">➤</button>
+        </div>
+    </div>
+
+    <script>const ME = "{{ current_user }}";</script>
+    <script src="/static/script.js"></script>
 </body>
 </html>
