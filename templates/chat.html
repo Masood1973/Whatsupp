@@ -222,74 +222,28 @@ function clearChat() {
 }
 function renderMsgBody(x) {
   let who = (active && active.startsWith('Comm: ') && x.sender !== ME) ? `<div style="font-size:11px;font-weight:bold;color:#128C7E">${x.sender}</div>` : '';
-function renderMsgBody(x) {
-  let who = (active && active.startsWith('Comm: ') && x.sender !== ME) ? `<div style="font-size:11px;font-weight:bold;color:#128C7E">${x.sender}</div>` : '';
   if (x.msg_type === 'image') return who + `<img src="${x.file_data}" style="max-width:200px;border-radius:6px;display:block"><a class="dl-btn" href="${x.file_data}" download="${x.file_name || 'photo.png'}">⬇ Download</a>`;
   if (x.msg_type === 'audio') return who + `<audio controls src="${x.file_data}" style="max-width:210px;height:36px"></audio>`;
   if (x.msg_type === 'file') return who + `<div>📄 <b>${x.file_name}</b></div><a class="dl-btn" href="${x.file_data}" download="${x.file_name}">⬇ Download</a>`;
   return who + x.text;
 }
-
 function loadMsgs() {
   if (!active) { loadUsers(); loadStatus(); return; }
   fetch('/api/messages/' + active).then(r => r.json()).then(m => {
     if (m.length > lastM && lastM >= 0 && m.at(-1).sender !== ME) ding();
-    if (m.length !== lastM) {
-      lastM = m.length;
-      let b = document.getElementById('messages');
-      b.innerHTML = m.map(x => `<div class="msg ${x.sender === ME ? 'me' : 'other'}">${renderMsgBody(x)}${x.sender === ME ? `<span class="tick ${x.seen ? 'seen' : ''}">✓✓</span>` : ''}</div>`).join('');
-      b.scrollTop = b.scrollHeight;
-    }
+    if (m.length !== lastM) { lastM = m.length; let b = document.getElementById('messages'); b.innerHTML = m.map(x => `<div class="msg ${x.sender === ME ? 'me' : 'other'}">${renderMsgBody(x)}${x.sender === ME ? `<span class="tick ${x.seen ? 'seen' : ''}">✓✓</span>` : ''}</div>`).join(''); b.scrollTop = b.scrollHeight; }
   });
 }
-
-function send() {
-  let i = document.getElementById('minput');
-  if (!i.value.trim() || !active) return;
-  fetch('/api/messages/' + active, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({text:i.value, type:'text'})}).then(() => { i.value = ''; toggleBtn(); loadMsgs(); });
-}
-
-function sendFile(inp) {
-  let f = inp.files.item(0);
-  if (!f || !active) return;
-  let r = new FileReader();
-  r.onload = e => fetch('/api/messages/' + active, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({type:f.type.startsWith('image/') ? 'image' : 'file', file_data:e.target.result, file_name:f.name})}).then(() => { inp.value = ''; loadMsgs(); });
-  r.readAsDataURL(f);
-}
-
+function send() { let i = document.getElementById('minput'); if (!i.value.trim() || !active) return; fetch('/api/messages/' + active, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({text:i.value, type:'text'})}).then(() => { i.value = ''; toggleBtn(); loadMsgs(); }); }
+function sendFile(inp) { let f = inp.files.item(0); if (!f || !active) return; let r = new FileReader(); r.onload = e => fetch('/api/messages/' + active, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({type:f.type.startsWith('image/') ? 'image' : 'file', file_data:e.target.result, file_name:f.name})}).then(() => { inp.value = ''; loadMsgs(); }); r.readAsDataURL(f); }
 async function toggleRec() {
   let btn = document.getElementById('mic-btn');
   if (!isRec) {
-    try {
-      let s = await navigator.mediaDevices.getUserMedia({audio:true});
-      recorder = new MediaRecorder(s);
-      audioChunks = new Array();
-      recorder.ondataavailable = e => audioChunks.push(e.data);
-      recorder.onstop = () => {
-        let b = new Blob(audioChunks, {type:'audio/webm'});
-        let r = new FileReader();
-        r.onload = e => fetch('/api/messages/' + active, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({type:'audio', file_data:e.target.result, file_name:'voice.webm'})}).then(() => loadMsgs());
-        r.readAsDataURL(b);
-        s.getTracks().forEach(t => t.stop());
-      };
-      recorder.start();
-      isRec = true;
-      btn.style.background = '#ef4444';
-      btn.innerText = '⏹';
-    } catch(e) { alert('Mic permission allow karein!'); }
-  } else {
-    recorder.stop();
-    isRec = false;
-    btn.style.background = '#25D366';
-    btn.innerText = '🎤';
-  }
+    try { let s = await navigator.mediaDevices.getUserMedia({audio:true}); recorder = new MediaRecorder(s); audioChunks = new Array(); recorder.ondataavailable = e => audioChunks.push(e.data); recorder.onstop = () => { let b = new Blob(audioChunks, {type:'audio/webm'}); let r = new FileReader(); r.onload = e => fetch('/api/messages/' + active, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({type:'audio', file_data:e.target.result, file_name:'voice.webm'})}).then(() => loadMsgs()); r.readAsDataURL(b); s.getTracks().forEach(t => t.stop()); }; recorder.start(); isRec = true; btn.style.background = '#ef4444'; btn.innerText = '⏹'; } catch(e) { alert('Mic permission allow karein!'); }
+  } else { recorder.stop(); isRec = false; btn.style.background = '#25D366'; btn.innerText = '🎤'; }
 }
-
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js');
-setInterval(loadMsgs, 3000);
-loadUsers();
-loadStatus();
-loadComms();
+setInterval(loadMsgs, 3000); loadUsers(); loadStatus(); loadComms();
 </script>
 </body>
 </html>
