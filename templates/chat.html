@@ -262,24 +262,32 @@ function waitIce(p) {
   });
 }
 
+function forceAudio() {
+  unlock();
+  let rv = document.getElementById('remote-vid'), ra = document.getElementById('remote-aud');
+  if (rv.srcObject) { rv.muted = false; rv.volume = 1.0; rv.play().catch(() => {}); }
+  if (ra.srcObject) { ra.muted = false; ra.volume = 1.0; ra.play().catch(() => {}); }
+  toast('🔊 Audio Active');
+}
+
 async function startStream(isVid) {
-  let u1 = ['st', 'un:openrelay.metered.', 'ca:80'].join('');
-  let u2 = ['tu', 'rn:openrelay.metered.', 'ca:80'].join('');
-  let u3 = ['tu', 'rn:openrelay.metered.', 'ca:443'].join('');
-  pc = new RTCPeerConnection({
-    iceServers: new Array(
-      { urls: u1 },
-      { urls: u2, username: 'openrelayproject', credential: 'openrelayproject' },
-      { urls: u3, username: 'openrelayproject', credential: 'openrelayproject' }
-    )
-  });
+  let g1 = ['st', 'un:stun.l.google.', 'com:19302'].join('');
+  let g2 = ['st', 'un:stun1.l.google.', 'com:19302'].join('');
+  pc = new RTCPeerConnection({ iceServers: new Array({ urls: g1 }, { urls: g2 }) });
+
+  pc.oniceconnectionstatechange = () => {
+    let st = pc.iceConnectionState;
+    document.getElementById('call-status').innerText = 'Voice: ' + st;
+  };
+
   try {
     localStream = await navigator.mediaDevices.getUserMedia(
-      isVid ? { audio: { echoCancellation: true, noiseSuppression: true }, video: { facingMode: 'user' } } : { audio: { echoCancellation: true, noiseSuppression: true }, video: false }
+      isVid ? { audio: true, video: { facingMode: 'user' } } : { audio: true, video: false }
     );
   } catch (e) {
     try { localStream = await navigator.mediaDevices.getUserMedia({ audio: true }); } catch (e2) { localStream = null; }
   }
+
   let hasVid = isVid && localStream && localStream.getVideoTracks().length > 0;
   document.getElementById('vid-box').style.display = hasVid ? 'block' : 'none';
   if (localStream) {
@@ -290,22 +298,23 @@ async function startStream(isVid) {
     }
     localStream.getTracks().forEach(t => pc.addTrack(t, localStream));
   }
+
   pc.ontrack = e => {
     let st = e.streams.item(0);
     let rv = document.getElementById('remote-vid'), ra = document.getElementById('remote-aud');
     if (isVid) {
       ra.srcObject = null;
       rv.srcObject = st;
-      rv.muted = false;
-      rv.volume = 1.0;
-      rv.play().catch(() => {});
     } else {
       rv.srcObject = null;
       ra.srcObject = st;
-      ra.muted = false;
-      ra.volume = 1.0;
-      ra.play().catch(() => {});
     }
+    forceAudio();
+    try {
+      unlock();
+      let src = ctx.createMediaStreamSource(st);
+      src.connect(ctx.destination);
+    } catch (err) {}
   };
 }
 
