@@ -220,14 +220,16 @@ def communities_api():
                 if d.get("action") == "create" and cname:
                     cur.execute("INSERT INTO comm_members (comm_name, username) VALUES (%s, %s) ON CONFLICT DO NOTHING", (cname, me))
                 elif d.get("action") == "add_member" and cname:
-cur.execute("INSERT INTO comm_members (comm_name, username) VALUES (%s, %s) ON CONFLICT DO NOTHING", (cname, d.get("member", "").strip()))
-conn.commit()
-return jsonify({"ok": 1})
-cur.execute("SELECT DISTINCT comm_name FROM comm_members WHERE username = %s", (me,))
-return jsonify([r["comm_name"] for r in cur.fetchall()])
+                    cur.execute("INSERT INTO comm_members (comm_name, username) VALUES (%s, %s) ON CONFLICT DO NOTHING", (cname, d.get("member", "").strip()))
+                conn.commit()
+                return jsonify({"ok": 1})
+            cur.execute("SELECT DISTINCT comm_name FROM comm_members WHERE username = %s", (me,))
+            return jsonify([r["comm_name"] for r in cur.fetchall()])
+
 @app.route("/logout")
 def logout():
-session.clear()
-return redirect("/")
-if name == "main":
-app.run(host="0.0.0.0", port=5000)
+    session.clear()
+    return redirect("/")
+
+if __name__ == "__main__":
+    app.run(host="0.0.0.0", port=5000)
