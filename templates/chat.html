@@ -141,7 +141,8 @@ body{margin:0;background:#e5ddd5;height:100vh;display:flex;justify-content:cente
 <script>
 const ME = "{{ me }}";
 let active = null, lastU = 0, lastM = 0, ctx = null, usersData = new Array(), curFilter = 'all';
-let favs = JSON.parse(localStorage.getItem('favs') || '[]');
+let favs = new Array();
+try { let savedFavs = localStorage.getItem('favs'); if (savedFavs) favs = JSON.parse(savedFavs); } catch(e) {}
 let comms = new Array();
 let recorder = null, audioChunks = new Array(), isRec = false, capturedPhoto = null;
 
@@ -255,7 +256,7 @@ if(!active){loadUsers();loadStatus();return;}
 fetch('/api/messages/'+active).then(r=>r.json()).then(m=>{
 if(m.length>lastM&&lastM>=0&&m.at(-1).sender!==ME)ding();
 if(m.length!==lastM){ lastM=m.length; let b=document.getElementById('messages');
-b.innerHTML=m.map(x=><div class="msg ${x.sender===ME?'me':'other'}">${renderMsgBody(x)}${x.sender===ME?✓✓:''}</div>).join(''); b.scrollTop=b.scrollHeight; }
+b.innerHTML = m.map(x => `<div class="msg ${x.sender===ME?'me':'other'}">${renderMsgBody(x)}${x.sender===ME ? `<span class="tick ${x.seen?'seen':''}">✓✓</span>` : ''}</div>`).join('');
 });
 }
 function send(){ let i=document.getElementById('minput'); if(!i.value.trim()||!active)return; fetch('/api/messages/'+active,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:i.value,type:'text'})}).then(()=>{i.value='';toggleBtn();loadMsgs();}); }
