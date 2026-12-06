@@ -341,15 +341,31 @@ function loadCalls() {
 function forceAudio() { unlock(); let rv = document.getElementById('remote-vid'), ra = document.getElementById('remote-aud'); if (rv.srcObject) { rv.muted = false; rv.play().catch(() => {}); } if (ra.srcObject) { ra.muted = false; ra.play().catch(() => {}); } toast('Sound Active'); }
 async function flipCamera() {
   if (!localStream || localStream.getVideoTracks().length === 0) return;
-  camFacing = camFacing === 'user' ? 'environment' : 'user';
-  localStream.getVideoTracks().forEach(t => t.stop());
+  let oldTrack = localStream.getVideoTracks().item(0);
+  let curId = oldTrack.getSettings ? oldTrack.getSettings().deviceId : '';
+  oldTrack.stop();
+  localStream.removeTrack(oldTrack);
   try {
-    let ns = await navigator.mediaDevices.getUserMedia({ video: { facingMode: camFacing } });
+    let devs = await navigator.mediaDevices.enumerateDevices();
+    let cams = devs.filter(d => d.kind === 'videoinput');
+    let ns = null;
+    if (cams.length > 1) {
+      let idx = cams.findIndex(c => c.deviceId === curId);
+      let nextCam = cams.item((idx + 1) % cams.length);
+      ns = await navigator.mediaDevices.getUserMedia({ video: { deviceId: { exact: nextCam.deviceId } } });
+    } else {
+      camFacing = camFacing === 'user' ? 'environment' : 'user';
+      ns = await navigator.mediaDevices.getUserMedia({ video: { facingMode: camFacing } });
+    }
     let vt = ns.getVideoTracks().item(0);
-    localStream.removeTrack(localStream.getVideoTracks().item(0)); localStream.addTrack(vt);
-    document.getElementById('local-vid').srcObject = localStream;
-    toast(camFacing === 'user' ? 'Front Camera' : 'Back Camera');
-  } catch (e) { toast('Camera switch failed'); }
+    localStream.addTrack(vt);
+    let lv = document.getElementById('local-vid');
+    lv.srcObject = localStream;
+    lv.play().catch(() => {});
+    toast('Camera Switched');
+  } catch (e) {
+    toast('Camera switch failed');
+  }
 }
 function waitIce(p) { return new Promise(res => { if (p.iceGatheringState === 'complete') return res(); p.onicegatheringstatechange = () => { if (p.iceGatheringState === 'complete') res(); }; setTimeout(res, 1500); }); }
 async function startStream(isVid) {
