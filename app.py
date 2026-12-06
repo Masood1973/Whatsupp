@@ -149,8 +149,10 @@ def get_users():
     me = session["user"]
     with get_db() as conn:
         with conn.cursor() as cur:
+            cur.execute("ALTER TABLE users_v2 ADD COLUMN IF NOT EXISTS avatar TEXT DEFAULT ''")
+            conn.commit()
             cur.execute("""
-                SELECT u.username, u.phone,
+                SELECT u.username, u.phone, COALESCE(u.avatar, '') AS avatar,
                 (SELECT COUNT(*) FROM messages m WHERE m.sender = u.username AND m.receiver = %s AND m.seen = FALSE) AS unread
                 FROM users_v2 u WHERE u.username != %s
             """, (me, me))
@@ -292,6 +294,26 @@ def voice_relay(other):
         "chunk": LIVE_MEDIA.pop(f"a:{other}->{me}", ""),
         "frame": LIVE_MEDIA.pop(f"v:{other}->{me}", "")
     })
+@app.route("/api/avatar", methods=["POST"])
+def set_avatar():
+    if "user" not in session:
+        return jsonify({"ok": 0})
+    with get_db() as conn:
+        with conn.cursor() as cur:
+            cur.execute("ALTER TABLE users_v2 ADD COLUMN IF NOT EXISTS avatar TEXT DEFAULT ''")
+            cur.execute("UPDATE users_v2 SET avatar=%s WHERE username=%s", (request.json.get("avatar", ""), session["user"]))
+            conn.commit()
+    return jsonify({"ok": 1})
+
+@app.route("/api/del_msg/<int:mid>", methods=["POST"])
+def del_single_msg(mid):
+    if "user" not in session:
+        return jsonify({"ok": 0})
+    with get_db() as conn:
+        with conn.cursor() as cur:
+            cur.execute("DELETE FROM messages WHERE id=%s AND sender=%s", (mid, session["user"]))
+            conn.commit()
+    return jsonify({"ok": 1})
 
 @app.route("/logout")
 def logout():
