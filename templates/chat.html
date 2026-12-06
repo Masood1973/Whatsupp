@@ -163,9 +163,10 @@ body{margin:0;background:#d1d7db;height:100dvh;display:flex;justify-content:cent
   <div class="mbox" style="background:#111b21;color:#fff;width:94%;max-width:360px">
     <h3 id="calling-name" style="margin:4px 0">Calling...</h3>
     <p id="call-status" style="color:#25D366;margin:4px 0">Ringing...</p>
-    <div id="vid-box" style="display:none;position:relative;margin:10px 0;background:#000;border-radius:10px;overflow:hidden;height:240px">
+        <div id="vid-box" style="display:none;position:relative;margin:10px 0;background:#000;border-radius:10px;overflow:hidden;height:260px">
       <video id="remote-vid" autoplay playsinline style="width:100%;height:100%;object-fit:cover"></video>
-      <video id="local-vid" autoplay muted playsinline style="width:85px;height:115px;object-fit:cover;position:absolute;bottom:8px;right:8px;border-radius:8px;border:2px solid #25D366"></video>
+      <img id="remote-img" style="display:none;width:100%;height:100%;object-fit:cover;position:absolute;top:0;left:0">
+      <video id="local-vid" autoplay muted playsinline style="width:85px;height:115px;object-fit:cover;position:absolute;bottom:8px;right:8px;border-radius:8px;border:2px solid #25D366;z-index:5"></video>
     </div>
     <audio id="remote-aud" autoplay></audio>
     <div style="display:flex;gap:10px;justify-content:center;margin-top:12px">
@@ -319,42 +320,57 @@ async function startStream(isVid) {
 }
 let relayRec = null, relayTimer = null, relayPartner = null;
 
+let vidTimer = null;
+
 function startVoiceRelay(partner) {
   relayPartner = partner;
-  if (!localStream || localStream.getAudioTracks().length === 0) return;
-  let audStream = new MediaStream(localStream.getAudioTracks());
+  if (!localStream) return;
 
-  function recordLoop() {
-    if (!relayPartner) return;
-    let chunks = new Array();
-    try {
-      relayRec = new MediaRecorder(audStream);
-    } catch (e) {
-      return;
-    }
-    relayRec.ondataavailable = e => { if (e.data && e.data.size > 0) chunks.push(e.data); };
-    relayRec.onstop = () => {
-      if (chunks.length > 0 && relayPartner) {
-        let blob = new Blob(chunks, { type: relayRec.mimeType || 'audio/webm' });
-        let r = new FileReader();
-        r.onload = ev => {
-          fetch('/api/voice_relay/' + relayPartner, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ chunk: ev.target.result })
-          }).catch(() => {});
-        };
-        r.readAsDataURL(blob);
-      }
-      if (relayPartner) recordLoop();
-    };
-    relayRec.start();
-    setTimeout(() => {
-      if (relayRec && relayRec.state === 'recording') relayRec.stop();
-    }, 1200);
+  if (localStream.getVideoTracks().length > 0) {
+    let cvs = document.createElement('canvas');
+    cvs.width = 240; cvs.height = 320;
+    let c2d = cvs.getContext('2d');
+    let lv = document.getElementById('local-vid');
+    vidTimer = setInterval(() => {
+      if (!relayPartner || !lv.videoWidth) return;
+      c2d.drawImage(lv, 0, 0, 240, 320);
+      let frame = cvs.toDataURL('image/jpeg', 0.45);
+      fetch('/api/voice_relay/' + relayPartner, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ frame: frame })
+      }).catch(() => {});
+    }, 350);
   }
 
-  recordLoop();
+  if (localStream.getAudioTracks().length > 0) {
+    let audStream = new MediaStream(localStream.getAudioTracks());
+    function recordLoop() {
+      if (!relayPartner) return;
+      let chunks = new Array();
+      try { relayRec = new MediaRecorder(audStream); } catch (e) { return; }
+      relayRec.ondataavailable = e => { if (e.data && e.data.size > 0) chunks.push(e.data); };
+      relayRec.onstop = () => {
+        if (chunks.length > 0 && relayPartner) {
+          let blob = new Blob(chunks, { type: relayRec.mimeType || 'audio/webm' });
+          let r = new FileReader();
+          r.onload = ev => {
+            fetch('/api/voice_relay/' + relayPartner, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ chunk: ev.target.result })
+            }).catch(() => {});
+          };
+          r.readAsDataURL(blob);
+        }
+        if (relayPartner) recordLoop();
+      };
+      relayRec.start();
+      setTimeout(() => { if (relayRec && relayRec.state === 'recording') relayRec.stop(); }, 1200);
+    }
+    recordLoop();
+  }
+
   relayTimer = setInterval(() => {
     if (!relayPartner) return;
     fetch('/api/voice_relay/' + relayPartner + '?t=' + Date.now()).then(r => r.json()).then(d => {
@@ -362,8 +378,13 @@ function startVoiceRelay(partner) {
         let a = new Audio(d.chunk);
         a.play().catch(() => {});
       }
+      if (d.frame) {
+        let ri = document.getElementById('remote-img');
+        ri.src = d.frame;
+        ri.style.display = 'block';
+      }
     }).catch(() => {});
-  }, 1000);
+  }, 350);
 }
 
 async function makeCall(u, t) {
@@ -439,6 +460,8 @@ function closeCallUI() {
   if (localStream) localStream.getTracks().forEach(t => t.stop());
   if (pc) pc.close();
   pc = null;if (relayRec && relayRec.state !== 'inactive') relayRec.stop();
+clearInterval(vidTimer);
+document.getElementById('remote-img').style.display = 'none';
 clearInterval(relayTimer);
 relayRec = null; relayPartner = null;
  localStream = null; curCall = null; ansSet = false;
