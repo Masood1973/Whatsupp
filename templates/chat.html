@@ -85,13 +85,13 @@
 <div id="call-modal" class="modal"><div class="mbox" style="background:#111b21;color:#fff"><div style="font-size:40px">📞</div><h3 id="calling-name">Calling...</h3><p style="color:#25D366">Ringing...</p><button onclick="document.getElementById('call-modal').style.display='none'" style="background:#ef4444;color:#fff;border:none;padding:10px 24px;border-radius:24px;font-weight:bold">End Call</button></div></div>
 <div id="chat-box">
   <div class="header">
-  <span onclick="back()" style="font-size:20px;cursor:pointer">←</span>
-  <strong id="ctitle"></strong>
-  <div>
-    <span id="add-mem-btn" onclick="inviteMember()" style="display:none;font-size:18px;margin-right:12px;cursor:pointer;background:#d9fdd3;padding:4px 10px;border-radius:12px">+👤 Add</span>
-    <span onclick="makeCall(active,'Audio')" style="font-size:20px;cursor:pointer">📞</span>
+    <span onclick="back()" style="font-size:20px;cursor:pointer">←</span>
+    <strong id="ctitle"></strong>
+    <div>
+      <span id="add-mem-btn" onclick="inviteMember()" style="display:none;font-size:14px;margin-right:10px;cursor:pointer;background:#d9fdd3;color:#15803d;padding:5px 10px;border-radius:12px;font-weight:bold">+👤 Add</span>
+      <span onclick="makeCall(active,'Audio')" style="font-size:20px;cursor:pointer">📞</span>
+    </div>
   </div>
-</div>
   <div id="messages"></div>
   <div class="inp">
     <input type="file" id="file-inp" style="display:none" onchange="sendFile(this)">
@@ -105,20 +105,43 @@
 const ME = "{{ me }}";
 let active = null, lastU = 0, lastM = 0, ctx = null, usersData = new Array(), curFilter = 'all';
 let favs = JSON.parse(localStorage.getItem('favs') || '[]');
-let comms = JSON.parse(localStorage.getItem('comms') || '["Whatsup Official Community"]');
+let comms = new Array();
 let recorder = null, audioChunks = new Array(), isRec = false, capturedPhoto = null;
 
 function fmtTime(ts){ return ts ? new Date(Number(ts)).toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit'}) : ''; }
 function handleBodyClick(e){ unlock(); let m=document.getElementById('top-menu'); if(m && !e.target.closest('.top-icons') && !e.target.closest('#top-menu')) m.style.display='none'; }
 function toggleMenu(e){ e.stopPropagation(); let m=document.getElementById('top-menu'); m.style.display=m.style.display==='block'?'none':'block'; }
+
 function menuAction(n){
   document.getElementById('top-menu').style.display='none';
-  if(n==='New community'){ let c=prompt('Nayi Community ka naam:'); if(c&&c.trim()){ comms.push(c.trim()); localStorage.setItem('comms',JSON.stringify(comms)); renderComms(); toast('✅ Community ban gayi!'); } }
+  if(n==='New community' || n==='New group'){
+    let c=prompt('Nayi Community / Group ka naam likhein:');
+    if(c && c.trim()){
+      fetch('/api/communities',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'create',name:c.trim()})})
+        .then(()=>{ loadComms(); toast('✅ ' + c.trim() + ' ban gaya!'); });
+    }
+  }
   else if(n==='Read all'){ usersData.forEach(u=>{ if(u.unread>0) fetch('/api/messages/'+u.username); }); setTimeout(loadUsers,500); toast('✓✓ All read'); }
   else if(n==='Starred'){ setFilter('fav',document.querySelectorAll('.chip').item(1)); }
-  else if(n==='New group'){ let g=prompt('Group ka naam:'); if(g&&g.trim()) openChat('Group: '+g.trim()); }
   else toast('📌 '+n+' open ho gaya');
 }
+
+function loadComms(){
+  fetch('/api/communities').then(r=>r.json()).then(c=>{
+    comms = c;
+    document.getElementById('comm-list').innerHTML = comms.length ? comms.map(x=>`<div class="user-item" onclick="openChat('Comm: ${x}')"><span>👥 <b>${x}</b></span><span style="color:#25D366;font-weight:bold">Open ›</span></div>`).join('') : '<p style="color:#777">Koi community nahi hai.</p>';
+  });
+}
+
+function inviteMember(){
+  let cname = active.replace('Comm: ', '');
+  let u = prompt('Kis user ko "' + cname + '" mein add karna hai? (Username likhein):');
+  if(u && u.trim()){
+    fetch('/api/communities',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'add_member',name:cname,member:u.trim()})})
+      .then(()=>{ toast('✅ ' + u.trim() + ' ko add kar diya!'); });
+  }
+}
+
 function openCamera(){ document.getElementById('cam-inp').click(); }
 function previewCam(inp){
   let f=inp.files.item(0); if(!f) return;
@@ -134,17 +157,18 @@ function unlock(){ if(!ctx) ctx=new(window.AudioContext||window.webkitAudioConte
 function ding(){ try{unlock();let o=ctx.createOscillator(),g=ctx.createGain();o.frequency.setValueAtTime(900,ctx.currentTime);o.frequency.exponentialRampToValueAtTime(1350,ctx.currentTime+0.15);g.gain.setValueAtTime(0.3,ctx.currentTime);g.gain.exponentialRampToValueAtTime(0.01,ctx.currentTime+0.3);o.connect(g);g.connect(ctx.destination);o.start();o.stop(ctx.currentTime+0.3);}catch(e){} if(navigator.vibrate)navigator.vibrate(200); }
 function toast(t){ let e=document.getElementById('toast'); e.innerText=t; e.style.display='block'; ding(); setTimeout(()=>{e.style.display='none';},3500); }
 function toggleBtn(){ let h=document.getElementById('minput').value.trim().length>0; document.getElementById('mic-btn').style.display=h?'none':'flex'; document.getElementById('send-btn').style.display=h?'flex':'none'; }
+
 function switchTab(t,el){
   new Array('chats','updates','communities','calls').forEach(x=>document.getElementById('tab-'+x).style.display=x===t?(x==='chats'?'flex':'block'):'none');
   document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active')); el.classList.add('active');
-  if(t==='updates')loadStatus(); if(t==='communities')renderComms(); if(t==='calls')loadCalls();
+  if(t==='updates')loadStatus(); if(t==='communities')loadComms(); if(t==='calls')loadCalls();
 }
-function renderComms(){ document.getElementById('comm-list').innerHTML=comms.map(c=>`<div class="user-item" onclick="openChat('${c}')"><span>👥 <b>${c}</b></span><span style="color:#25D366">Open ›</span></div>`).join(''); }
+
 function setFilter(f,el){ curFilter=f; document.querySelectorAll('.chip').forEach(c=>c.classList.remove('active')); if(el)el.classList.add('active'); renderUsers(); }
 function toggleFav(e,u){ e.stopPropagation(); favs=favs.includes(u)?favs.filter(x=>x!==u):favs.concat(u); localStorage.setItem('favs',JSON.stringify(favs)); renderUsers(); }
 function renderUsers(){
   let q=(document.getElementById('search-inp').value||'').toLowerCase();
-  if(curFilter==='comm'){ document.getElementById('user-list').innerHTML=comms.map(c=>`<div class="user-item" onclick="openChat('${c}')"><span>👥 <b>${c}</b></span></div>`).join(''); return; }
+  if(curFilter==='comm'){ document.getElementById('user-list').innerHTML=comms.map(c=>`<div class="user-item" onclick="openChat('Comm: ${c}')"><span>👥 <b>${c}</b></span></div>`).join(''); return; }
   let list=usersData.filter(x=>x.username.toLowerCase().includes(q));
   if(curFilter==='fav') list=list.filter(x=>favs.includes(x.username));
   if(curFilter==='unread') list=list.filter(x=>x.unread>0);
@@ -159,13 +183,21 @@ function loadCalls(){
 }
 function makeCall(u,t){ document.getElementById('calling-name').innerText=t+' Calling '+u+'...'; document.getElementById('call-modal').style.display='flex'; ding(); fetch('/api/calls',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({to:u,type:t})}); }
 function startChat(){ let u=document.getElementById('new-u').value.trim(); if(u){document.getElementById('modal').style.display='none';openChat(u);} }
-function openChat(u){ active=u; lastM=0; document.getElementById('home').style.display='none'; document.getElementById('chat-box').style.display='flex'; document.getElementById('ctitle').innerText=u; loadMsgs(); }
+function openChat(u){
+  active=u; lastM=0;
+  document.getElementById('home').style.display='none';
+  document.getElementById('chat-box').style.display='flex';
+  document.getElementById('ctitle').innerText=u.replace('Comm: ','');
+  document.getElementById('add-mem-btn').style.display=u.startsWith('Comm: ')?'inline-block':'none';
+  loadMsgs();
+}
 function back(){ active=null; document.getElementById('chat-box').style.display='none'; document.getElementById('home').style.display='flex'; loadUsers(); }
 function renderMsgBody(x){
-  if(x.msg_type==='image') return `<img src="${x.file_data}" style="max-width:200px;border-radius:6px;display:block"><a class="dl-btn" href="${x.file_data}" download="${x.file_name||'photo.png'}">⬇ Download</a>`;
-  if(x.msg_type==='audio') return `<audio controls src="${x.file_data}" style="max-width:210px;height:36px"></audio>`;
-  if(x.msg_type==='file') return `<div>📄 <b>${x.file_name}</b></div><a class="dl-btn" href="${x.file_data}" download="${x.file_name}">⬇ Download</a>`;
-  return x.text;
+  let who = (active && active.startsWith('Comm: ') && x.sender!==ME) ? `<div style="font-size:11px;font-weight:bold;color:#128C7E">${x.sender}</div>` : '';
+  if(x.msg_type==='image') return who+`<img src="${x.file_data}" style="max-width:200px;border-radius:6px;display:block"><a class="dl-btn" href="${x.file_data}" download="${x.file_name||'photo.png'}">⬇ Download</a>`;
+  if(x.msg_type==='audio') return who+`<audio controls src="${x.file_data}" style="max-width:210px;height:36px"></audio>`;
+  if(x.msg_type==='file') return who+`<div>📄 <b>${x.file_name}</b></div><a class="dl-btn" href="${x.file_data}" download="${x.file_name}">⬇ Download</a>`;
+  return who+x.text;
 }
 function loadMsgs(){
   if(!active){loadUsers();loadStatus();return;}
@@ -178,17 +210,14 @@ function loadMsgs(){
 function send(){ let i=document.getElementById('minput'); if(!i.value.trim()||!active)return; fetch('/api/messages/'+active,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:i.value,type:'text'})}).then(()=>{i.value='';toggleBtn();loadMsgs();}); }
 function sendFile(inp){ let f=inp.files.item(0); if(!f||!active)return; let r=new FileReader(); r.onload=e=>{ fetch('/api/messages/'+active,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({type:f.type.startsWith('image/')?'image':'file',file_data:e.target.result,file_name:f.name})}).then(()=>{inp.value='';loadMsgs();}); }; r.readAsDataURL(f); }
 async function toggleRec(){
-  let btn=document.getElementById('mic-btn');
-  if(!isRec){
-    try{ let s=await navigator.mediaDevices.getUserMedia({audio:true}); recorder=new MediaRecorder(s); audioChunks=new Array();
-      recorder.ondataavailable=e=>audioChunks.push(e.data);
+let btn=document.getElementById('mic-btn');
+if(!isRec){
+try{ let s=await navigator.mediaDevices.getUserMedia({audio:true}); recorder=new MediaRecorder(s); audioChunks=new Array();
+recorder.ondataavailable=e=>audioChunks.push(e.data);
 recorder.onstop=()=>{ let b=new Blob(audioChunks,{type:'audio/webm'}); let r=new FileReader(); r.onload=e=>fetch('/api/messages/'+active,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({type:'audio',file_data:e.target.result,file_name:'voice.webm'})}).then(()=>loadMsgs()); r.readAsDataURL(b); s.getTracks().forEach(t=>t.stop()); };
 recorder.start(); isRec=true; btn.style.background='#ef4444'; btn.innerText='⏹';
 }catch(e){alert('Mic permission allow karein!');}
 }else{ recorder.stop(); isRec=false; btn.style.background='#25D366'; btn.innerText='🎤'; }
 }
 if('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js');
-setInterval(loadMsgs,3000); loadUsers(); loadStatus(); renderComms();
-    </script>
-</body>
-</html>
+setInterval(loadMsgs,3000); loadUsers(); loadStatus(); loadComms();
