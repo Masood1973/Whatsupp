@@ -225,6 +225,22 @@ def communities_api():
                 return jsonify({"ok": 1})
             cur.execute("SELECT DISTINCT comm_name FROM comm_members WHERE username = %s", (me,))
             return jsonify([r["comm_name"] for r in cur.fetchall()])
+@app.route("/api/clear/<other>", methods=["POST"])
+def clear_chat(other):
+    if "user" not in session:
+        return jsonify({"ok": 0})
+    me = session["user"]
+    with get_db() as conn:
+        with conn.cursor() as cur:
+            if other.startswith("Comm: "):
+                cur.execute("DELETE FROM messages WHERE receiver=%s", (other,))
+            else:
+                cur.execute(
+                    "DELETE FROM messages WHERE (sender=%s AND receiver=%s) OR (sender=%s AND receiver=%s)",
+                    (me, other, other, me)
+                )
+            conn.commit()
+    return jsonify({"ok": 1})
 
 @app.route("/logout")
 def logout():
