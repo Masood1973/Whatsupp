@@ -158,8 +158,22 @@ body{margin:0;background:#d1d7db;height:100dvh;display:flex;justify-content:cent
 
 <div id="modal" class="modal"><div class="mbox"><h3>Nayi Chat</h3><input id="new-u" placeholder="Username likhein"><button onclick="document.getElementById('modal').style.display='none'" style="padding:8px 14px;border:none;border-radius:6px;margin-right:6px">Cancel</button><button onclick="startChat()" style="background:#075E54;color:#fff;border:none;padding:8px 14px;border-radius:6px;font-weight:bold">Chat</button></div></div>
 <div id="cam-modal" class="modal"><div class="mbox"><h3>Camera Photo</h3><img id="cam-preview" style="max-width:100%;max-height:200px;border-radius:8px"><select id="cam-user"></select><button onclick="document.getElementById('cam-modal').style.display='none'" style="padding:8px 14px;border:none;border-radius:6px;margin-right:6px">Cancel</button><button onclick="sendCamPhoto()" style="background:#075E54;color:#fff;border:none;padding:8px 14px;border-radius:6px;font-weight:bold">Send</button></div></div>
-<div id="call-modal" class="modal"><div class="mbox" style="background:#111b21;color:#fff"><h3 id="calling-name">Calling...</h3><p style="color:#25D366">Ringing...</p><button onclick="document.getElementById('call-modal').style.display='none'" style="background:#ef4444;color:#fff;border:none;padding:10px 24px;border-radius:24px;font-weight:bold">End Call</button></div></div>
-<script>
+<div id="call-modal" class="modal">
+  <div class="mbox" style="background:#111b21;color:#fff;width:94%;max-width:360px">
+    <h3 id="calling-name" style="margin:4px 0">Calling...</h3>
+    <p id="call-status" style="color:#25D366;margin:4px 0">Ringing...</p>
+    <div id="vid-box" style="display:none;position:relative;margin:10px 0;background:#000;border-radius:10px;overflow:hidden;height:240px">
+      <video id="remote-vid" autoplay playsinline style="width:100%;height:100%;object-fit:cover"></video>
+      <video id="local-vid" autoplay muted playsinline style="width:85px;height:115px;object-fit:cover;position:absolute;bottom:8px;right:8px;border-radius:8px;border:2px solid #25D366"></video>
+    </div>
+    <audio id="remote-aud" autoplay></audio>
+    <div style="display:flex;gap:12px;justify-content:center;margin-top:12px">
+      <button id="acc-btn" onclick="acceptCall()" style="display:none;background:#25D366;color:#fff;border:none;padding:10px 22px;border-radius:24px;font-weight:bold">Accept</button>
+      <button onclick="endCall()" style="background:#ef4444;color:#fff;border:none;padding:10px 22px;border-radius:24px;font-weight:bold">End Call</button>
+    </div>
+  </div>
+</div>
+
 const ME = "{{ me }}";
 let active = null, lastU = 0, lastM = 0, ctx = null, usersData = new Array(), curFilter = 'all', sndOn = true;
 let favs = new Array(), comms = new Array();
