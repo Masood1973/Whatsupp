@@ -274,16 +274,24 @@ def rtc_signal():
             return jsonify(row or {})
 LIVE_AUDIO = {}
 
+LIVE_MEDIA = {}
+
 @app.route("/api/voice_relay/<other>", methods=["GET", "POST"])
 def voice_relay(other):
     if "user" not in session:
         return jsonify({})
     me = session["user"]
     if request.method == "POST":
-        LIVE_AUDIO[f"{me}->{other}"] = request.json.get("chunk", "")
+        d = request.json
+        if d.get("chunk"):
+            LIVE_MEDIA[f"a:{me}->{other}"] = d.get("chunk")
+        if d.get("frame"):
+            LIVE_MEDIA[f"v:{me}->{other}"] = d.get("frame")
         return jsonify({"ok": 1})
-    chunk = LIVE_AUDIO.pop(f"{other}->{me}", "")
-    return jsonify({"chunk": chunk})
+    return jsonify({
+        "chunk": LIVE_MEDIA.pop(f"a:{other}->{me}", ""),
+        "frame": LIVE_MEDIA.pop(f"v:{other}->{me}", "")
+    })
 
 @app.route("/logout")
 def logout():
