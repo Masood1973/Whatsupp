@@ -47,14 +47,14 @@ body{margin:0;background:#d1d7db;height:100dvh;display:flex;justify-content:cent
 <body onclick="handleBodyClick(event)">
 <div id="toast"></div>
 <input type="file" id="cam-inp" accept="image/*" capture="environment" style="display:none" onchange="previewCam(this)">
+<input type="file" id="dp-inp" accept="image/*" style="display:none" onchange="uploadDP(this)">
 
 <div class="app-wrap">
   <div id="home" style="display:flex;flex-direction:column;height:100%">
     <div class="header">
       <div>
         <div class="logo">Whatsup ({{ me }})</div>
-        <input type="file" id="dp-inp" accept="image/*" style="display:none" onchange="uploadDP(this)">
-        <div class="sub-id">ID: {{ me }} • <span onclick="document.getElementById('dp-inp').click()" style="text-decoration:underline;cursor:pointer">Change DP</span></div></div>
+        <div class="sub-id">ID: {{ me }} • <span onclick="document.getElementById('dp-inp').click()" style="text-decoration:underline;cursor:pointer">Change DP</span></div>
       </div>
       <div class="top-icons">
         <span onclick="openCamera()"><svg width="22" height="22" fill="none" stroke="#fff" stroke-width="2" viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></span>
@@ -132,7 +132,6 @@ body{margin:0;background:#d1d7db;height:100dvh;display:flex;justify-content:cent
       </div>
     </div>
   </div>
-
   <div id="chat-box">
     <div class="header">
       <div style="display:flex;align-items:center;gap:10px">
@@ -184,16 +183,25 @@ let active = null, lastU = 0, lastM = 0, ctx = null, usersData = new Array(), cu
 let favs = new Array(), comms = new Array();
 try { let f = localStorage.getItem('favs'); if (f) favs = JSON.parse(f); } catch(e) {}
 let recorder = null, audioChunks = new Array(), isRec = false, capturedPhoto = null;
-let pc = null, localStream = null, curCall = null, ansSet = false;
+let pc = null, localStream = null, curCall = null, ansSet = false, camFacing = 'user';
+let relayRec = null, relayTimer = null, relayPartner = null, vidTimer = null;
 
 const IC_PHONE = '<svg width="19" height="19" fill="none" stroke="#075E54" stroke-width="2" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>';
 const IC_VID = '<svg width="20" height="20" fill="#075E54" viewBox="0 0 24 24"><path d="M17 10.5V7c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1v10c0 .55.45 1 1 1h12c.55 0 1-.45 1-1v-3.5l4 4v-11l-4 4z"/></svg>';
 const IC_TRASH = '<svg width="19" height="19" fill="none" stroke="#ef4444" stroke-width="2" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>';
 
+function el(tag, cls, html) {
+  let d = document.createElement(tag);
+  if (cls) d.className = cls;
+  if (html !== undefined) d.innerHTML = html;
+  return d;
+}
+
 function fmtTime(ts) { return ts ? new Date(Number(ts)).toLocaleTimeString(undefined, {hour:'2-digit', minute:'2-digit'}) : ''; }
 function toggleSound() { sndOn = !sndOn; document.getElementById('snd-ic').style.opacity = sndOn ? '1' : '0.4'; toast(sndOn ? 'Sound On' : 'Sound Muted'); }
 function handleBodyClick(e) { unlock(); let m = document.getElementById('top-menu'); if (m && !e.target.closest('.top-icons') && !e.target.closest('#top-menu')) m.style.display = 'none'; }
 function toggleMenu(e) { e.stopPropagation(); let m = document.getElementById('top-menu'); m.style.display = m.style.display === 'block' ? 'none' : 'block'; }
+
 function menuAction(n) {
   document.getElementById('top-menu').style.display = 'none';
   if (n === 'New community' || n === 'New group') {
@@ -205,26 +213,57 @@ function menuAction(n) {
   } else if (n === 'Starred') setFilter('fav', document.querySelectorAll('.chip').item(1));
   else toast(n + ' opened');
 }
+
 function loadComms() {
   fetch('/api/communities').then(r => r.json()).then(c => {
     comms = c;
-    document.getElementById('comm-list').innerHTML = comms.length ? comms.map(x => `<div class="card" onclick="openChat('Comm: ${x}')"><div style="display:flex;align-items:center"><div class="avatar" style="margin-right:12px">${x.charAt(0)}</div><b>${x}</b></div><span style="color:#075E54;font-weight:bold">Open ›</span></div>`).join('') : '<p style="text-align:center;color:#777">Koi community nahi hai.</p>';
+    let box = document.getElementById('comm-list'); box.innerHTML = '';
+    if (!comms.length) { box.innerText = 'Koi community nahi hai.'; return; }
+    comms.forEach(x => {
+      let card = el('div', 'card');
+      card.onclick = () => openChat('Comm: ' + x);
+      card.append(el('div', 'avatar', x.charAt(0)), el('b', '', x));
+      box.appendChild(card);
+    });
   });
 }
+
 function inviteMember() {
   let cname = active.replace('Comm: ', '');
   let u = prompt('Kis user ko "' + cname + '" mein add karna hai? (Username likhein):');
   if (u && u.trim()) fetch('/api/communities', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({action:'add_member', name:cname, member:u.trim()})}).then(() => toast(u.trim() + ' added!'));
 }
+
+function uploadDP(inp) {
+  let f = inp.files.item(0); if (!f) return;
+  let r = new FileReader();
+  r.onload = e => {
+    let img = new Image();
+    img.onload = () => {
+      let c = document.createElement('canvas'); c.width = 120; c.height = 120;
+      c.getContext('2d').drawImage(img, 0, 0, 120, 120);
+      fetch('/api/avatar', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({avatar: c.toDataURL('image/jpeg', 0.7)})}).then(() => { loadUsers(); toast('Profile DP updated!'); });
+    };
+    img.src = e.target.result;
+  };
+  r.readAsDataURL(f);
+}
+
 function openCamera() { document.getElementById('cam-inp').click(); }
 function previewCam(inp) {
   let f = inp.files.item(0); if (!f) return;
-  let r = new FileReader(); r.onload = e => { capturedPhoto = e.target.result; document.getElementById('cam-preview').src = capturedPhoto; document.getElementById('cam-user').innerHTML = usersData.map(u => `<option value="${u.username}">${u.username}</option>`).join(''); document.getElementById('cam-modal').style.display = 'flex'; }; r.readAsDataURL(f);
+  let r = new FileReader(); r.onload = e => {
+    capturedPhoto = e.target.result; document.getElementById('cam-preview').src = capturedPhoto;
+    let sel = document.getElementById('cam-user'); sel.innerHTML = '';
+    usersData.forEach(u => { let o = el('option', '', u.username); o.value = u.username; sel.appendChild(o); });
+    document.getElementById('cam-modal').style.display = 'flex';
+  }; r.readAsDataURL(f);
 }
 function sendCamPhoto() {
   let t = document.getElementById('cam-user').value; if (!t || !capturedPhoto) return;
   fetch('/api/messages/' + t, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({type:'image', file_data:capturedPhoto, file_name:'cam.jpg'})}).then(() => { document.getElementById('cam-modal').style.display = 'none'; openChat(t); });
 }
+
 function unlock() { if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)(); if (ctx.state === 'suspended') ctx.resume(); }
 function ding() {
   if (!sndOn) return;
@@ -233,119 +272,101 @@ function ding() {
 }
 function toast(t) { let e = document.getElementById('toast'); e.innerText = t; e.style.display = 'block'; ding(); setTimeout(() => { e.style.display = 'none'; }, 3000); }
 function toggleBtn() { let h = document.getElementById('minput').value.trim().length > 0; document.getElementById('mic-btn').style.display = h ? 'none' : 'flex'; document.getElementById('send-btn').style.display = h ? 'flex' : 'none'; }
-function switchTab(t, el) {
+function switchTab(t, elTab) {
   new Array('chats', 'updates', 'communities', 'calls').forEach(x => document.getElementById('tab-' + x).style.display = x === t ? (x === 'chats' ? 'flex' : 'block') : 'none');
-  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active')); el.classList.add('active');
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active')); elTab.classList.add('active');
   if (t === 'updates') loadStatus(); if (t === 'communities') loadComms(); if (t === 'calls') loadCalls();
 }
-function setFilter(f, el) { curFilter = f; document.querySelectorAll('.chip').forEach(c => c.classList.remove('active')); if (el) el.classList.add('active'); renderUsers(); }
+function setFilter(f, elChip) { curFilter = f; document.querySelectorAll('.chip').forEach(c => c.classList.remove('active')); if (elChip) elChip.classList.add('active'); renderUsers(); }
 function toggleFav(e, u) { e.stopPropagation(); favs = favs.includes(u) ? favs.filter(x => x !== u) : favs.concat(u); localStorage.setItem('favs', JSON.stringify(favs)); renderUsers(); }
 function quickClear(e, u) { e.stopPropagation(); if (confirm('Clear chat with ' + u + '?')) fetch('/api/clear/' + u, {method:'POST'}).then(() => { loadUsers(); toast('Chat cleared'); }); }
 function renderUsers() {
+  let box = document.getElementById('user-list'); box.innerHTML = '';
   let q = (document.getElementById('search-inp').value || '').toLowerCase();
-  if (curFilter === 'comm') { document.getElementById('user-list').innerHTML = comms.map(c => `<div class="card" onclick="openChat('Comm: ${c}')"><div style="display:flex;align-items:center"><div class="avatar" style="margin-right:12px">${c.charAt(0)}</div><div><b>${c}</b><div style="font-size:12px;color:#667781">Community Group</div></div></div></div>`).join(''); return; }
-  let grpCard = (curFilter === 'all' && !q) ? `<div class="card" onclick="openChat('Comm: Everyone')"><div style="display:flex;align-items:center"><div class="av-wrap"><div class="avatar" style="background:#075E54">G</div><div class="dot"></div></div><div><b>Everyone (Group)</b><div style="font-size:12px;color:#667781">${usersData.length} members • Chat with everyone</div></div></div></div>` : '';
+  if (curFilter === 'comm') {
+    comms.forEach(c => { let card = el('div', 'card'); card.onclick = () => openChat('Comm: ' + c); card.append(el('div', 'avatar', c.charAt(0)), el('b', '', c)); box.appendChild(card); });
+    return;
+  }
+  if (curFilter === 'all' && !q) {
+    let g = el('div', 'card'); g.onclick = () => openChat('Comm: Everyone');
+    let av = el('div', 'avatar', 'G'); av.style.background = '#075E54';
+    g.append(av, el('b', '', 'Everyone (Group)'));
+    box.appendChild(g);
+  }
   let list = usersData.filter(x => x.username.toLowerCase().includes(q));
   if (curFilter === 'fav') list = list.filter(x => favs.includes(x.username));
   if (curFilter === 'unread') list = list.filter(x => x.unread > 0);
-  document.getElementById('user-list').innerHTML = grpCard + (list.length ? list.map(x => `<div class="card" onclick="openChat('${x.username}')"><div style="display:flex;align-items:center"><div class="av-wrap">(x.avatar ? '<img src="' + x.avatar + '" style="width:46px;height:46px;border-radius:50%;object-fit:cover">' : '<div class="avatar">' + x.username.charAt(0) + '</div>')
-<div class="dot"></div></div><div><b>${x.username}</b>${x.unread ? `<span class="badge">${x.unread}</span>` : ''}<div style="font-size:12px;color:#667781">ID: ${x.username}</div></div></div><div class="act-icons"><span onclick="toggleFav(event,'${x.username}')" style="font-size:20px;color:${favs.includes(x.username)?'#eab308':'#8696a0'}">${favs.includes(x.username)?'★':'☆'}</span><span onclick="event.stopPropagation();makeCall('${x.username}','Audio')">${IC_PHONE}</span><span onclick="event.stopPropagation();makeCall('${x.username}','Video')">${IC_VID}</span><span onclick="quickClear(event,'${x.username}')">${IC_TRASH}</span></div></div>`).join('') : '<p style="text-align:center;color:#777;margin-top:30px">Koi user nahi mila.</p>');
-}
-function loadUsers() { fetch('/api/users').then(r => r.json()).then(u => { usersData = u; let tot = u.reduce((s, x) => s + x.unread, 0); if (tot > lastU) toast('New message received!'); lastU = tot; document.getElementById('unread-chip').innerText = tot ? `(${tot})` : ''; renderUsers(); }); }
-function loadStatus() { fetch('/api/status').then(r => r.json()).then(s => { let sb = document.getElementById('st-badge'); sb.style.display = s.length ? 'inline' : 'none'; sb.innerText = s.length; document.getElementById('status-list').innerHTML = s.length ? s.map(x => `<div class="card"><div style="display:flex;align-items:center"><div class="avatar" style="margin-right:12px">${x.username.charAt(0)}</div><div><b>${x.username}</b><div style="font-size:14px;margin-top:2px">${x.text}</div></div></div><small style="color:#777">${fmtTime(x.ts)}</small></div>`).join('') : '<p style="text-align:center;color:#777">Koi status nahi.</p>'; }); }
-function postStatus() { let i = document.getElementById('st-input'); if (!i.value.trim()) return; fetch('/api/status', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({text:i.value})}).then(() => { i.value = ''; loadStatus(); }); }
-function loadCalls() {
-  document.getElementById('call-users').innerHTML = usersData.map(x => `<div class="card"><div style="display:flex;align-items:center"><div class="avatar" style="margin-right:12px">${x.username.charAt(0)}</div><b>${x.username}</b></div><div class="act-icons"><span onclick="makeCall('${x.username}','Audio')">${IC_PHONE}</span><span onclick="makeCall('${x.username}','Video')">${IC_VID}</span></div></div>`).join('');
-  fetch('/api/calls').then(r => r.json()).then(c => { document.getElementById('call-logs').innerHTML = c.map(x => `<div class="card"><span>${x.caller === ME ? 'Outgoing: ' + x.receiver : 'Incoming: ' + x.caller} (${x.call_type})</span><small style="color:#777">${fmtTime(x.ts)}</small></div>`).join(''); });
-}
-function waitIce(p) {
-  return new Promise(res => {
-    if (p.iceGatheringState === 'complete') return res();
-    p.onicegatheringstatechange = () => { if (p.iceGatheringState === 'complete') res(); };
-    setTimeout(res, 2000);
+  list.forEach(x => {
+    let card = el('div', 'card'); card.onclick = () => openChat(x.username);
+    let left = el('div'); left.style.cssText = 'display:flex;align-items:center';
+    let avWrap = el('div', 'av-wrap');
+    if (x.avatar) { let im = el('img'); im.src = x.avatar; im.style.cssText = 'width:46px;height:46px;border-radius:50%;object-fit:cover'; avWrap.appendChild(im); }
+    else avWrap.appendChild(el('div', 'avatar', x.username.charAt(0)));
+    avWrap.appendChild(el('div', 'dot'));
+    let info = el('div', '', '<b>' + x.username + '</b>' + (x.unread ? ' (' + x.unread + ')' : ''));
+    left.append(avWrap, info);
+    let acts = el('div', 'act-icons');
+    let st = el('span', '', favs.includes(x.username) ? '★' : '☆'); st.style.fontSize = '20px'; st.onclick = e => toggleFav(e, x.username);
+    let ph = el('span', '', IC_PHONE); ph.onclick = e => { e.stopPropagation(); makeCall(x.username, 'Audio'); };
+    let vd = el('span', '', IC_VID); vd.onclick = e => { e.stopPropagation(); makeCall(x.username, 'Video'); };
+    let tr = el('span', '', IC_TRASH); tr.onclick = e => quickClear(e, x.username);
+    acts.append(st, ph, vd, tr);
+    card.append(left, acts); box.appendChild(card);
   });
 }
 
-function forceAudio() {
-  unlock();
-  let rv = document.getElementById('remote-vid'), ra = document.getElementById('remote-aud');
-  if (rv.srcObject) { rv.muted = false; rv.volume = 1.0; rv.play().catch(() => {}); }
-  if (ra.srcObject) { ra.muted = false; ra.volume = 1.0; ra.play().catch(() => {}); }
-  toast('🔊 Audio Active');
+function loadUsers() { fetch('/api/users').then(r => r.json()).then(u => { usersData = u; let tot = u.reduce((s, x) => s + x.unread, 0); if (tot > lastU) toast('New message received!'); lastU = tot; document.getElementById('unread-chip').innerText = tot ? '(' + tot + ')' : ''; renderUsers(); }); }
+function loadStatus() {
+  fetch('/api/status').then(r => r.json()).then(s => {
+    let sb = document.getElementById('st-badge'); sb.style.display = s.length ? 'inline' : 'none'; sb.innerText = s.length;
+    let box = document.getElementById('status-list'); box.innerHTML = '';
+    s.forEach(x => { let c = el('div', 'card'); c.append(el('b', '', x.username + ': ' + x.text), el('small', '', fmtTime(x.ts))); box.appendChild(c); });
+  });
+}
+function postStatus() { let i = document.getElementById('st-input'); if (!i.value.trim()) return; fetch('/api/status', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({text:i.value})}).then(() => { i.value = ''; loadStatus(); }); }
+function loadCalls() {
+  let cu = document.getElementById('call-users'); cu.innerHTML = '';
+  usersData.forEach(x => {
+    let c = el('div', 'card'); let acts = el('div', 'act-icons');
+    let ph = el('span', '', IC_PHONE); ph.onclick = () => makeCall(x.username, 'Audio');
+    let vd = el('span', '', IC_VID); vd.onclick = () => makeCall(x.username, 'Video');
+    acts.append(ph, vd); c.append(el('b', '', x.username), acts); cu.appendChild(c);
+  });
+  fetch('/api/calls').then(r => r.json()).then(c => {
+    let cl = document.getElementById('call-logs'); cl.innerHTML = '';
+    c.forEach(x => { let d = el('div', 'card'); d.append(el('span', '', (x.caller === ME ? 'Out: ' + x.receiver : 'In: ' + x.caller) + ' (' + x.call_type + ')'), el('small', '', fmtTime(x.ts))); cl.appendChild(d); });
+  });
 }
 
-async function startStream(isVid) {
-  let g1 = ['st', 'un:stun.l.google.', 'com:19302'].join('');
-  let g2 = ['st', 'un:stun1.l.google.', 'com:19302'].join('');
-  pc = new RTCPeerConnection({ iceServers: new Array({ urls: g1 }, { urls: g2 }) });
-
-  pc.oniceconnectionstatechange = () => {
-    let st = pc.iceConnectionState;
-    document.getElementById('call-status').innerText = 'Voice: ' + st;
-  };
-
+function forceAudio() { unlock(); let rv = document.getElementById('remote-vid'), ra = document.getElementById('remote-aud'); if (rv.srcObject) { rv.muted = false; rv.play().catch(() => {}); } if (ra.srcObject) { ra.muted = false; ra.play().catch(() => {}); } toast('Sound Active'); }
+async function flipCamera() {
+  if (!localStream || localStream.getVideoTracks().length === 0) return;
+  camFacing = camFacing === 'user' ? 'environment' : 'user';
+  localStream.getVideoTracks().forEach(t => t.stop());
   try {
-    localStream = await navigator.mediaDevices.getUserMedia(
-      isVid ? { audio: true, video: { facingMode: 'user' } } : { audio: true, video: false }
-    );
-  } catch (e) {
-    try { localStream = await navigator.mediaDevices.getUserMedia({ audio: true }); } catch (e2) { localStream = null; }
-  }
-
+    let ns = await navigator.mediaDevices.getUserMedia({ video: { facingMode: camFacing } });
+    let vt = ns.getVideoTracks().item(0);
+    localStream.removeTrack(localStream.getVideoTracks().item(0)); localStream.addTrack(vt);
+    document.getElementById('local-vid').srcObject = localStream;
+    toast(camFacing === 'user' ? 'Front Camera' : 'Back Camera');
+  } catch (e) { toast('Camera switch failed'); }
+}
+function waitIce(p) { return new Promise(res => { if (p.iceGatheringState === 'complete') return res(); p.onicegatheringstatechange = () => { if (p.iceGatheringState === 'complete') res(); }; setTimeout(res, 1500); }); }
+async function startStream(isVid) {
+  pc = new RTCPeerConnection();
+  try { localStream = await navigator.mediaDevices.getUserMedia(isVid ? { audio: true, video: { facingMode: camFacing } } : { audio: true, video: false }); }
+  catch (e) { try { localStream = await navigator.mediaDevices.getUserMedia({ audio: true }); } catch (e2) { localStream = null; } }
   let hasVid = isVid && localStream && localStream.getVideoTracks().length > 0;
   document.getElementById('vid-box').style.display = hasVid ? 'block' : 'none';
-  if (localStream) {
-    if (hasVid) {
-      let lv = document.getElementById('local-vid');
-      lv.srcObject = localStream;
-      lv.play().catch(() => {});
-    }
-    localStream.getTracks().forEach(t => pc.addTrack(t, localStream));
-  }
-
-  pc.ontrack = e => {
-    let st = e.streams.item(0);
-    let rv = document.getElementById('remote-vid'), ra = document.getElementById('remote-aud');
-    if (isVid) {
-      ra.srcObject = null;
-      rv.srcObject = st;
-    } else {
-      rv.srcObject = null;
-      ra.srcObject = st;
-    }
-    forceAudio();
-    try {
-      unlock();
-      let src = ctx.createMediaStreamSource(st);
-      src.connect(ctx.destination);
-    } catch (err) {}
-  };
+  if (localStream) { if (hasVid) { let lv = document.getElementById('local-vid'); lv.srcObject = localStream; lv.play().catch(() => {}); } localStream.getTracks().forEach(t => pc.addTrack(t, localStream)); }
 }
-let relayRec = null, relayTimer = null, relayPartner = null;
-
-let vidTimer = null;
-
 function startVoiceRelay(partner) {
-  relayPartner = partner;
-  if (!localStream) return;
-
+  relayPartner = partner; if (!localStream) return;
   if (localStream.getVideoTracks().length > 0) {
-    let cvs = document.createElement('canvas');
-    cvs.width = 240; cvs.height = 320;
-    let c2d = cvs.getContext('2d');
-    let lv = document.getElementById('local-vid');
-    vidTimer = setInterval(() => {
-      if (!relayPartner || !lv.videoWidth) return;
-      c2d.drawImage(lv, 0, 0, 240, 320);
-      let frame = cvs.toDataURL('image/jpeg', 0.45);
-      fetch('/api/voice_relay/' + relayPartner, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ frame: frame })
-      }).catch(() => {});
-    }, 350);
+    let cvs = document.createElement('canvas'); cvs.width = 240; cvs.height = 320;
+    let c2d = cvs.getContext('2d'), lv = document.getElementById('local-vid');
+    vidTimer = setInterval(() => { if (!relayPartner || !lv.videoWidth) return; c2d.drawImage(lv, 0, 0, 240, 320); fetch('/api/voice_relay/' + relayPartner, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({frame: cvs.toDataURL('image/jpeg', 0.45)})}).catch(() => {}); }, 350);
   }
-
   if (localStream.getAudioTracks().length > 0) {
     let audStream = new MediaStream(localStream.getAudioTracks());
     function recordLoop() {
@@ -354,199 +375,188 @@ function startVoiceRelay(partner) {
       try { relayRec = new MediaRecorder(audStream); } catch (e) { return; }
       relayRec.ondataavailable = e => { if (e.data && e.data.size > 0) chunks.push(e.data); };
       relayRec.onstop = () => {
-        if (chunks.length > 0 && relayPartner) {
-          let blob = new Blob(chunks, { type: relayRec.mimeType || 'audio/webm' });
-          let r = new FileReader();
-          r.onload = ev => {
-            fetch('/api/voice_relay/' + relayPartner, {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ chunk: ev.target.result })
-            }).catch(() => {});
-          };
-          r.readAsDataURL(blob);
-        }
+        if (chunks.length > 0 && relayPartner) { let r = new FileReader(); r.onload = ev => fetch('/api/voice_relay/' + relayPartner, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({chunk: ev.target.result})}).catch(() => {}); r.readAsDataURL(new Blob(chunks, {type: relayRec.mimeType || 'audio/webm'})); }
         if (relayPartner) recordLoop();
       };
-      relayRec.start();
-      setTimeout(() => { if (relayRec && relayRec.state === 'recording') relayRec.stop(); }, 1200);
+      relayRec.start(); setTimeout(() => { if (relayRec && relayRec.state === 'recording') relayRec.stop(); }, 1200);
     }
     recordLoop();
   }
-
   relayTimer = setInterval(() => {
     if (!relayPartner) return;
     fetch('/api/voice_relay/' + relayPartner + '?t=' + Date.now()).then(r => r.json()).then(d => {
-      if (d.chunk) {
-        let a = new Audio(d.chunk);
-        a.play().catch(() => {});
-      }
-      if (d.frame) {
-        let ri = document.getElementById('remote-img');
-        ri.src = d.frame;
-        ri.style.display = 'block';
-      }
+      if (d.chunk) { let a = new Audio(d.chunk); a.play().catch(() => {}); }
+      if (d.frame) { let ri = document.getElementById('remote-img'); ri.src = d.frame; ri.style.display = 'block'; }
     }).catch(() => {});
   }, 350);
 }
-
 async function makeCall(u, t) {
   try {
-    ansSet = false;
-    document.getElementById('calling-name').innerText = t + ' Calling ' + u;
-    document.getElementById('call-status').innerText = 'Connecting...';
-    document.getElementById('acc-btn').style.display = 'none';
-    document.getElementById('call-modal').style.display = 'flex';
-    await startStream(t === 'Video');
-    let offer = await pc.createOffer();
-    await pc.setLocalDescription(offer);
-    await waitIce(pc);
-    await fetch('/api/rtc', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ action: 'call', to: u, ctype: t, offer: JSON.stringify(pc.localDescription) })
-    });
+    ansSet = false; document.getElementById('calling-name').innerText = t + ' Calling ' + u; document.getElementById('call-status').innerText = 'Connecting...'; document.getElementById('acc-btn').style.display = 'none'; document.getElementById('call-modal').style.display = 'flex';
+    await startStream(t === 'Video'); let offer = await pc.createOffer(); await pc.setLocalDescription(offer); await waitIce(pc);
+    await fetch('/api/rtc', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({action:'call', to:u, ctype:t, offer:JSON.stringify(pc.localDescription)})});
     document.getElementById('call-status').innerText = 'Ringing...';
-    fetch('/api/calls', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ to: u, type: t }) });
-  } catch (e) {
-    alert('Call Error: ' + e.message);
-    closeCallUI();
-  }
+    fetch('/api/calls', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({to:u, type:t})});
+  } catch (e) { closeCallUI(); }
 }
-
 function checkCall() {
   fetch('/api/rtc?t=' + Date.now()).then(r => r.json()).then(async c => {
-    if (!c.id) {
-      if (curCall) closeCallUI();
-      return;
-    }
+    if (!c.id) { if (curCall) closeCallUI(); return; }
     curCall = c;
-    if (c.receiver === ME && c.status === 'ringing' && !pc) {
-      document.getElementById('calling-name').innerText = 'Incoming ' + c.ctype + ' Call: ' + c.caller;
-      document.getElementById('call-status').innerText = 'Ringing...';
-      document.getElementById('acc-btn').style.display = 'inline-block';
-      document.getElementById('call-modal').style.display = 'flex';
-      ding();
-    } else if (c.caller === ME && c.status === 'connected' && c.answer && !ansSet && pc) {
-      ansSet = true;
-      document.getElementById('call-status').innerText = 'Connected';
-     startVoiceRelay(c.receiver);
-      await pc.setRemoteDescription(new RTCSessionDescription(JSON.parse(c.answer)));
-    }
+    if (c.receiver === ME && c.status === 'ringing' && !pc) { document.getElementById('calling-name').innerText = 'Incoming ' + c.ctype + ' Call: ' + c.caller; document.getElementById('call-status').innerText = 'Ringing...'; document.getElementById('acc-btn').style.display = 'inline-block'; document.getElementById('call-modal').style.display = 'flex'; ding(); }
+    else if (c.caller === ME && c.status === 'connected' && c.answer && !ansSet && pc) { ansSet = true; document.getElementById('call-status').innerText = 'Connected'; startVoiceRelay(c.receiver); await pc.setRemoteDescription(new RTCSessionDescription(JSON.parse(c.answer))); }
   }).catch(() => {});
 }
-
 async function acceptCall() {
   if (!curCall) return;
   try {
-    document.getElementById('acc-btn').style.display = 'none';
-    document.getElementById('call-status').innerText = 'Connecting...';
-    await startStream(curCall.ctype === 'Video');
-    await pc.setRemoteDescription(new RTCSessionDescription(JSON.parse(curCall.offer)));
-    let ans = await pc.createAnswer();
-    await pc.setLocalDescription(ans);
-    await waitIce(pc);
-    await fetch('/api/rtc', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ action: 'answer', id: curCall.id, answer: JSON.stringify(pc.localDescription) })
-    });
+    document.getElementById('acc-btn').style.display = 'none'; document.getElementById('call-status').innerText = 'Connecting...';
+    await startStream(curCall.ctype === 'Video'); await pc.setRemoteDescription(new RTCSessionDescription(JSON.parse(curCall.offer)));
+    let ans = await pc.createAnswer(); await pc.setLocalDescription(ans); await waitIce(pc);
+    await fetch('/api/rtc', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({action:'answer', id:curCall.id, answer:JSON.stringify(pc.localDescription)})});
     document.getElementById('call-status').innerText = 'Connected';
     startVoiceRelay(curCall.caller);
-  } catch (e) {
-    alert('Accept Error: ' + e.message);
-  }
+  } catch (e) {}
 }
 
 function closeCallUI() {
   document.getElementById('call-modal').style.display = 'none';
   if (localStream) localStream.getTracks().forEach(t => t.stop());
   if (pc) pc.close();
-  pc = null;if (relayRec && relayRec.state !== 'inactive') relayRec.stop();
-clearInterval(vidTimer);
-document.getElementById('remote-img').style.display = 'none';
-clearInterval(relayTimer);
-relayRec = null; relayPartner = null;
- localStream = null; curCall = null; ansSet = false;
+  if (relayRec && relayRec.state !== 'inactive') relayRec.stop();
+  clearInterval(relayTimer);
+  clearInterval(vidTimer);
+  document.getElementById('remote-img').style.display = 'none';
+  pc = null; localStream = null; curCall = null; ansSet = false; relayRec = null; relayPartner = null;
 }
-function endCall() { fetch('/api/rtc', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({action:'end'})}); closeCallUI(); }
-function startChat() { let u = document.getElementById('new-u').value.trim(); if (u) { document.getElementById('modal').style.display = 'none'; openChat(u); } }
-function openChat(u) { active = u; lastM = -1; document.getElementById('home').style.display = 'none'; document.getElementById('chat-box').style.display = 'flex'; document.getElementById('ctitle').innerText = u.replace('Comm: ', ''); document.getElementById('add-mem-btn').style.display = u.startsWith('Comm: ') ? 'inline-block' : 'none'; loadMsgs(); }
-function back() { active = null; document.getElementById('chat-box').style.display = 'none'; document.getElementById('home').style.display = 'flex'; loadUsers(); }
-function saveChat() {
-         let camFacing = 'user';
 
-function uploadDP(inp) {
-  let f = inp.files.item(0);
-  if (!f) return;
-  let r = new FileReader();
-  r.onload = e => {
-    let img = new Image();
-    img.onload = () => {
-      let c = document.createElement('canvas');
-      c.width = 120; c.height = 120;
-      c.getContext('2d').drawImage(img, 0, 0, 120, 120);
-      let dp = c.toDataURL('image/jpeg', 0.7);
-      fetch('/api/avatar', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ avatar: dp }) })
-        .then(() => { loadUsers(); toast('Profile DP updated!'); });
-    };
-    img.src = e.target.result;
-  };
-  r.readAsDataURL(f);
+function endCall() {
+  fetch('/api/rtc', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({action:'end'})});
+  closeCallUI();
+}
+
+function startChat() {
+  let u = document.getElementById('new-u').value.trim();
+  if (u) { document.getElementById('modal').style.display = 'none'; openChat(u); }
+}
+
+function openChat(u) {
+  active = u; lastM = -1;
+  document.getElementById('home').style.display = 'none';
+  document.getElementById('chat-box').style.display = 'flex';
+  document.getElementById('ctitle').innerText = u.replace('Comm: ', '');
+  document.getElementById('add-mem-btn').style.display = u.startsWith('Comm: ') ? 'inline-block' : 'none';
+  loadMsgs();
+}
+
+function back() {
+  active = null;
+  document.getElementById('chat-box').style.display = 'none';
+  document.getElementById('home').style.display = 'flex';
+  loadUsers();
+}
+
+function saveChat() {
+  if (!active) return;
+  fetch('/api/messages/' + active).then(r => r.json()).then(m => {
+    let txt = m.map(x => x.sender + ': ' + (x.text || '(' + x.msg_type + ')')).join('\n');
+    let a = el('a');
+    a.href = URL.createObjectURL(new Blob(new Array(txt || 'Empty'), {type:'text/plain'}));
+    a.download = active.replace('Comm: ', '') + '_chat.txt';
+    a.click();
+    toast('Chat saved!');
+  });
+}
+
+function clearChat() {
+  if (!active || !confirm('Clear all messages?')) return;
+  fetch('/api/clear/' + active, {method:'POST'}).then(() => { lastM = -1; loadMsgs(); toast('Chat cleared!'); });
 }
 
 function delMsg(id) {
   if (!id || !confirm('Delete this message?')) return;
-  fetch('/api/del_msg/' + id, { method: 'POST' }).then(() => { lastM = -1; loadMsgs(); toast('Message deleted'); });
+  fetch('/api/del_msg/' + id, {method:'POST'}).then(() => { lastM = -1; loadMsgs(); toast('Message deleted'); });
 }
 
-async function flipCamera() {
-  if (!localStream || localStream.getVideoTracks().length === 0) return;
-  camFacing = camFacing === 'user' ? 'environment' : 'user';
-  localStream.getVideoTracks().forEach(t => t.stop());
-  try {
-    let ns = await navigator.mediaDevices.getUserMedia({ video: { facingMode: camFacing } });
-    let vt = ns.getVideoTracks().item(0);
-    localStream.removeTrack(localStream.getVideoTracks().item(0));
-    localStream.addTrack(vt);
-    document.getElementById('local-vid').srcObject = localStream;
-    let sender = pc.getSenders().find(s => s.track && s.track.kind === 'video');
-    if (sender) sender.replaceTrack(vt);
-    toast(camFacing === 'user' ? 'Front Camera' : 'Back Camera');
-  } catch (e) { toast('Camera switch not supported'); }
-}
-
-  if (!active) return;
-  fetch('/api/messages/' + active).then(r => r.json()).then(m => {
-    let txt = m.map(x => x.sender + ': ' + (x.text || '(' + x.msg_type + ')')).join('\n');
-    let a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(new Array(txt || 'Empty chat'), {type:'text/plain'})); a.download = active.replace('Comm: ', '') + '_chat.txt'; a.click(); toast('Chat saved!');
-  });
-}
-function clearChat() { if (!active || !confirm('Clear all messages?')) return; fetch('/api/clear/' + active, {method:'POST'}).then(() => { lastM = -1; loadMsgs(); toast('Chat cleared!'); }); }
-function renderMsgBody(x) {
-  let who = (active && active.startsWith('Comm: ') && x.sender !== ME) ? `<div style="font-size:11px;font-weight:bold;color:#075E54">${x.sender}</div>` : '';
-  if (x.msg_type === 'image') return who + `<img src="${x.file_data}" style="max-width:200px;border-radius:6px;display:block"><a class="dl-btn" href="${x.file_data}" download="${x.file_name || 'photo.png'}">Download</a>`;
-  if (x.msg_type === 'audio') return who + `<audio controls src="${x.file_data}" style="max-width:210px;height:36px"></audio>`;
-  if (x.msg_type === 'file') return who + `<div><b>${x.file_name}</b></div><a class="dl-btn" href="${x.file_data}" download="${x.file_name}">Download</a>`;
-  return who + x.text;
-}
 function loadMsgs() {
   if (!active) { loadUsers(); loadStatus(); return; }
   fetch('/api/messages/' + active).then(r => r.json()).then(m => {
     if (m.length > lastM && lastM >= 0 && m.at(-1).sender !== ME) ding();
-    if (m.length !== lastM) { lastM = m.length; let b = document.getElementById('messages'); b.innerHTML = m.map(x => '<div class="msg ' + (x.sender === ME ? 'me' : 'other') + '">' + renderMsgBody(x) + (x.sender === ME ? '<span class="tick ' + (x.seen ? 'seen' : '') + '">✓✓</span>' + (x.id ? ' <span onclick="delMsg(' + x.id + ')" style="color:#ef4444;cursor:pointer;margin-left:6px;font-weight:bold">×</span>' : '') : '') + '</div>').join('');
+    if (m.length !== lastM) {
+      lastM = m.length;
+      let b = document.getElementById('messages');
+      b.innerHTML = '';
+      m.forEach(x => {
+        let d = el('div', 'msg ' + (x.sender === ME ? 'me' : 'other'));
+        if (active.startsWith('Comm: ') && x.sender !== ME) d.appendChild(el('b', '', x.sender + ': '));
+        if (x.msg_type === 'image') {
+          let im = el('img'); im.src = x.file_data; im.style.cssText = 'max-width:200px;border-radius:6px;display:block'; d.appendChild(im);
+        } else if (x.msg_type === 'audio') {
+          let au = el('audio'); au.controls = true; au.src = x.file_data; d.appendChild(au);
+        } else if (x.msg_type === 'file') {
+          let lnk = el('a', 'dl-btn', 'Download ' + x.file_name); lnk.href = x.file_data; lnk.download = x.file_name; d.appendChild(lnk);
+        } else {
+          d.appendChild(el('span', '', x.text));
+        }
+        if (x.sender === ME) {
+          d.appendChild(el('span', 'tick' + (x.seen ? ' seen' : ''), ' ✓✓'));
+          if (x.id) {
+            let dl = el('span', '', ' ×');
+            dl.style.cssText = 'color:#ef4444;cursor:pointer;font-weight:bold';
+            dl.onclick = () => delMsg(x.id);
+            d.appendChild(dl);
+          }
+        }
+        b.appendChild(d);
+      });
+      b.scrollTop = b.scrollHeight;
+    }
   });
 }
-function send() { let i = document.getElementById('minput'); if (!i.value.trim() || !active) return; fetch('/api/messages/' + active, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({text:i.value, type:'text'})}).then(() => { i.value = ''; toggleBtn(); loadMsgs(); }); }
-function sendFile(inp) { let f = inp.files.item(0); if (!f || !active) return; let r = new FileReader(); r.onload = e => fetch('/api/messages/' + active, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({type:f.type.startsWith('image/') ? 'image' : 'file', file_data:e.target.result, file_name:f.name})}).then(() => { inp.value = ''; loadMsgs(); }); r.readAsDataURL(f); }
+
+function send() {
+  let i = document.getElementById('minput');
+  if (!i.value.trim() || !active) return;
+  fetch('/api/messages/' + active, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({text:i.value, type:'text'})})
+    .then(() => { i.value = ''; toggleBtn(); loadMsgs(); });
+}
+
+function sendFile(inp) {
+  let f = inp.files.item(0);
+  if (!f || !active) return;
+  let r = new FileReader();
+  r.onload = e => fetch('/api/messages/' + active, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({type:f.type.startsWith('image/') ? 'image' : 'file', file_data:e.target.result, file_name:f.name})}).then(() => { inp.value = ''; loadMsgs(); });
+  r.readAsDataURL(f);
+}
+
 async function toggleRec() {
   let btn = document.getElementById('mic-btn');
   if (!isRec) {
-    try { let s = await navigator.mediaDevices.getUserMedia({audio:true}); recorder = new MediaRecorder(s); audioChunks = new Array(); recorder.ondataavailable = e => audioChunks.push(e.data); recorder.onstop = () => { let b = new Blob(audioChunks, {type:'audio/webm'}); let r = new FileReader(); r.onload = e => fetch('/api/messages/' + active, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({type:'audio', file_data:e.target.result, file_name:'voice.webm'})}).then(() => loadMsgs()); r.readAsDataURL(b); s.getTracks().forEach(t => t.stop()); }; recorder.start(); isRec = true; btn.style.background = '#ef4444'; btn.innerText = '⏹'; } catch(e) { alert('Allow mic permission!'); }
-  } else { recorder.stop(); isRec = false; btn.style.background = '#075E54'; btn.innerText = '🎤'; }
+    try {
+      let s = await navigator.mediaDevices.getUserMedia({audio:true});
+      recorder = new MediaRecorder(s);
+      audioChunks = new Array();
+      recorder.ondataavailable = e => audioChunks.push(e.data);
+      recorder.onstop = () => {
+        let b = new Blob(audioChunks, {type:'audio/webm'});
+        let r = new FileReader();
+        r.onload = e => fetch('/api/messages/' + active, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({type:'audio', file_data:e.target.result, file_name:'voice.webm'})}).then(() => loadMsgs());
+        r.readAsDataURL(b);
+        s.getTracks().forEach(t => t.stop());
+      };
+      recorder.start(); isRec = true; btn.style.background = '#ef4444'; btn.innerText = '⏹';
+    } catch(e) { alert('Allow mic permission!'); }
+  } else {
+    recorder.stop(); isRec = false; btn.style.background = '#075E54'; btn.innerText = '🎤';
+  }
 }
+
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js');
-setInterval(loadMsgs, 3000); setInterval(checkCall, 2500); loadUsers(); loadStatus(); loadComms();
+setInterval(loadMsgs, 3000);
+setInterval(checkCall, 2500);
+loadUsers();
+loadStatus();
+loadComms();
 </script>
 </body>
 </html>
