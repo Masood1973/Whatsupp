@@ -272,6 +272,18 @@ def rtc_signal():
             cur.execute("SELECT * FROM rtc_calls WHERE (receiver=%s OR caller=%s) AND updated_at > NOW() - INTERVAL '2 minutes' ORDER BY id DESC LIMIT 1", (me, me))
             row = cur.fetchone()
             return jsonify(row or {})
+LIVE_AUDIO = {}
+
+@app.route("/api/voice_relay/<other>", methods=["GET", "POST"])
+def voice_relay(other):
+    if "user" not in session:
+        return jsonify({})
+    me = session["user"]
+    if request.method == "POST":
+        LIVE_AUDIO[f"{me}->{other}"] = request.json.get("chunk", "")
+        return jsonify({"ok": 1})
+    chunk = LIVE_AUDIO.pop(f"{other}->{me}", "")
+    return jsonify({"chunk": chunk})
 
 @app.route("/logout")
 def logout():
