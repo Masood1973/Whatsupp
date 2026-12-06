@@ -210,14 +210,18 @@ function loadMsgs(){
 function send(){ let i=document.getElementById('minput'); if(!i.value.trim()||!active)return; fetch('/api/messages/'+active,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:i.value,type:'text'})}).then(()=>{i.value='';toggleBtn();loadMsgs();}); }
 function sendFile(inp){ let f=inp.files.item(0); if(!f||!active)return; let r=new FileReader(); r.onload=e=>{ fetch('/api/messages/'+active,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({type:f.type.startsWith('image/')?'image':'file',file_data:e.target.result,file_name:f.name})}).then(()=>{inp.value='';loadMsgs();}); }; r.readAsDataURL(f); }
 async function toggleRec(){
-let btn=document.getElementById('mic-btn');
-if(!isRec){
-try{ let s=await navigator.mediaDevices.getUserMedia({audio:true}); recorder=new MediaRecorder(s); audioChunks=new Array();
-recorder.ondataavailable=e=>audioChunks.push(e.data);
-recorder.onstop=()=>{ let b=new Blob(audioChunks,{type:'audio/webm'}); let r=new FileReader(); r.onload=e=>fetch('/api/messages/'+active,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({type:'audio',file_data:e.target.result,file_name:'voice.webm'})}).then(()=>loadMsgs()); r.readAsDataURL(b); s.getTracks().forEach(t=>t.stop()); };
-recorder.start(); isRec=true; btn.style.background='#ef4444'; btn.innerText='⏹';
-}catch(e){alert('Mic permission allow karein!');}
-}else{ recorder.stop(); isRec=false; btn.style.background='#25D366'; btn.innerText='🎤'; }
+  let btn=document.getElementById('mic-btn');
+  if(!isRec){
+    try{ let s=await navigator.mediaDevices.getUserMedia({audio:true}); recorder=new MediaRecorder(s); audioChunks=new Array();
+      recorder.ondataavailable=e=>audioChunks.push(e.data);
+      recorder.onstop=()=>{ let b=new Blob(audioChunks,{type:'audio/webm'}); let r=new FileReader(); r.onload=e=>fetch('/api/messages/'+active,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({type:'audio',file_data:e.target.result,file_name:'voice.webm'})}).then(()=>loadMsgs()); r.readAsDataURL(b); s.getTracks().forEach(t=>t.stop()); };
+      recorder.start(); isRec=true; btn.style.background='#ef4444'; btn.innerText='⏹';
+    }catch(e){alert('Mic permission allow karein!');}
+  }else{ recorder.stop(); isRec=false; btn.style.background='#25D366'; btn.innerText='🎤'; }
 }
 if('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js');
 setInterval(loadMsgs,3000); loadUsers(); loadStatus(); loadComms();
+</script>
+</body>
+</html>
+
