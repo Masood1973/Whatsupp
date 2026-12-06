@@ -149,6 +149,22 @@ function openChat(u) {
     document.getElementById('home').style.display = 'none';
     document.getElementById('chat-box').style.display = 'flex';
     document.getElementById('ctitle').innerText = u;
+    document.getElementById('add-mem-btn').style.display = u.startsWith('Comm: ') ? 'inline-block' : 'none';
+    function loadComms(){
+  fetch('/api/communities').then(r=>r.json()).then(c=>{
+    comms = c;
+    document.getElementById('comm-list').innerHTML = comms.length ? comms.map(x=>`<div class="user-item" onclick="openChat('Comm: ${x}')"><span>👥 <b>${x}</b></span><span style="color:#25D366">Open ›</span></div>`).join('') : '<p style="color:#777">Koi community nahi hai.</p>';
+  });
+}
+function inviteMember(){
+  let cname = active.replace('Comm: ', '');
+  let u = prompt('Kis user ko "' + cname + '" mein add karna hai? (Username likhein):');
+  if(u && u.trim()){
+    fetch('/api/communities', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({action:'add_member', name:cname, member:u.trim()})})
+      .then(()=>{ toast('✅ ' + u.trim() + ' ko community mein add kar diya!'); });
+  }
+}
+
     loadMsgs();
 }
 
