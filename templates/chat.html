@@ -84,7 +84,14 @@
 <div id="cam-modal" class="modal"><div class="mbox"><h3>📷 Camera Photo</h3><img id="cam-preview" style="max-width:100%;max-height:200px;border-radius:8px;margin:8px 0"><select id="cam-user"></select><div style="display:flex;gap:8px;justify-content:center;margin-top:8px"><button onclick="document.getElementById('cam-modal').style.display='none'" style="padding:8px 14px;border:none;border-radius:6px">Cancel</button><button onclick="sendCamPhoto()" style="background:#25D366;color:#fff;border:none;padding:8px 14px;border-radius:6px;font-weight:bold">Send Photo ➤</button></div></div></div>
 <div id="call-modal" class="modal"><div class="mbox" style="background:#111b21;color:#fff"><div style="font-size:40px">📞</div><h3 id="calling-name">Calling...</h3><p style="color:#25D366">Ringing...</p><button onclick="document.getElementById('call-modal').style.display='none'" style="background:#ef4444;color:#fff;border:none;padding:10px 24px;border-radius:24px;font-weight:bold">End Call</button></div></div>
 <div id="chat-box">
-  <div class="header"><span onclick="back()" style="font-size:20px;cursor:pointer">←</span><strong id="ctitle"></strong><span onclick="makeCall(active,'Audio')" style="font-size:20px;cursor:pointer">📞</span></div>
+  <div class="header">
+  <span onclick="back()" style="font-size:20px;cursor:pointer">←</span>
+  <strong id="ctitle"></strong>
+  <div>
+    <span id="add-mem-btn" onclick="inviteMember()" style="display:none;font-size:18px;margin-right:12px;cursor:pointer;background:#d9fdd3;padding:4px 10px;border-radius:12px">+👤 Add</span>
+    <span onclick="makeCall(active,'Audio')" style="font-size:20px;cursor:pointer">📞</span>
+  </div>
+</div>
   <div id="messages"></div>
   <div class="inp">
     <input type="file" id="file-inp" style="display:none" onchange="sendFile(this)">
