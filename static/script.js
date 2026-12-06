@@ -174,6 +174,26 @@ function back() {
     document.getElementById('home').style.display = 'flex';
     loadUsers();
 }
+function saveChat(){
+  if(!active) return;
+  fetch('/api/messages/' + active).then(r => r.json()).then(m => {
+    let txt = m.map(x => x.sender + ': ' + (x.text || '(' + x.msg_type + ')')).join('\n');
+    let a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob(new Array(txt || 'Empty chat'), {type: 'text/plain'}));
+    a.download = active.replace('Comm: ', '') + '_chat.txt';
+    a.click();
+    toast('💾 Chat file save ho gayi!');
+  });
+}
+
+function clearChat(){
+  if(!active || !confirm('Kya aap waqai poori chat clear karna chahte hain?')) return;
+  fetch('/api/clear/' + active, {method: 'POST'}).then(() => {
+    lastM = -1;
+    loadMsgs();
+    toast('🗑️ Chat clear ho gayi!');
+  });
+}
 
 function renderMsgBody(x) {
     if (x.msg_type === 'image') {
