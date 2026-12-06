@@ -321,36 +321,49 @@ let relayRec = null, relayTimer = null, relayPartner = null;
 
 function startVoiceRelay(partner) {
   relayPartner = partner;
-  if (!localStream) return;
+  if (!localStream || localStream.getAudioTracks().length === 0) return;
   let audStream = new MediaStream(localStream.getAudioTracks());
-  try {
-    relayRec = new MediaRecorder(audStream, { mimeType: 'audio/webm' });
-  } catch (e) {
-    relayRec = new MediaRecorder(audStream);
-  }
-  relayRec.ondataavailable = e => {
-    if (e.data && e.data.size > 0 && relayPartner) {
-      let r = new FileReader();
-      r.onload = ev => {
-        fetch('/api/voice_relay/' + relayPartner, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ chunk: ev.target.result })
-        }).catch(() => {});
-      };
-      r.readAsDataURL(e.data);
+
+  function recordLoop() {
+    if (!relayPartner) return;
+    let chunks = new Array();
+    try {
+      relayRec = new MediaRecorder(audStream);
+    } catch (e) {
+      return;
     }
-  };
-  relayRec.start(1000);
+    relayRec.ondataavailable = e => { if (e.data && e.data.size > 0) chunks.push(e.data); };
+    relayRec.onstop = () => {
+      if (chunks.length > 0 && relayPartner) {
+        let blob = new Blob(chunks, { type: relayRec.mimeType || 'audio/webm' });
+        let r = new FileReader();
+        r.onload = ev => {
+          fetch('/api/voice_relay/' + relayPartner, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ chunk: ev.target.result })
+          }).catch(() => {});
+        };
+        r.readAsDataURL(blob);
+      }
+      if (relayPartner) recordLoop();
+    };
+    relayRec.start();
+    setTimeout(() => {
+      if (relayRec && relayRec.state === 'recording') relayRec.stop();
+    }, 1200);
+  }
+
+  recordLoop();
   relayTimer = setInterval(() => {
     if (!relayPartner) return;
-    fetch('/api/voice_relay/' + relayPartner).then(r => r.json()).then(d => {
+    fetch('/api/voice_relay/' + relayPartner + '?t=' + Date.now()).then(r => r.json()).then(d => {
       if (d.chunk) {
         let a = new Audio(d.chunk);
         a.play().catch(() => {});
       }
     }).catch(() => {});
-  }, 900);
+  }, 1000);
 }
 
 async function makeCall(u, t) {
