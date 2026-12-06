@@ -1,123 +1,143 @@
 <!DOCTYPE html>
-<html><head><meta name="viewport" content="width=device-width, initial-scale=1.0">
-<link rel="manifest" href="/manifest.json"><link rel="icon" href="/icon-192.png"><title>Whatsup</title>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="manifest" href="/manifest.json">
+<link rel="icon" href="/icon-192.png">
+<title>Whatsup</title>
 <style>
-*{box-sizing:border-box;font-family:-apple-system,sans-serif}
-body{margin:0;background:#d1d7db;height:100vh;display:flex;justify-content:center}
-#home,#chat-box{width:100%;max-width:480px;height:100vh;background:#fff;display:flex;flex-direction:column;position:relative;box-shadow:0 2px 12px rgba(0,0,0,0.15)}
-#chat-box{display:none;background:#efeae2}
-.header{padding:12px 16px;background:#fff;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #eee;position:relative;z-index:10}
-.logo{color:#25D366;font-size:22px;font-weight:bold}
-.top-icons{display:flex;gap:14px;align-items:center;font-size:19px;cursor:pointer}
-.menu-drop{display:none;position:absolute;top:48px;right:14px;background:#fff;border-radius:12px;box-shadow:0 4px 16px rgba(0,0,0,0.18);width:200px;z-index:100;padding:6px 0}
-.menu-item{padding:10px 16px;font-size:14px;color:#111b21;cursor:pointer;display:block;text-decoration:none}
-.search-wrap{padding:6px 14px}.search-wrap input{width:100%;background:#f0f2f5;border:none;padding:9px 15px;border-radius:20px;font-size:14px;outline:none}
-.chips{display:flex;gap:7px;padding:4px 14px 10px;overflow-x:auto;scrollbar-width:none}.chip{background:#f0f2f5;color:#54656f;padding:6px 12px;border-radius:20px;font-size:13px;cursor:pointer;white-space:nowrap}.chip.active{background:#d9fdd3;color:#15803d;font-weight:bold}
-.list-area{flex:1;overflow-y:auto;padding-bottom:70px}.user-item{padding:13px 16px;border-bottom:1px solid #f5f5f5;display:flex;justify-content:space-between;align-items:center;cursor:pointer}
-.badge{background:#25D366;color:#fff;font-size:11px;font-weight:bold;padding:2px 7px;border-radius:12px;margin-left:4px}
-.fab{position:absolute;bottom:70px;right:18px;width:52px;height:52px;background:#25D366;color:#fff;border-radius:16px;border:none;font-size:25px;box-shadow:0 4px 10px rgba(0,0,0,0.2);cursor:pointer;z-index:20}
-.nav{position:absolute;bottom:0;width:100%;display:flex;justify-content:space-around;padding:7px 0;border-top:1px solid #eee;background:#fff;z-index:20}
-.nav-btn{display:flex;flex-direction:column;align-items:center;font-size:11px;color:#54656f;cursor:pointer}.nav-btn.active{color:#111;font-weight:bold}
-.nav-ic{padding:2px 12px;border-radius:14px;font-size:16px}.nav-btn.active .nav-ic{background:#d9fdd3}
-.modal{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.6);justify-content:center;align-items:center;z-index:99}
-.mbox{background:#fff;padding:20px;border-radius:12px;width:88%;max-width:320px;text-align:center}.mbox input,.mbox select{width:100%;padding:10px;margin:8px 0;border:1px solid #ccc;border-radius:6px}
-#messages{flex:1;padding:12px;overflow-y:auto;display:flex;flex-direction:column}
-.msg{padding:8px 12px;margin:4px 0;border-radius:10px;max-width:78%;word-wrap:break-word;box-shadow:0 1px 1px rgba(0,0,0,0.08)}.me{background:#d9fdd3;align-self:flex-end}.other{background:#fff;align-self:flex-start}
+*{box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+body{margin:0;background:#e5ddd5;height:100vh;display:flex;justify-content:center;overflow:hidden}
+.app-wrap{width:100%;max-width:480px;height:100vh;background:#fff;display:flex;flex-direction:column;position:relative;box-shadow:0 0 20px rgba(0,0,0,0.15)}
+.header{height:56px;padding:0 16px;background:#fff;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #f0f2f5;flex-shrink:0;position:relative}
+.logo{color:#25D366;font-size:23px;font-weight:700}
+.top-icons{display:flex;gap:18px;align-items:center;font-size:20px;cursor:pointer}
+.menu-drop{display:none;position:absolute;top:52px;right:12px;background:#fff;border-radius:12px;box-shadow:0 4px 16px rgba(0,0,0,0.2);width:200px;z-index:100;padding:6px 0}
+.menu-item{padding:11px 18px;font-size:15px;color:#111b21;cursor:pointer;display:block;text-decoration:none}
+.menu-item:hover{background:#f5f6f6}
+.search-wrap{padding:8px 14px;background:#fff}.search-wrap input{width:100%;background:#f0f2f5;border:none;padding:10px 16px;border-radius:22px;font-size:14px;outline:none}
+.chips{display:flex;gap:8px;padding:2px 14px 10px;overflow-x:auto;scrollbar-width:none;background:#fff}.chip{background:#f0f2f5;color:#54656f;padding:6px 14px;border-radius:20px;font-size:13px;cursor:pointer;white-space:nowrap}.chip.active{background:#d9fdd3;color:#15803d;font-weight:600}
+.list-area{flex:1;overflow-y:auto;padding-bottom:75px;background:#fff}
+.user-item{padding:13px 16px;border-bottom:1px solid #f5f6f6;display:flex;justify-content:space-between;align-items:center;cursor:pointer}
+.user-item:hover{background:#f9f9f9}
+.badge{background:#25D366;color:#fff;font-size:11px;font-weight:bold;padding:2px 7px;border-radius:12px;margin-left:5px}
+.fab{position:absolute;bottom:74px;right:18px;width:54px;height:54px;background:#25D366;color:#fff;border-radius:16px;border:none;font-size:26px;box-shadow:0 4px 12px rgba(0,0,0,0.25);cursor:pointer;z-index:20}
+.nav{height:60px;width:100%;display:flex;justify-content:space-around;align-items:center;border-top:1px solid #eee;background:#fff;flex-shrink:0;z-index:20}
+.nav-btn{display:flex;flex-direction:column;align-items:center;font-size:11px;color:#54656f;cursor:pointer}.nav-btn.active{color:#111;font-weight:700}
+.nav-ic{padding:2px 14px;border-radius:14px;font-size:18px}.nav-btn.active .nav-ic{background:#d9fdd3}
+#chat-box{display:none;flex-direction:column;height:100vh;width:100%;background:#efeae2}
+#messages{flex:1;padding:14px;overflow-y:auto;display:flex;flex-direction:column;gap:6px}
+.msg{padding:8px 12px;border-radius:10px;max-width:78%;word-wrap:break-word;font-size:15px;box-shadow:0 1px 1px rgba(0,0,0,0.1)}
+.me{background:#d9fdd3;align-self:flex-end}.other{background:#fff;align-self:flex-start}
 .tick{font-size:12px;margin-left:6px;color:#8696a0;font-weight:bold}.tick.seen{color:#53bdeb}
-.inp{display:flex;padding:8px;background:#f0f2f5;gap:6px;align-items:center;width:100%}.inp input[type=text]{flex:1;padding:10px 14px;border-radius:20px;border:none;outline:none}
-.cbtn{width:40px;height:40px;border-radius:50%;border:none;background:#25D366;color:#fff;font-size:17px;cursor:pointer;display:flex;align-items:center;justify-content:center}
-.dl-btn{display:inline-block;margin-top:5px;padding:4px 10px;background:#128C7E;color:#fff;text-decoration:none;border-radius:12px;font-size:12px}
-#toast{display:none;position:fixed;top:12px;left:50%;transform:translateX(-50%);background:#111b21;color:#fff;padding:10px 18px;border-radius:20px;font-size:13px;z-index:999}
+.inp{padding:8px 10px;background:#f0f2f5;display:flex;gap:8px;align-items:center;flex-shrink:0}
+.inp input[type=text]{flex:1;padding:11px 16px;border-radius:24px;border:none;outline:none;font-size:15px}
+.cbtn{width:42px;height:42px;border-radius:50%;border:none;background:#25D366;color:#fff;font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.dl-btn{display:inline-block;margin-top:6px;padding:5px 12px;background:#128C7E;color:#fff;text-decoration:none;border-radius:12px;font-size:12px}
+.modal{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.6);justify-content:center;align-items:center;z-index:99}
+.mbox{background:#fff;padding:20px;border-radius:14px;width:88%;max-width:320px;text-align:center}.mbox input,.mbox select{width:100%;padding:10px;margin:10px 0;border:1px solid #ccc;border-radius:8px}
+#toast{display:none;position:fixed;top:14px;left:50%;transform:translateX(-50%);background:#111b21;color:#fff;padding:10px 18px;border-radius:20px;font-size:13px;z-index:999}
 </style>
-<body onclick="handleBodyClick(event)"><div id="toast"></div>
+</head>
+<body onclick="handleBodyClick(event)">
+<div id="toast"></div>
 <input type="file" id="cam-inp" accept="image/*" capture="environment" style="display:none" onchange="previewCam(this)">
-<div id="home" style="display:flex;flex-direction:column;height:100vh">
-  <div class="header">
-    <span class="logo">Whatsup</span>
-    <div class="top-icons"><span onclick="openCamera()">📷</span><span onclick="toggleMenu(event)" style="font-weight:bold;padding:0 4px">⋮</span></div>
-    <div id="top-menu" class="menu-drop">
-      <div class="menu-item" onclick="menuAction('New group')">New group</div>
-      <div class="menu-item" onclick="menuAction('New community')">New community</div>
-      <div class="menu-item" onclick="menuAction('Broadcast lists')">Broadcast lists</div>
-      <div class="menu-item" onclick="menuAction('Linked devices')">Linked devices</div>
-      <div class="menu-item" onclick="menuAction('Starred')">Starred</div>
-      <div class="menu-item" onclick="menuAction('Read all')">Read all</div>
-      <div class="menu-item" onclick="menuAction('Events')">Events</div>
-      <div class="menu-item" onclick="menuAction('Settings')">Settings</div>
-      <a class="menu-item" href="/logout" style="color:#ef4444;border-top:1px solid #eee">Logout</a>
+
+<div class="app-wrap">
+  <!-- HOME SCREEN -->
+  <div id="home" style="display:flex;flex-direction:column;height:100%">
+    <div class="header">
+      <span class="logo">Whatsup</span>
+      <div class="top-icons">
+        <span onclick="openCamera()">📷</span>
+        <span onclick="toggleMenu(event)" style="font-weight:bold;padding:0 4px">⋮</span>
+      </div>
+      <div id="top-menu" class="menu-drop">
+        <div class="menu-item" onclick="menuAction('New group')">New group</div>
+        <div class="menu-item" onclick="menuAction('New community')">New community</div>
+        <div class="menu-item" onclick="menuAction('Broadcast lists')">Broadcast lists</div>
+        <div class="menu-item" onclick="menuAction('Linked devices')">Linked devices</div>
+        <div class="menu-item" onclick="menuAction('Starred')">Starred</div>
+        <div class="menu-item" onclick="menuAction('Read all')">Read all</div>
+        <div class="menu-item" onclick="menuAction('Events')">Events</div>
+        <div class="menu-item" onclick="menuAction('Settings')">Settings</div>
+        <a class="menu-item" href="/logout" style="color:#ef4444;border-top:1px solid #eee">Logout</a>
+      </div>
+    </div>
+
+    <div id="tab-chats" style="display:flex;flex-direction:column;flex:1;overflow:hidden">
+      <div class="search-wrap"><input type="text" id="search-inp" onkeyup="renderUsers()" placeholder="🔍  Search users..."></div>
+      <div class="chips">
+        <div class="chip active" onclick="setFilter('all',this)">All</div>
+        <div class="chip" onclick="setFilter('fav',this)">Favorites ⭐</div>
+        <div class="chip" onclick="setFilter('comm',this)">Communities</div>
+        <div class="chip" onclick="setFilter('unread',this)">Unread <span id="unread-chip"></span></div>
+        <div class="chip" onclick="document.getElementById('modal').style.display='flex'">+</div>
+      </div>
+      <div id="user-list" class="list-area"></div>
+      <button class="fab" onclick="document.getElementById('modal').style.display='flex'">+</button>
+    </div>
+
+    <div id="tab-updates" class="list-area" style="display:none;padding:14px">
+      <div style="display:flex;gap:8px;margin-bottom:14px">
+        <input id="st-input" placeholder="Apna status likhein..." style="flex:1;padding:10px 14px;border:1px solid #ccc;border-radius:20px;outline:none">
+        <button onclick="postStatus()" style="background:#25D366;color:#fff;border:none;padding:0 18px;border-radius:20px;font-weight:bold">Post</button>
+      </div>
+      <h4 style="margin:6px 0;color:#54656f">Recent Updates (24h)</h4>
+      <div id="status-list"></div>
+    </div>
+
+    <div id="tab-communities" class="list-area" style="display:none;padding:14px">
+      <div class="user-item" onclick="menuAction('New community')" style="background:#f0f2f5;border-radius:12px">
+        <div><b>👥 New Community</b><div style="font-size:12px;color:#667781">Apni community aur groups banayein</div></div>
+        <span style="font-size:22px;color:#25D366;font-weight:bold">+</span>
+      </div>
+      <h4 style="margin:14px 0 6px;color:#54656f">Your Communities</h4>
+      <div id="comm-list"></div>
+    </div>
+
+    <div id="tab-calls" class="list-area" style="display:none;padding:14px">
+      <h4 style="margin:6px 0;color:#54656f">Select User to Call</h4>
+      <div id="call-users"></div>
+      <h4 style="margin:14px 0 6px;color:#54656f">Recent Call History</h4>
+      <div id="call-logs"></div>
+    </div>
+
+    <div class="nav">
+      <div class="nav-btn active" onclick="switchTab('chats',this)"><div class="nav-ic">💬</div><span>Chats</span></div>
+      <div class="nav-btn" onclick="switchTab('updates',this)"><div class="nav-ic">⭕<span id="st-badge" class="badge" style="display:none">0</span></div><span>Updates</span></div>
+      <div class="nav-btn" onclick="switchTab('communities',this)"><div class="nav-ic">👥</div><span>Communities</span></div>
+      <div class="nav-btn" onclick="switchTab('calls',this)"><div class="nav-ic">📞</div><span>Calls</span></div>
     </div>
   </div>
-  <div id="tab-chats" style="display:flex;flex-direction:column;flex:1;overflow:hidden">
-    <div class="search-wrap"><input type="text" id="search-inp" onkeyup="renderUsers()" placeholder="🔍  Search users..."></div>
-    <div class="chips">
-      <div class="chip active" onclick="setFilter('all',this)">All</div>
-      <div class="chip" onclick="setFilter('fav',this)">Favorites ⭐</div>
-      <div class="chip" onclick="setFilter('comm',this)">Communities</div>
-      <div class="chip" onclick="setFilter('unread',this)">Unread <span id="unread-chip"></span></div>
-      <div class="chip" onclick="document.getElementById('modal').style.display='flex'">+</div>
+
+  <!-- CHAT SCREEN -->
+  <div id="chat-box">
+    <div class="header">
+      <div style="display:flex;align-items:center;gap:10px">
+        <span onclick="back()" style="font-size:22px;cursor:pointer">←</span>
+        <strong id="ctitle" style="font-size:17px"></strong>
+      </div>
+      <div style="display:flex;align-items:center;gap:12px">
+        <span id="add-mem-btn" onclick="inviteMember()" style="display:none;font-size:12px;cursor:pointer;background:#d9fdd3;color:#15803d;padding:5px 9px;border-radius:12px;font-weight:bold">+👤 Add</span>
+        <span onclick="saveChat()" title="Save Chat" style="font-size:18px;cursor:pointer">💾</span>
+        <span onclick="clearChat()" title="Clear Chat" style="font-size:18px;cursor:pointer">🗑️</span>
+        <span onclick="makeCall(active,'Audio')" title="Call" style="font-size:19px;cursor:pointer">📞</span>
+      </div>
     </div>
-    <div id="user-list" class="list-area"></div>
-    <button class="fab" onclick="document.getElementById('modal').style.display='flex'">+</button>
-  </div>
-  <div id="tab-updates" class="list-area" style="display:none;padding:12px">
-    <div style="display:flex;gap:8px;margin-bottom:14px">
-      <input id="st-input" placeholder="Apna status likhein..." style="flex:1;padding:10px;border:1px solid #ccc;border-radius:20px">
-      <button onclick="postStatus()" style="background:#25D366;color:#fff;border:none;padding:0 16px;border-radius:20px;font-weight:bold">Post</button>
+    <div id="messages"></div>
+    <div class="inp">
+      <input type="file" id="file-inp" style="display:none" onchange="sendFile(this)">
+      <button class="cbtn" style="background:#54656f" onclick="document.getElementById('file-inp').click()">📎</button>
+      <input type="text" id="minput" placeholder="Message" oninput="toggleBtn()">
+      <button id="mic-btn" class="cbtn" onclick="toggleRec()">🎤</button>
+      <button id="send-btn" class="cbtn" style="display:none" onclick="send()">➤</button>
     </div>
-    <h4 style="margin:6px 0;color:#54656f">Recent Updates (24h)</h4><div id="status-list"></div>
-  </div>
-  <div id="tab-communities" class="list-area" style="display:none;padding:14px">
-    <div class="user-item" onclick="menuAction('New community')" style="background:#f0f2f5;border-radius:12px">
-      <div><b>👥 New Community</b><div style="font-size:12px;color:#667781">Apni community aur groups banayein</div></div>
-      <span style="font-size:20px;color:#25D366;font-weight:bold">+</span>
-    </div>
-    <h4 style="margin:14px 0 6px;color:#54656f">Your Communities</h4><div id="comm-list"></div>
-  </div>
-  <div id="tab-calls" class="list-area" style="display:none;padding:12px">
-    <h4 style="margin:6px 0;color:#54656f">Select User to Call</h4><div id="call-users"></div>
-    <h4 style="margin:14px 0 6px;color:#54656f">Recent Call History</h4><div id="call-logs"></div>
-  </div>
-  <div class="nav">
-    <div class="nav-btn active" onclick="switchTab('chats',this)"><div class="nav-ic">💬</div><span>Chats</span></div>
-    <div class="nav-btn" onclick="switchTab('updates',this)"><div class="nav-ic">⭕<span id="st-badge" class="badge" style="display:none">0</span></div><span>Updates</span></div>
-    <div class="nav-btn" onclick="switchTab('communities',this)"><div class="nav-ic">👥</div><span>Communities</span></div>
-    <div class="nav-btn" onclick="switchTab('calls',this)"><div class="nav-ic">📞</div><span>Calls</span></div>
   </div>
 </div>
 <div id="modal" class="modal"><div class="mbox"><h3>Nayi Chat</h3><input id="new-u" placeholder="Username likhein"><button onclick="document.getElementById('modal').style.display='none'">Cancel</button><button onclick="startChat()" style="background:#25D366;color:#fff;border:none;padding:8px 14px;border-radius:6px">Chat</button></div></div>
-<div id="cam-modal" class="modal"><div class="mbox"><h3>📷 Camera Photo</h3><img id="cam-preview" style="max-width:100%;max-height:200px;border-radius:8px;margin:8px 0"><select id="cam-user"></select><div style="display:flex;gap:8px;justify-content:center;margin-top:8px"><button onclick="document.getElementById('cam-modal').style.display='none'" style="padding:8px 14px;border:none;border-radius:6px">Cancel</button><button onclick="sendCamPhoto()" style="background:#25D366;color:#fff;border:none;padding:8px 14px;border-radius:6px;font-weight:bold">Send Photo ➤</button></div></div></div>
+<div id="cam-modal" class="modal"><div class="mbox"><h3>📷 Camera Photo</h3><img id="cam-preview" style="max-width:100%;max-height:200px;border-radius:8px;margin:8px 0"><select id="cam-user"></select><div style="display:flex;gap:8px;justify-content:center;margin-top:8px"><button onclick="document.getElementById('cam-modal').style.display='none'" style="padding:8px 14px;border:none;border-radius:6px">Cancel</button><button onclick="sendCamPhoto()" style="background:#25D366;color:#fff;border:none;padding:8px 14px;border-radius:6px;font-weight:bold">Send ➤</button></div></div></div>
 <div id="call-modal" class="modal"><div class="mbox" style="background:#111b21;color:#fff"><div style="font-size:40px">📞</div><h3 id="calling-name">Calling...</h3><p style="color:#25D366">Ringing...</p><button onclick="document.getElementById('call-modal').style.display='none'" style="background:#ef4444;color:#fff;border:none;padding:10px 24px;border-radius:24px;font-weight:bold">End Call</button></div></div>
-<div id="chat-box">
-  <div class="header">
-    <div style="display:flex;align-items:center;gap:10px">
-      <span onclick="back()" style="font-size:20px;cursor:pointer">←</span>
-      <strong id="ctitle" style="font-size:17px"></strong>
-    </div>
-    <div style="display:flex;align-items:center;gap:10px">
-      <span id="add-mem-btn" onclick="inviteMember()" style="display:none;font-size:12px;cursor:pointer;background:#d9fdd3;color:#15803d;padding:4px 8px;border-radius:10px;font-weight:bold">+👤 Add</span>
-      <span onclick="saveChat()" title="Save Chat" style="font-size:17px;cursor:pointer">💾</span>
-      <span onclick="clearChat()" title="Clear Chat" style="font-size:17px;cursor:pointer">🗑️</span>
-      <span onclick="makeCall(active,'Audio')" title="Call" style="font-size:18px;cursor:pointer">📞</span>
-    </div>
-  </div>
-  <div id="messages"></div>
-  <div class="inp">
-    <input type="file" id="file-inp" style="display:none" onchange="sendFile(this)">
-    <button class="cbtn" style="background:#54656f" onclick="document.getElementById('file-inp').click()">📎</button>
-    <input type="text" id="minput" placeholder="Message" oninput="toggleBtn()">
-    <button id="mic-btn" class="cbtn" onclick="toggleRec()">🎤</button>
-    <button id="send-btn" class="cbtn" style="display:none" onclick="send()">➤</button>
-  </div>
-</div>
-<div id="messages"></div>
-  <div class="inp">
-    <input type="file" id="file-inp" style="display:none" onchange="sendFile(this)">
-    <button class="cbtn" style="background:#54656f" onclick="document.getElementById('file-inp').click()">📎</button>
-    <input type="text" id="minput" placeholder="Message" oninput="toggleBtn()">
-    <button id="mic-btn" class="cbtn" onclick="toggleRec()">🎤</button>
-    <button id="send-btn" class="cbtn" style="display:none" onclick="send()">➤</button>
-  </div>
-</div>
 <script>
 const ME = "{{ me }}";
 let active = null, lastU = 0, lastM = 0, ctx = null, usersData = new Array(), curFilter = 'all';
@@ -201,7 +221,7 @@ function loadCalls(){
 function makeCall(u,t){ document.getElementById('calling-name').innerText=t+' Calling '+u+'...'; document.getElementById('call-modal').style.display='flex'; ding(); fetch('/api/calls',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({to:u,type:t})}); }
 function startChat(){ let u=document.getElementById('new-u').value.trim(); if(u){document.getElementById('modal').style.display='none';openChat(u);} }
 function openChat(u){
-  active=u; lastM=0;
+  active=u; lastM=-1;
   document.getElementById('home').style.display='none';
   document.getElementById('chat-box').style.display='flex';
   document.getElementById('ctitle').innerText=u.replace('Comm: ','');
@@ -209,36 +229,49 @@ function openChat(u){
   loadMsgs();
 }
 function back(){ active=null; document.getElementById('chat-box').style.display='none'; document.getElementById('home').style.display='flex'; loadUsers(); }
+function saveChat(){
+  if(!active) return;
+  fetch('/api/messages/' + active).then(r => r.json()).then(m => {
+    let txt = m.map(x => x.sender + ': ' + (x.text || '(' + x.msg_type + ')')).join('\n');
+    let a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob(new Array(txt || 'Empty chat'), {type: 'text/plain'}));
+    a.download = active.replace('Comm: ', '') + '_chat.txt';
+    a.click(); toast('💾 Chat save ho gayi!');
+  });
+}
+function clearChat(){
+  if(!active || !confirm('Kya aap poori chat clear karna chahte hain?')) return;
+  fetch('/api/clear/' + active, {method: 'POST'}).then(() => { lastM = -1; loadMsgs(); toast('🗑️ Chat clear ho gayi!'); });
+}
 function renderMsgBody(x){
   let who = (active && active.startsWith('Comm: ') && x.sender!==ME) ? `<div style="font-size:11px;font-weight:bold;color:#128C7E">${x.sender}</div>` : '';
   if(x.msg_type==='image') return who+`<img src="${x.file_data}" style="max-width:200px;border-radius:6px;display:block"><a class="dl-btn" href="${x.file_data}" download="${x.file_name||'photo.png'}">⬇ Download</a>`;
   if(x.msg_type==='audio') return who+`<audio controls src="${x.file_data}" style="max-width:210px;height:36px"></audio>`;
-  if(x.msg_type==='file') return who+`<div>📄 <b>${x.file_name}</b></div><a class="dl-btn" href="${x.file_data}" download="${x.file_name}">⬇ Download</a>`;
-  return who+x.text;
+  if(x.msg_type==='file') return who+<div>📄 <b>${x.file_name}</b></div><a class="dl-btn" href="${x.file_data}" download="${x.file_name}">⬇ Download</a>;
+return who+x.text;
 }
 function loadMsgs(){
-  if(!active){loadUsers();loadStatus();return;}
-  fetch('/api/messages/'+active).then(r=>r.json()).then(m=>{
-    if(m.length>lastM&&lastM>0&&m.at(-1).sender!==ME)ding();
-    if(m.length!==lastM){ lastM=m.length; let b=document.getElementById('messages');
-      b.innerHTML=m.map(x=>`<div class="msg ${x.sender===ME?'me':'other'}">${renderMsgBody(x)}${x.sender===ME?`<span class="tick ${x.seen?'seen':''}">✓✓</span>`:''}</div>`).join(''); b.scrollTop=b.scrollHeight; }
-  });
+if(!active){loadUsers();loadStatus();return;}
+fetch('/api/messages/'+active).then(r=>r.json()).then(m=>{
+if(m.length>lastM&&lastM>=0&&m.at(-1).sender!==ME)ding();
+if(m.length!==lastM){ lastM=m.length; let b=document.getElementById('messages');
+b.innerHTML=m.map(x=><div class="msg ${x.sender===ME?'me':'other'}">${renderMsgBody(x)}${x.sender===ME?✓✓:''}</div>).join(''); b.scrollTop=b.scrollHeight; }
+});
 }
 function send(){ let i=document.getElementById('minput'); if(!i.value.trim()||!active)return; fetch('/api/messages/'+active,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:i.value,type:'text'})}).then(()=>{i.value='';toggleBtn();loadMsgs();}); }
 function sendFile(inp){ let f=inp.files.item(0); if(!f||!active)return; let r=new FileReader(); r.onload=e=>{ fetch('/api/messages/'+active,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({type:f.type.startsWith('image/')?'image':'file',file_data:e.target.result,file_name:f.name})}).then(()=>{inp.value='';loadMsgs();}); }; r.readAsDataURL(f); }
 async function toggleRec(){
-  let btn=document.getElementById('mic-btn');
-  if(!isRec){
-    try{ let s=await navigator.mediaDevices.getUserMedia({audio:true}); recorder=new MediaRecorder(s); audioChunks=new Array();
-      recorder.ondataavailable=e=>audioChunks.push(e.data);
-      recorder.onstop=()=>{ let b=new Blob(audioChunks,{type:'audio/webm'}); let r=new FileReader(); r.onload=e=>fetch('/api/messages/'+active,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({type:'audio',file_data:e.target.result,file_name:'voice.webm'})}).then(()=>loadMsgs()); r.readAsDataURL(b); s.getTracks().forEach(t=>t.stop()); };
-      recorder.start(); isRec=true; btn.style.background='#ef4444'; btn.innerText='⏹';
-    }catch(e){alert('Mic permission allow karein!');}
-  }else{ recorder.stop(); isRec=false; btn.style.background='#25D366'; btn.innerText='🎤'; }
+let btn=document.getElementById('mic-btn');
+if(!isRec){
+try{ let s=await navigator.mediaDevices.getUserMedia({audio:true}); recorder=new MediaRecorder(s); audioChunks=new Array();
+recorder.ondataavailable=e=>audioChunks.push(e.data);
+recorder.onstop=()=>{ let b=new Blob(audioChunks,{type:'audio/webm'}); let r=new FileReader(); r.onload=e=>fetch('/api/messages/'+active,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({type:'audio',file_data:e.target.result,file_name:'voice.webm'})}).then(()=>loadMsgs()); r.readAsDataURL(b); s.getTracks().forEach(t=>t.stop()); };
+recorder.start(); isRec=true; btn.style.background='#ef4444'; btn.innerText='⏹';
+}catch(e){alert('Mic permission allow karein!');}
+}else{ recorder.stop(); isRec=false; btn.style.background='#25D366'; btn.innerText='🎤'; }
 }
 if('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js');
 setInterval(loadMsgs,3000); loadUsers(); loadStatus(); loadComms();
-</script>
+  </script>
 </body>
 </html>
-
