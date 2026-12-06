@@ -254,13 +254,23 @@ function loadCalls() {
   fetch('/api/calls').then(r => r.json()).then(c => { document.getElementById('call-logs').innerHTML = c.map(x => `<div class="card"><span>${x.caller === ME ? 'Outgoing: ' + x.receiver : 'Incoming: ' + x.caller} (${x.call_type})</span><small style="color:#777">${fmtTime(x.ts)}</small></div>`).join(''); });
 }
 async function startStream(isVid) {
-  localStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: isVid });
-  document.getElementById('vid-box').style.display = isVid ? 'block' : 'none';
-  if (isVid) document.getElementById('local-vid').srcObject = localStream;
   pc = new RTCPeerConnection({ iceServers: new Array({ urls: 'stun:https://google.com' }) });
-  localStream.getTracks().forEach(t => pc.addTrack(t, localStream));
-  pc.ontrack = e => { document.getElementById('remote-vid').srcObject = e.streams.item(0); document.getElementById('remote-aud').srcObject = e.streams.item(0); };
+  try {
+    localStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: isVid });
+  } catch (e) {
+    try { localStream = await navigator.mediaDevices.getUserMedia({ audio: true }); } catch (e2) { localStream = null; }
+  }
+  document.getElementById('vid-box').style.display = (isVid && localStream) ? 'block' : 'none';
+  if (localStream) {
+    if (isVid) document.getElementById('local-vid').srcObject = localStream;
+    localStream.getTracks().forEach(t => pc.addTrack(t, localStream));
+  }
+  pc.ontrack = e => {
+    document.getElementById('remote-vid').srcObject = e.streams.item(0);
+    document.getElementById('remote-aud').srcObject = e.streams.item(0);
+  };
 }
+
 async function makeCall(u, t) {
   try {
     ansSet = false;
