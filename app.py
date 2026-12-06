@@ -15,8 +15,22 @@ def get_db():
 with get_db() as conn:
     with conn.cursor() as cur:
         cur.execute("""
-            CREATE TABLE IF NOT EXISTS communities (
-                id SERIAL PRIMARY KEY, name TEXT UNIQUE, creator TEXT
+            CREATE TABLE IF NOT EXISTS users_v2 (
+                id SERIAL PRIMARY KEY, name TEXT, email TEXT,
+                phone TEXT, username TEXT UNIQUE, password TEXT
+            );
+            CREATE TABLE IF NOT EXISTS messages (
+                id SERIAL PRIMARY KEY, sender TEXT, receiver TEXT,
+                text TEXT, seen BOOLEAN DEFAULT FALSE,
+                msg_type TEXT DEFAULT 'text', file_data TEXT, file_name TEXT
+            );
+            CREATE TABLE IF NOT EXISTS statuses (
+                id SERIAL PRIMARY KEY, username TEXT, text TEXT,
+                created_at TIMESTAMP DEFAULT NOW()
+            );
+            CREATE TABLE IF NOT EXISTS calls (
+                id SERIAL PRIMARY KEY, caller TEXT, receiver TEXT,
+                call_type TEXT, created_at TIMESTAMP DEFAULT NOW()
             );
             CREATE TABLE IF NOT EXISTS comm_members (
                 id SERIAL PRIMARY KEY, comm_name TEXT, username TEXT,
@@ -24,25 +38,6 @@ with get_db() as conn:
             );
         """)
         conn.commit()
-
-@app.route("/api/communities", methods=["GET", "POST"])
-def communities_api():
-    if "user" not in session: return jsonify([])
-    me = session["user"]
-    with get_db() as conn:
-        with conn.cursor() as cur:
-            if request.method == "POST":
-                d = request.json
-                cname = d.get("name", "").strip()
-                if d.get("action") == "create" and cname:
-                    cur.execute("INSERT INTO communities (name, creator) VALUES (%s, %s) ON CONFLICT DO NOTHING", (cname, me))
-                    cur.execute("INSERT INTO comm_members (comm_name, username) VALUES (%s, %s) ON CONFLICT DO NOTHING", (cname, me))
-                elif d.get("action") == "add_member":
-                    cur.execute("INSERT INTO comm_members (comm_name, username) VALUES (%s, %s) ON CONFLICT DO NOTHING", (cname, d.get("member")))
-                conn.commit()
-                return jsonify({"ok": 1})
-            cur.execute("SELECT DISTINCT comm_name FROM comm_members WHERE username = %s", (me,))
-            return jsonify([r["comm_name"] for r in cur.fetchall()])
 
 def make_png(size):
     raw = bytearray()
@@ -59,13 +54,16 @@ def make_png(size):
     return b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", ihdr) + chunk(b"IDAT", zlib.compress(bytes(raw))) + chunk(b"IEND", b"")
 
 @app.route("/icon-192.png")
-def icon192(): return Response(make_png(192), mimetype="image/png")
+def icon192():
+    return Response(make_png(192), mimetype="image/png")
 
 @app.route("/icon-512.png")
-def icon512(): return Response(make_png(512), mimetype="image/png")
+def icon512():
+    return Response(make_png(512), mimetype="image/png")
 
 @app.route("/sw.js")
-def sw(): return Response("self.addEventListener('fetch', function(e){});", mimetype="application/javascript")
+def sw():
+    return Response("self.addEventListener('fetch', function(e){});", mimetype="application/javascript")
 
 @app.route("/manifest.json")
 def manifest():
@@ -97,7 +95,8 @@ def send_otp(email):
 
 @app.route("/", methods=["GET", "POST"])
 def index():
-    if "user" in session: return redirect("/chat")
+    if "user" in session:
+        return redirect("/chat")
     tab, msg, is_err, vals = "in", "", False, {}
     if request.method == "POST":
         ftype, step = request.form.get("form_type"), request.form.get("step")
@@ -139,12 +138,14 @@ def index():
 
 @app.route("/chat")
 def chat():
-    if "user" not in session: return redirect("/")
+    if "user" not in session:
+        return redirect("/")
     return render_template("chat.html", me=session["user"])
 
 @app.route("/api/users")
 def get_users():
-    if "user" not in session: return jsonify([])
+    if "user" not in session:
+        return jsonify([])
     me = session["user"]
     with get_db() as conn:
         with conn.cursor() as cur:
@@ -178,6 +179,34 @@ def msgs(other):
                 cur.execute("SELECT sender, text, seen, msg_type, file_data, file_name FROM messages WHERE (sender=%s AND receiver=%s) OR (sender=%s AND receiver=%s) ORDER BY id", (me, other, other, me))
             return jsonify(cur.fetchall())
 
+@app.route("/api/status", methods=["GET", "POST"])
+def status():
+    if "user" not in session:
+        return jsonify([])
+    me = session["user"]
+    with get_db() as conn:
+        with conn.cursor() as cur:
+            cur.execute("DELETE FROM statuses WHERE created_at < NOW() - INTERVAL '24 hours'")
+            if request.method == "POST":
+                cur.execute("INSERT INTO statuses (username, text) VALUES (%s, %s)", (me, request.json.get("text")))
+            conn.commit()
+            cur.execute("SELECT username, text, EXTRACT(EPOCH FROM created_at) * 1000 AS ts FROM statuses ORDER BY id DESC LIMIT 30")
+            return jsonify(cur.fetchall())
+
+@app.route("/api/calls", methods=["GET", "POST"])
+def calls():
+    if "user" not in session:
+        return jsonify([])
+    me = session["user"]
+    with get_db() as conn:
+        with conn.cursor() as cur:
+            if request.method == "POST":
+                cur.execute("INSERT INTO calls (caller, receiver, call_type) VALUES (%s, %s, %s)", (me, request.json.get("to"), request.json.get("type")))
+                conn.commit()
+                return jsonify({"ok": 1})
+            cur.execute("SELECT caller, receiver, call_type, EXTRACT(EPOCH FROM created_at) * 1000 AS ts FROM calls WHERE caller=%s OR receiver=%s ORDER BY id DESC LIMIT 20", (me, me))
+            return jsonify(cur.fetchall())
+
 @app.route("/api/communities", methods=["GET", "POST"])
 def communities_api():
     if "user" not in session:
@@ -185,23 +214,20 @@ def communities_api():
     me = session["user"]
     with get_db() as conn:
         with conn.cursor() as cur:
-            cur.execute("CREATE TABLE IF NOT EXISTS comm_members (id SERIAL PRIMARY KEY, comm_name TEXT, username TEXT, UNIQUE(comm_name, username))")
             if request.method == "POST":
                 d = request.json
                 cname = d.get("name", "").strip()
                 if d.get("action") == "create" and cname:
                     cur.execute("INSERT INTO comm_members (comm_name, username) VALUES (%s, %s) ON CONFLICT DO NOTHING", (cname, me))
                 elif d.get("action") == "add_member" and cname:
-                    cur.execute("INSERT INTO comm_members (comm_name, username) VALUES (%s, %s) ON CONFLICT DO NOTHING", (cname, d.get("member", "").strip()))
-                conn.commit()
-                return jsonify({"ok": 1})
-            cur.execute("SELECT DISTINCT comm_name FROM comm_members WHERE username = %s", (me,))
-            return jsonify([r["comm_name"] for r in cur.fetchall()])
-
+cur.execute("INSERT INTO comm_members (comm_name, username) VALUES (%s, %s) ON CONFLICT DO NOTHING", (cname, d.get("member", "").strip()))
+conn.commit()
+return jsonify({"ok": 1})
+cur.execute("SELECT DISTINCT comm_name FROM comm_members WHERE username = %s", (me,))
+return jsonify([r["comm_name"] for r in cur.fetchall()])
 @app.route("/logout")
 def logout():
-    session.clear()
-    return redirect("/")
-
-if __name__ == "__main__":
-    app.run(host="0.0.0.0", port=5000)
+session.clear()
+return redirect("/")
+if name == "main":
+app.run(host="0.0.0.0", port=5000)
