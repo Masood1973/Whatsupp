@@ -53,7 +53,8 @@ body{margin:0;background:#d1d7db;height:100dvh;display:flex;justify-content:cent
     <div class="header">
       <div>
         <div class="logo">Whatsup ({{ me }})</div>
-        <div class="sub-id">ID: {{ me }}</div>
+        <input type="file" id="dp-inp" accept="image/*" style="display:none" onchange="uploadDP(this)">
+        <div class="sub-id">ID: {{ me }} • <span onclick="document.getElementById('dp-inp').click()" style="text-decoration:underline;cursor:pointer">Change DP</span></div></div>
       </div>
       <div class="top-icons">
         <span onclick="openCamera()"><svg width="22" height="22" fill="none" stroke="#fff" stroke-width="2" viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></span>
@@ -163,16 +164,17 @@ body{margin:0;background:#d1d7db;height:100dvh;display:flex;justify-content:cent
   <div class="mbox" style="background:#111b21;color:#fff;width:94%;max-width:360px">
     <h3 id="calling-name" style="margin:4px 0">Calling...</h3>
     <p id="call-status" style="color:#25D366;margin:4px 0">Ringing...</p>
-        <div id="vid-box" style="display:none;position:relative;margin:10px 0;background:#000;border-radius:10px;overflow:hidden;height:260px">
+    <div id="vid-box" style="display:none;position:relative;margin:10px 0;background:#000;border-radius:10px;overflow:hidden;height:260px">
       <video id="remote-vid" autoplay playsinline style="width:100%;height:100%;object-fit:cover"></video>
       <img id="remote-img" style="display:none;width:100%;height:100%;object-fit:cover;position:absolute;top:0;left:0">
       <video id="local-vid" autoplay muted playsinline style="width:85px;height:115px;object-fit:cover;position:absolute;bottom:8px;right:8px;border-radius:8px;border:2px solid #25D366;z-index:5"></video>
     </div>
     <audio id="remote-aud" autoplay></audio>
-    <div style="display:flex;gap:10px;justify-content:center;margin-top:12px">
-      <button id="acc-btn" onclick="acceptCall()" style="display:none;background:#25D366;color:#fff;border:none;padding:10px 18px;border-radius:24px;font-weight:bold">Accept</button>
-      <button onclick="forceAudio()" style="background:#128C7E;color:#fff;border:none;padding:10px 16px;border-radius:24px;font-weight:bold">🔊 Sound</button>
-      <button onclick="endCall()" style="background:#ef4444;color:#fff;border:none;padding:10px 18px;border-radius:24px;font-weight:bold">End</button>
+    <div style="display:flex;gap:8px;justify-content:center;margin-top:12px;flex-wrap:wrap">
+      <button id="acc-btn" onclick="acceptCall()" style="display:none;background:#25D366;color:#fff;border:none;padding:10px 16px;border-radius:24px;font-weight:bold">Accept</button>
+      <button onclick="forceAudio()" style="background:#128C7E;color:#fff;border:none;padding:10px 14px;border-radius:24px;font-weight:bold">🔊 Sound</button>
+      <button onclick="flipCamera()" style="background:#374151;color:#fff;border:none;padding:10px 14px;border-radius:24px;font-weight:bold">🔄 Flip</button>
+      <button onclick="endCall()" style="background:#ef4444;color:#fff;border:none;padding:10px 16px;border-radius:24px;font-weight:bold">End</button>
     </div>
   </div>
 </div>
@@ -246,7 +248,8 @@ function renderUsers() {
   let list = usersData.filter(x => x.username.toLowerCase().includes(q));
   if (curFilter === 'fav') list = list.filter(x => favs.includes(x.username));
   if (curFilter === 'unread') list = list.filter(x => x.unread > 0);
-  document.getElementById('user-list').innerHTML = grpCard + (list.length ? list.map(x => `<div class="card" onclick="openChat('${x.username}')"><div style="display:flex;align-items:center"><div class="av-wrap"><div class="avatar">${x.username.charAt(0)}</div><div class="dot"></div></div><div><b>${x.username}</b>${x.unread ? `<span class="badge">${x.unread}</span>` : ''}<div style="font-size:12px;color:#667781">ID: ${x.username}</div></div></div><div class="act-icons"><span onclick="toggleFav(event,'${x.username}')" style="font-size:20px;color:${favs.includes(x.username)?'#eab308':'#8696a0'}">${favs.includes(x.username)?'★':'☆'}</span><span onclick="event.stopPropagation();makeCall('${x.username}','Audio')">${IC_PHONE}</span><span onclick="event.stopPropagation();makeCall('${x.username}','Video')">${IC_VID}</span><span onclick="quickClear(event,'${x.username}')">${IC_TRASH}</span></div></div>`).join('') : '<p style="text-align:center;color:#777;margin-top:30px">Koi user nahi mila.</p>');
+  document.getElementById('user-list').innerHTML = grpCard + (list.length ? list.map(x => `<div class="card" onclick="openChat('${x.username}')"><div style="display:flex;align-items:center"><div class="av-wrap">(x.avatar ? '<img src="' + x.avatar + '" style="width:46px;height:46px;border-radius:50%;object-fit:cover">' : '<div class="avatar">' + x.username.charAt(0) + '</div>')
+<div class="dot"></div></div><div><b>${x.username}</b>${x.unread ? `<span class="badge">${x.unread}</span>` : ''}<div style="font-size:12px;color:#667781">ID: ${x.username}</div></div></div><div class="act-icons"><span onclick="toggleFav(event,'${x.username}')" style="font-size:20px;color:${favs.includes(x.username)?'#eab308':'#8696a0'}">${favs.includes(x.username)?'★':'☆'}</span><span onclick="event.stopPropagation();makeCall('${x.username}','Audio')">${IC_PHONE}</span><span onclick="event.stopPropagation();makeCall('${x.username}','Video')">${IC_VID}</span><span onclick="quickClear(event,'${x.username}')">${IC_TRASH}</span></div></div>`).join('') : '<p style="text-align:center;color:#777;margin-top:30px">Koi user nahi mila.</p>');
 }
 function loadUsers() { fetch('/api/users').then(r => r.json()).then(u => { usersData = u; let tot = u.reduce((s, x) => s + x.unread, 0); if (tot > lastU) toast('New message received!'); lastU = tot; document.getElementById('unread-chip').innerText = tot ? `(${tot})` : ''; renderUsers(); }); }
 function loadStatus() { fetch('/api/status').then(r => r.json()).then(s => { let sb = document.getElementById('st-badge'); sb.style.display = s.length ? 'inline' : 'none'; sb.innerText = s.length; document.getElementById('status-list').innerHTML = s.length ? s.map(x => `<div class="card"><div style="display:flex;align-items:center"><div class="avatar" style="margin-right:12px">${x.username.charAt(0)}</div><div><b>${x.username}</b><div style="font-size:14px;margin-top:2px">${x.text}</div></div></div><small style="color:#777">${fmtTime(x.ts)}</small></div>`).join('') : '<p style="text-align:center;color:#777">Koi status nahi.</p>'; }); }
@@ -471,6 +474,48 @@ function startChat() { let u = document.getElementById('new-u').value.trim(); if
 function openChat(u) { active = u; lastM = -1; document.getElementById('home').style.display = 'none'; document.getElementById('chat-box').style.display = 'flex'; document.getElementById('ctitle').innerText = u.replace('Comm: ', ''); document.getElementById('add-mem-btn').style.display = u.startsWith('Comm: ') ? 'inline-block' : 'none'; loadMsgs(); }
 function back() { active = null; document.getElementById('chat-box').style.display = 'none'; document.getElementById('home').style.display = 'flex'; loadUsers(); }
 function saveChat() {
+         let camFacing = 'user';
+
+function uploadDP(inp) {
+  let f = inp.files.item(0);
+  if (!f) return;
+  let r = new FileReader();
+  r.onload = e => {
+    let img = new Image();
+    img.onload = () => {
+      let c = document.createElement('canvas');
+      c.width = 120; c.height = 120;
+      c.getContext('2d').drawImage(img, 0, 0, 120, 120);
+      let dp = c.toDataURL('image/jpeg', 0.7);
+      fetch('/api/avatar', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ avatar: dp }) })
+        .then(() => { loadUsers(); toast('Profile DP updated!'); });
+    };
+    img.src = e.target.result;
+  };
+  r.readAsDataURL(f);
+}
+
+function delMsg(id) {
+  if (!id || !confirm('Delete this message?')) return;
+  fetch('/api/del_msg/' + id, { method: 'POST' }).then(() => { lastM = -1; loadMsgs(); toast('Message deleted'); });
+}
+
+async function flipCamera() {
+  if (!localStream || localStream.getVideoTracks().length === 0) return;
+  camFacing = camFacing === 'user' ? 'environment' : 'user';
+  localStream.getVideoTracks().forEach(t => t.stop());
+  try {
+    let ns = await navigator.mediaDevices.getUserMedia({ video: { facingMode: camFacing } });
+    let vt = ns.getVideoTracks().item(0);
+    localStream.removeTrack(localStream.getVideoTracks().item(0));
+    localStream.addTrack(vt);
+    document.getElementById('local-vid').srcObject = localStream;
+    let sender = pc.getSenders().find(s => s.track && s.track.kind === 'video');
+    if (sender) sender.replaceTrack(vt);
+    toast(camFacing === 'user' ? 'Front Camera' : 'Back Camera');
+  } catch (e) { toast('Camera switch not supported'); }
+}
+
   if (!active) return;
   fetch('/api/messages/' + active).then(r => r.json()).then(m => {
     let txt = m.map(x => x.sender + ': ' + (x.text || '(' + x.msg_type + ')')).join('\n');
@@ -489,7 +534,7 @@ function loadMsgs() {
   if (!active) { loadUsers(); loadStatus(); return; }
   fetch('/api/messages/' + active).then(r => r.json()).then(m => {
     if (m.length > lastM && lastM >= 0 && m.at(-1).sender !== ME) ding();
-    if (m.length !== lastM) { lastM = m.length; let b = document.getElementById('messages'); b.innerHTML = m.map(x => `<div class="msg ${x.sender === ME ? 'me' : 'other'}">${renderMsgBody(x)}${x.sender === ME ? `<span class="tick ${x.seen ? 'seen' : ''}">✓✓</span>` : ''}</div>`).join(''); b.scrollTop = b.scrollHeight; }
+    if (m.length !== lastM) { lastM = m.length; let b = document.getElementById('messages'); b.innerHTML = m.map(x => '<div class="msg ' + (x.sender === ME ? 'me' : 'other') + '">' + renderMsgBody(x) + (x.sender === ME ? '<span class="tick ' + (x.seen ? 'seen' : '') + '">✓✓</span>' + (x.id ? ' <span onclick="delMsg(' + x.id + ')" style="color:#ef4444;cursor:pointer;margin-left:6px;font-weight:bold">×</span>' : '') : '') + '</div>').join('');
   });
 }
 function send() { let i = document.getElementById('minput'); if (!i.value.trim() || !active) return; fetch('/api/messages/' + active, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({text:i.value, type:'text'})}).then(() => { i.value = ''; toggleBtn(); loadMsgs(); }); }
