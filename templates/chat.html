@@ -260,9 +260,9 @@ async function startStream(isVid) {
   } catch (e) {
     try { localStream = await navigator.mediaDevices.getUserMedia({ audio: true }); } catch (e2) { localStream = null; }
   }
-  document.getElementById('vid-box').style.display = (isVid && localStream) ? 'block' : 'none';
+  document.getElementById('vid-box').style.display = (isVid && localStream && localStream.getVideoTracks().length > 0) ? 'block' : 'none';
   if (localStream) {
-    if (isVid) document.getElementById('local-vid').srcObject = localStream;
+    if (isVid && localStream.getVideoTracks().length > 0) document.getElementById('local-vid').srcObject = localStream;
     localStream.getTracks().forEach(t => pc.addTrack(t, localStream));
   }
   pc.ontrack = e => {
