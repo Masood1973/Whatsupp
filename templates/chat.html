@@ -317,6 +317,41 @@ async function startStream(isVid) {
     } catch (err) {}
   };
 }
+let relayRec = null, relayTimer = null, relayPartner = null;
+
+function startVoiceRelay(partner) {
+  relayPartner = partner;
+  if (!localStream) return;
+  let audStream = new MediaStream(localStream.getAudioTracks());
+  try {
+    relayRec = new MediaRecorder(audStream, { mimeType: 'audio/webm' });
+  } catch (e) {
+    relayRec = new MediaRecorder(audStream);
+  }
+  relayRec.ondataavailable = e => {
+    if (e.data && e.data.size > 0 && relayPartner) {
+      let r = new FileReader();
+      r.onload = ev => {
+        fetch('/api/voice_relay/' + relayPartner, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ chunk: ev.target.result })
+        }).catch(() => {});
+      };
+      r.readAsDataURL(e.data);
+    }
+  };
+  relayRec.start(1000);
+  relayTimer = setInterval(() => {
+    if (!relayPartner) return;
+    fetch('/api/voice_relay/' + relayPartner).then(r => r.json()).then(d => {
+      if (d.chunk) {
+        let a = new Audio(d.chunk);
+        a.play().catch(() => {});
+      }
+    }).catch(() => {});
+  }, 900);
+}
 
 async function makeCall(u, t) {
   try {
@@ -358,6 +393,7 @@ function checkCall() {
     } else if (c.caller === ME && c.status === 'connected' && c.answer && !ansSet && pc) {
       ansSet = true;
       document.getElementById('call-status').innerText = 'Connected';
+     startVoiceRelay(c.receiver);
       await pc.setRemoteDescription(new RTCSessionDescription(JSON.parse(c.answer)));
     }
   }).catch(() => {});
@@ -379,6 +415,7 @@ async function acceptCall() {
       body: JSON.stringify({ action: 'answer', id: curCall.id, answer: JSON.stringify(pc.localDescription) })
     });
     document.getElementById('call-status').innerText = 'Connected';
+    startVoiceRelay(curCall.caller);
   } catch (e) {
     alert('Accept Error: ' + e.message);
   }
@@ -388,7 +425,10 @@ function closeCallUI() {
   document.getElementById('call-modal').style.display = 'none';
   if (localStream) localStream.getTracks().forEach(t => t.stop());
   if (pc) pc.close();
-  pc = null; localStream = null; curCall = null; ansSet = false;
+  pc = null;if (relayRec && relayRec.state !== 'inactive') relayRec.stop();
+clearInterval(relayTimer);
+relayRec = null; relayPartner = null;
+ localStream = null; curCall = null; ansSet = false;
 }
 function endCall() { fetch('/api/rtc', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({action:'end'})}); closeCallUI(); }
 function startChat() { let u = document.getElementById('new-u').value.trim(); if (u) { document.getElementById('modal').style.display = 'none'; openChat(u); } }
