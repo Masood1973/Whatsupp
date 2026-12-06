@@ -136,6 +136,10 @@ def index():
                     return redirect("/chat")
     return render_template("login.html", tab=tab, msg=msg, is_err=is_err, v=vals)
 
+@app.route("/ping")
+def ping():
+    return "pong", 200
+
 @app.route("/chat")
 def chat():
     if "user" not in session:
