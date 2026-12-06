@@ -253,6 +253,14 @@ function loadCalls() {
   document.getElementById('call-users').innerHTML = usersData.map(x => `<div class="card"><div style="display:flex;align-items:center"><div class="avatar" style="margin-right:12px">${x.username.charAt(0)}</div><b>${x.username}</b></div><div class="act-icons"><span onclick="makeCall('${x.username}','Audio')">${IC_PHONE}</span><span onclick="makeCall('${x.username}','Video')">${IC_VID}</span></div></div>`).join('');
   fetch('/api/calls').then(r => r.json()).then(c => { document.getElementById('call-logs').innerHTML = c.map(x => `<div class="card"><span>${x.caller === ME ? 'Outgoing: ' + x.receiver : 'Incoming: ' + x.caller} (${x.call_type})</span><small style="color:#777">${fmtTime(x.ts)}</small></div>`).join(''); });
 }
+function waitIce(p) {
+  return new Promise(res => {
+    if (p.iceGatheringState === 'complete') return res();
+    p.onicegatheringstatechange = () => { if (p.iceGatheringState === 'complete') res(); };
+    setTimeout(res, 2000);
+  });
+}
+
 async function startStream(isVid) {
   pc = new RTCPeerConnection();
   try {
@@ -267,8 +275,10 @@ async function startStream(isVid) {
     localStream.getTracks().forEach(t => pc.addTrack(t, localStream));
   }
   pc.ontrack = e => {
-    document.getElementById('remote-vid').srcObject = e.streams.item(0);
-    document.getElementById('remote-aud').srcObject = e.streams.item(0);
+    let st = e.streams.item(0);
+    let rv = document.getElementById('remote-vid'), ra = document.getElementById('remote-aud');
+    rv.srcObject = st; ra.srcObject = st;
+    ra.play().catch(() => {});
   };
 }
 
@@ -278,16 +288,14 @@ async function makeCall(u, t) {
     await startStream(t === 'Video');
     let offer = await pc.createOffer();
     await pc.setLocalDescription(offer);
-    await new Promise(r => setTimeout(r, 800));
+    await waitIce(pc);
     document.getElementById('calling-name').innerText = t + ' Calling ' + u;
     document.getElementById('call-status').innerText = 'Ringing...';
     document.getElementById('acc-btn').style.display = 'none';
     document.getElementById('call-modal').style.display = 'flex';
     fetch('/api/calls', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({to:u, type:t})});
     fetch('/api/rtc', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({action:'call', to:u, ctype:t, offer:JSON.stringify(pc.localDescription)})});
-  } catch (e) {
-    alert('Call Error: ' + e.message);
-  }
+  } catch (e) { alert('Call Error: ' + e.message); }
 }
 
 async function acceptCall() {
@@ -299,58 +307,11 @@ async function acceptCall() {
     await pc.setRemoteDescription(new RTCSessionDescription(JSON.parse(curCall.offer)));
     let ans = await pc.createAnswer();
     await pc.setLocalDescription(ans);
-    await new Promise(r => setTimeout(r, 800));
+    await waitIce(pc);
     fetch('/api/rtc', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({action:'answer', id:curCall.id, answer:JSON.stringify(pc.localDescription)})});
-  } catch (e) {
-    alert('Accept Error: ' + e.message);
-  }
+  } catch (e) { alert('Accept Error: ' + e.message); }
 }
 
-async function makeCall(u, t) {
-  try {
-    ansSet = false;
-    await startStream(t === 'Video');
-    let offer = await pc.createOffer();
-    await pc.setLocalDescription(offer);
-    await new Promise(r => setTimeout(r, 800));
-    document.getElementById('calling-name').innerText = t + ' Calling ' + u;
-    document.getElementById('call-status').innerText = 'Ringing...';
-    document.getElementById('acc-btn').style.display = 'none';
-    document.getElementById('call-modal').style.display = 'flex';
-    fetch('/api/calls', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({to:u, type:t})});
-    fetch('/api/rtc', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({action:'call', to:u, ctype:t, offer:JSON.stringify(pc.localDescription)})});
-  } catch (e) { alert('Camera/Mic permission allow karein!'); }
-}
-function checkCall() {
-  fetch('/api/rtc').then(r => r.json()).then(async c => {
-    if (!c.id) { if (curCall) closeCallUI(); return; }
-    curCall = c;
-    if (c.receiver === ME && c.status === 'ringing' && !pc) {
-      document.getElementById('calling-name').innerText = 'Incoming ' + c.ctype + ' Call: ' + c.caller;
-      document.getElementById('call-status').innerText = 'Ringing...';
-      document.getElementById('acc-btn').style.display = 'inline-block';
-      document.getElementById('call-modal').style.display = 'flex';
-      ding();
-    } else if (c.caller === ME && c.status === 'connected' && c.answer && !ansSet) {
-      ansSet = true;
-      document.getElementById('call-status').innerText = 'Connected';
-      await pc.setRemoteDescription(new RTCSessionDescription(JSON.parse(c.answer)));
-    }
-  });
-}
-async function acceptCall() {
-  if (!curCall) return;
-  try {
-    document.getElementById('acc-btn').style.display = 'none';
-    document.getElementById('call-status').innerText = 'Connected';
-    await startStream(curCall.ctype === 'Video');
-    await pc.setRemoteDescription(new RTCSessionDescription(JSON.parse(curCall.offer)));
-    let ans = await pc.createAnswer();
-    await pc.setLocalDescription(ans);
-    await new Promise(r => setTimeout(r, 800));
-    fetch('/api/rtc', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({action:'answer', id:curCall.id, answer:JSON.stringify(pc.localDescription)})});
-  } catch (e) { alert('Camera/Mic permission allow karein!'); }
-}
 function closeCallUI() {
   document.getElementById('call-modal').style.display = 'none';
   if (localStream) localStream.getTracks().forEach(t => t.stop());
