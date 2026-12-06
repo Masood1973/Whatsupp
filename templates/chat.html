@@ -168,9 +168,10 @@ body{margin:0;background:#d1d7db;height:100dvh;display:flex;justify-content:cent
       <video id="local-vid" autoplay muted playsinline style="width:85px;height:115px;object-fit:cover;position:absolute;bottom:8px;right:8px;border-radius:8px;border:2px solid #25D366"></video>
     </div>
     <audio id="remote-aud" autoplay></audio>
-    <div style="display:flex;gap:12px;justify-content:center;margin-top:12px">
-      <button id="acc-btn" onclick="acceptCall()" style="display:none;background:#25D366;color:#fff;border:none;padding:10px 22px;border-radius:24px;font-weight:bold">Accept</button>
-      <button onclick="endCall()" style="background:#ef4444;color:#fff;border:none;padding:10px 22px;border-radius:24px;font-weight:bold">End Call</button>
+    <div style="display:flex;gap:10px;justify-content:center;margin-top:12px">
+      <button id="acc-btn" onclick="acceptCall()" style="display:none;background:#25D366;color:#fff;border:none;padding:10px 18px;border-radius:24px;font-weight:bold">Accept</button>
+      <button onclick="forceAudio()" style="background:#128C7E;color:#fff;border:none;padding:10px 16px;border-radius:24px;font-weight:bold">🔊 Sound</button>
+      <button onclick="endCall()" style="background:#ef4444;color:#fff;border:none;padding:10px 18px;border-radius:24px;font-weight:bold">End</button>
     </div>
   </div>
 </div>
