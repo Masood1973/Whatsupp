@@ -262,22 +262,32 @@ function waitIce(p) {
 }
 
 async function startStream(isVid) {
-  pc = new RTCPeerConnection();
+  let s1 = 'stun:' + 'https://google.com' + ':19302';
+  let s2 = 'stun:' + 'https://google.com' + ':19302';
+  pc = new RTCPeerConnection({ iceServers: new Array({ urls: s1 }, { urls: s2 }) });
   try {
-    localStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: isVid });
+    localStream = await navigator.mediaDevices.getUserMedia(
+      isVid ? { audio: true, video: { facingMode: 'user' } } : { audio: true, video: false }
+    );
   } catch (e) {
     try { localStream = await navigator.mediaDevices.getUserMedia({ audio: true }); } catch (e2) { localStream = null; }
   }
   let hasVid = isVid && localStream && localStream.getVideoTracks().length > 0;
   document.getElementById('vid-box').style.display = hasVid ? 'block' : 'none';
   if (localStream) {
-    if (hasVid) document.getElementById('local-vid').srcObject = localStream;
+    if (hasVid) {
+      let lv = document.getElementById('local-vid');
+      lv.srcObject = localStream;
+      lv.play().catch(() => {});
+    }
     localStream.getTracks().forEach(t => pc.addTrack(t, localStream));
   }
   pc.ontrack = e => {
     let st = e.streams.item(0);
     let rv = document.getElementById('remote-vid'), ra = document.getElementById('remote-aud');
-    rv.srcObject = st; ra.srcObject = st;
+    rv.srcObject = st;
+    ra.srcObject = st;
+    rv.play().catch(() => {});
     ra.play().catch(() => {});
   };
 }
