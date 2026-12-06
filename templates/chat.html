@@ -30,7 +30,7 @@ body{margin:0;background:#d1d7db;height:100dvh;display:flex;justify-content:cent
 .nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);height:62px;width:100%;max-width:480px;display:flex;justify-content:space-around;align-items:center;border-top:1px solid #ddd;background:#fff;z-index:30}
 .nav-btn{display:flex;flex-direction:column;align-items:center;font-size:11px;color:#54656f;cursor:pointer;gap:2px}.nav-btn.active{color:#111;font-weight:700}
 .nav-ic{padding:3px 16px;border-radius:16px;display:flex;align-items:center;justify-content:center;position:relative}.nav-btn.active .nav-ic{background:#d9fdd3}
-#chat-box{display:none;flex-direction:column;height:100%;width:100%;background:#efeae2}
+#chat-box{display:none;flex-direction:column;height:100%;width:100%;background:#efeae2;z-index:40}
 #messages{flex:1;padding:14px;overflow-y:auto;display:flex;flex-direction:column;gap:6px}
 .msg{padding:8px 12px;border-radius:10px;max-width:78%;word-wrap:break-word;font-size:15px;box-shadow:0 1px 1px rgba(0,0,0,0.1)}
 .me{background:#d9fdd3;align-self:flex-end}.other{background:#fff;align-self:flex-start}
@@ -40,7 +40,7 @@ body{margin:0;background:#d1d7db;height:100dvh;display:flex;justify-content:cent
 .cbtn{width:42px;height:42px;border-radius:50%;border:none;background:#075E54;color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0}
 .dl-btn{display:inline-block;margin-top:6px;padding:5px 12px;background:#128C7E;color:#fff;text-decoration:none;border-radius:12px;font-size:12px}
 .modal{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.6);justify-content:center;align-items:center;z-index:99}
-.mbox{background:#fff;padding:20px;border-radius:14px;width:88%;max-width:320px;text-align:center}.mbox input,.mbox select{width:100%;padding:10px;margin:10px 0;border:1px solid #ccc;border-radius:8px}
+.mbox{background:#fff;padding:20px;border-radius:14px;width:88%;max-width:340px;text-align:center}.mbox input,.mbox select{width:100%;padding:10px;margin:10px 0;border:1px solid #ccc;border-radius:8px}
 #toast{display:none;position:fixed;top:14px;left:50%;transform:translateX(-50%);background:#111b21;color:#fff;padding:10px 18px;border-radius:20px;font-size:13px;z-index:999}
 </style>
 </head>
@@ -158,6 +158,7 @@ body{margin:0;background:#d1d7db;height:100dvh;display:flex;justify-content:cent
 
 <div id="modal" class="modal"><div class="mbox"><h3>Nayi Chat</h3><input id="new-u" placeholder="Username likhein"><button onclick="document.getElementById('modal').style.display='none'" style="padding:8px 14px;border:none;border-radius:6px;margin-right:6px">Cancel</button><button onclick="startChat()" style="background:#075E54;color:#fff;border:none;padding:8px 14px;border-radius:6px;font-weight:bold">Chat</button></div></div>
 <div id="cam-modal" class="modal"><div class="mbox"><h3>Camera Photo</h3><img id="cam-preview" style="max-width:100%;max-height:200px;border-radius:8px"><select id="cam-user"></select><button onclick="document.getElementById('cam-modal').style.display='none'" style="padding:8px 14px;border:none;border-radius:6px;margin-right:6px">Cancel</button><button onclick="sendCamPhoto()" style="background:#075E54;color:#fff;border:none;padding:8px 14px;border-radius:6px;font-weight:bold">Send</button></div></div>
+
 <div id="call-modal" class="modal">
   <div class="mbox" style="background:#111b21;color:#fff;width:94%;max-width:360px">
     <h3 id="calling-name" style="margin:4px 0">Calling...</h3>
@@ -173,12 +174,13 @@ body{margin:0;background:#d1d7db;height:100dvh;display:flex;justify-content:cent
     </div>
   </div>
 </div>
-
+<script>
 const ME = "{{ me }}";
 let active = null, lastU = 0, lastM = 0, ctx = null, usersData = new Array(), curFilter = 'all', sndOn = true;
 let favs = new Array(), comms = new Array();
 try { let f = localStorage.getItem('favs'); if (f) favs = JSON.parse(f); } catch(e) {}
 let recorder = null, audioChunks = new Array(), isRec = false, capturedPhoto = null;
+let pc = null, localStream = null, curCall = null, ansSet = false;
 
 const IC_PHONE = '<svg width="19" height="19" fill="none" stroke="#075E54" stroke-width="2" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>';
 const IC_VID = '<svg width="20" height="20" fill="#075E54" viewBox="0 0 24 24"><path d="M17 10.5V7c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1v10c0 .55.45 1 1 1h12c.55 0 1-.45 1-1v-3.5l4 4v-11l-4 4z"/></svg>';
@@ -251,20 +253,14 @@ function loadCalls() {
   document.getElementById('call-users').innerHTML = usersData.map(x => `<div class="card"><div style="display:flex;align-items:center"><div class="avatar" style="margin-right:12px">${x.username.charAt(0)}</div><b>${x.username}</b></div><div class="act-icons"><span onclick="makeCall('${x.username}','Audio')">${IC_PHONE}</span><span onclick="makeCall('${x.username}','Video')">${IC_VID}</span></div></div>`).join('');
   fetch('/api/calls').then(r => r.json()).then(c => { document.getElementById('call-logs').innerHTML = c.map(x => `<div class="card"><span>${x.caller === ME ? 'Outgoing: ' + x.receiver : 'Incoming: ' + x.caller} (${x.call_type})</span><small style="color:#777">${fmtTime(x.ts)}</small></div>`).join(''); });
 }
-let pc = null, localStream = null, curCall = null, ansSet = false;
-
 async function startStream(isVid) {
   localStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: isVid });
   document.getElementById('vid-box').style.display = isVid ? 'block' : 'none';
   if (isVid) document.getElementById('local-vid').srcObject = localStream;
   pc = new RTCPeerConnection({ iceServers: new Array({ urls: 'stun:https://google.com' }) });
   localStream.getTracks().forEach(t => pc.addTrack(t, localStream));
-  pc.ontrack = e => {
-    document.getElementById('remote-vid').srcObject = e.streams.item(0);
-    document.getElementById('remote-aud').srcObject = e.streams.item(0);
-  };
+  pc.ontrack = e => { document.getElementById('remote-vid').srcObject = e.streams.item(0); document.getElementById('remote-aud').srcObject = e.streams.item(0); };
 }
-
 async function makeCall(u, t) {
   try {
     ansSet = false;
@@ -280,13 +276,9 @@ async function makeCall(u, t) {
     fetch('/api/rtc', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({action:'call', to:u, ctype:t, offer:JSON.stringify(pc.localDescription)})});
   } catch (e) { alert('Camera/Mic permission allow karein!'); }
 }
-
 function checkCall() {
   fetch('/api/rtc').then(r => r.json()).then(async c => {
-    if (!c.id) {
-      if (curCall) closeCallUI();
-      return;
-    }
+    if (!c.id) { if (curCall) closeCallUI(); return; }
     curCall = c;
     if (c.receiver === ME && c.status === 'ringing' && !pc) {
       document.getElementById('calling-name').innerText = 'Incoming ' + c.ctype + ' Call: ' + c.caller;
@@ -301,7 +293,6 @@ function checkCall() {
     }
   });
 }
-
 async function acceptCall() {
   if (!curCall) return;
   try {
@@ -315,19 +306,13 @@ async function acceptCall() {
     fetch('/api/rtc', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({action:'answer', id:curCall.id, answer:JSON.stringify(pc.localDescription)})});
   } catch (e) { alert('Camera/Mic permission allow karein!'); }
 }
-
 function closeCallUI() {
   document.getElementById('call-modal').style.display = 'none';
   if (localStream) localStream.getTracks().forEach(t => t.stop());
   if (pc) pc.close();
   pc = null; localStream = null; curCall = null; ansSet = false;
 }
-
-function endCall() {
-  fetch('/api/rtc', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({action:'end'})});
-  closeCallUI();
-}
-
+function endCall() { fetch('/api/rtc', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({action:'end'})}); closeCallUI(); }
 function startChat() { let u = document.getElementById('new-u').value.trim(); if (u) { document.getElementById('modal').style.display = 'none'; openChat(u); } }
 function openChat(u) { active = u; lastM = -1; document.getElementById('home').style.display = 'none'; document.getElementById('chat-box').style.display = 'flex'; document.getElementById('ctitle').innerText = u.replace('Comm: ', ''); document.getElementById('add-mem-btn').style.display = u.startsWith('Comm: ') ? 'inline-block' : 'none'; loadMsgs(); }
 function back() { active = null; document.getElementById('chat-box').style.display = 'none'; document.getElementById('home').style.display = 'flex'; loadUsers(); }
@@ -362,7 +347,7 @@ async function toggleRec() {
   } else { recorder.stop(); isRec = false; btn.style.background = '#075E54'; btn.innerText = '🎤'; }
 }
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js');
-setInterval(loadMsgs, 3000);setInterval(checkCall, 2500);loadUsers(); loadStatus(); loadComms();
+setInterval(loadMsgs, 3000); setInterval(checkCall, 2500); loadUsers(); loadStatus(); loadComms();
 </script>
 </body>
 </html>
