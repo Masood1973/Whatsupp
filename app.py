@@ -241,6 +241,37 @@ def clear_chat(other):
                 )
             conn.commit()
     return jsonify({"ok": 1})
+@app.route("/api/rtc", methods=["GET", "POST"])
+def rtc_signal():
+    if "user" not in session:
+        return jsonify({})
+    me = session["user"]
+    with get_db() as conn:
+        with conn.cursor() as cur:
+            cur.execute("""
+                CREATE TABLE IF NOT EXISTS rtc_calls (
+                    id SERIAL PRIMARY KEY, caller TEXT, receiver TEXT,
+                    ctype TEXT, status TEXT, offer TEXT, answer TEXT,
+                    updated_at TIMESTAMP DEFAULT NOW()
+                )
+            """)
+            if request.method == "POST":
+                d = request.json
+                act = d.get("action")
+                if act == "call":
+                    cur.execute("DELETE FROM rtc_calls WHERE caller=%s OR receiver=%s", (me, me))
+                    cur.execute("INSERT INTO rtc_calls (caller, receiver, ctype, status, offer) VALUES (%s,%s,%s,'ringing',%s)",
+                                (me, d.get("to"), d.get("ctype"), d.get("offer")))
+                elif act == "answer":
+                    cur.execute("UPDATE rtc_calls SET status='connected', answer=%s, updated_at=NOW() WHERE id=%s",
+                                (d.get("answer"), d.get("id")))
+                elif act == "end":
+                    cur.execute("DELETE FROM rtc_calls WHERE caller=%s OR receiver=%s", (me, me))
+                conn.commit()
+                return jsonify({"ok": 1})
+            cur.execute("SELECT * FROM rtc_calls WHERE (receiver=%s OR caller=%s) AND updated_at > NOW() - INTERVAL '2 minutes' ORDER BY id DESC LIMIT 1", (me, me))
+            row = cur.fetchone()
+            return jsonify(row or {})
 
 @app.route("/logout")
 def logout():
