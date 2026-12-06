@@ -2,29 +2,33 @@
 <html><head><meta name="viewport" content="width=device-width, initial-scale=1.0">
 <link rel="manifest" href="/manifest.json"><link rel="icon" href="/icon-192.png"><title>Whatsup</title>
 <style>
-*{box-sizing:border-box;font-family:sans-serif}body{margin:0;background:#fff;height:100vh;display:flex;flex-direction:column}
-.header{padding:12px 16px;display:flex;justify-content:space-between;align-items:center;position:relative}.logo{color:#25D366;font-size:23px;font-weight:bold}
-.top-icons{display:flex;gap:16px;align-items:center;font-size:20px;cursor:pointer}
-.menu-drop{display:none;position:absolute;top:48px;right:14px;background:#fff;border-radius:12px;box-shadow:0 4px 16px rgba(0,0,0,0.18);width:210px;z-index:100;padding:6px 0}
-.menu-item{padding:11px 18px;font-size:15px;color:#111b21;cursor:pointer;display:block;text-decoration:none}
-.search-wrap{padding:2px 14px 10px}.search-wrap input{width:100%;background:#f0f2f5;border:none;padding:10px 16px;border-radius:22px;font-size:14px;outline:none}
-.chips{display:flex;gap:7px;padding:0 14px 10px;overflow-x:auto;scrollbar-width:none}.chip{background:#f0f2f5;color:#54656f;padding:6px 13px;border-radius:20px;font-size:13px;cursor:pointer;white-space:nowrap}.chip.active{background:#d9fdd3;color:#15803d;font-weight:bold}
-.list-area{flex:1;overflow-y:auto;padding-bottom:75px}.user-item{padding:13px 16px;border-bottom:1px solid #f5f5f5;display:flex;justify-content:space-between;align-items:center;cursor:pointer}
+*{box-sizing:border-box;font-family:-apple-system,sans-serif}
+body{margin:0;background:#d1d7db;height:100vh;display:flex;justify-content:center}
+#home,#chat-box{width:100%;max-width:480px;height:100vh;background:#fff;display:flex;flex-direction:column;position:relative;box-shadow:0 2px 12px rgba(0,0,0,0.15)}
+#chat-box{display:none;background:#efeae2}
+.header{padding:12px 16px;background:#fff;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #eee;position:relative;z-index:10}
+.logo{color:#25D366;font-size:22px;font-weight:bold}
+.top-icons{display:flex;gap:14px;align-items:center;font-size:19px;cursor:pointer}
+.menu-drop{display:none;position:absolute;top:48px;right:14px;background:#fff;border-radius:12px;box-shadow:0 4px 16px rgba(0,0,0,0.18);width:200px;z-index:100;padding:6px 0}
+.menu-item{padding:10px 16px;font-size:14px;color:#111b21;cursor:pointer;display:block;text-decoration:none}
+.search-wrap{padding:6px 14px}.search-wrap input{width:100%;background:#f0f2f5;border:none;padding:9px 15px;border-radius:20px;font-size:14px;outline:none}
+.chips{display:flex;gap:7px;padding:4px 14px 10px;overflow-x:auto;scrollbar-width:none}.chip{background:#f0f2f5;color:#54656f;padding:6px 12px;border-radius:20px;font-size:13px;cursor:pointer;white-space:nowrap}.chip.active{background:#d9fdd3;color:#15803d;font-weight:bold}
+.list-area{flex:1;overflow-y:auto;padding-bottom:70px}.user-item{padding:13px 16px;border-bottom:1px solid #f5f5f5;display:flex;justify-content:space-between;align-items:center;cursor:pointer}
 .badge{background:#25D366;color:#fff;font-size:11px;font-weight:bold;padding:2px 7px;border-radius:12px;margin-left:4px}
-.fab{position:fixed;bottom:72px;right:18px;width:54px;height:54px;background:#25D366;color:#fff;border-radius:16px;border:none;font-size:26px;box-shadow:0 4px 10px rgba(0,0,0,0.2);z-index:20}
-.nav{position:fixed;bottom:0;width:100%;display:flex;justify-content:space-around;padding:7px 0;border-top:1px solid #eee;background:#fff;z-index:20}
+.fab{position:absolute;bottom:70px;right:18px;width:52px;height:52px;background:#25D366;color:#fff;border-radius:16px;border:none;font-size:25px;box-shadow:0 4px 10px rgba(0,0,0,0.2);cursor:pointer;z-index:20}
+.nav{position:absolute;bottom:0;width:100%;display:flex;justify-content:space-around;padding:7px 0;border-top:1px solid #eee;background:#fff;z-index:20}
 .nav-btn{display:flex;flex-direction:column;align-items:center;font-size:11px;color:#54656f;cursor:pointer}.nav-btn.active{color:#111;font-weight:bold}
-.nav-ic{padding:2px 14px;border-radius:14px;font-size:17px}.nav-btn.active .nav-ic{background:#d9fdd3}
+.nav-ic{padding:2px 12px;border-radius:14px;font-size:16px}.nav-btn.active .nav-ic{background:#d9fdd3}
 .modal{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.6);justify-content:center;align-items:center;z-index:99}
 .mbox{background:#fff;padding:20px;border-radius:12px;width:88%;max-width:320px;text-align:center}.mbox input,.mbox select{width:100%;padding:10px;margin:8px 0;border:1px solid #ccc;border-radius:6px}
-#chat-box{display:none;flex-direction:column;height:100vh;background:#efeae2;z-index:50}#messages{flex:1;padding:12px;overflow-y:auto;display:flex;flex-direction:column}
-.msg{padding:8px 12px;margin:4px 0;border-radius:8px;max-width:78%;word-wrap:break-word}.me{background:#d9fdd3;align-self:flex-end}.other{background:#fff;align-self:flex-start}
+#messages{flex:1;padding:12px;overflow-y:auto;display:flex;flex-direction:column}
+.msg{padding:8px 12px;margin:4px 0;border-radius:10px;max-width:78%;word-wrap:break-word;box-shadow:0 1px 1px rgba(0,0,0,0.08)}.me{background:#d9fdd3;align-self:flex-end}.other{background:#fff;align-self:flex-start}
 .tick{font-size:12px;margin-left:6px;color:#8696a0;font-weight:bold}.tick.seen{color:#53bdeb}
-.inp{display:flex;padding:8px;background:#f0f2f5;gap:6px;align-items:center}.inp input[type=text]{flex:1;padding:10px 14px;border-radius:20px;border:none;outline:none}
+.inp{display:flex;padding:8px;background:#f0f2f5;gap:6px;align-items:center;width:100%}.inp input[type=text]{flex:1;padding:10px 14px;border-radius:20px;border:none;outline:none}
 .cbtn{width:40px;height:40px;border-radius:50%;border:none;background:#25D366;color:#fff;font-size:17px;cursor:pointer;display:flex;align-items:center;justify-content:center}
 .dl-btn{display:inline-block;margin-top:5px;padding:4px 10px;background:#128C7E;color:#fff;text-decoration:none;border-radius:12px;font-size:12px}
 #toast{display:none;position:fixed;top:12px;left:50%;transform:translateX(-50%);background:#111b21;color:#fff;padding:10px 18px;border-radius:20px;font-size:13px;z-index:999}
-</style></head>
+</style>
 <body onclick="handleBodyClick(event)"><div id="toast"></div>
 <input type="file" id="cam-inp" accept="image/*" capture="environment" style="display:none" onchange="previewCam(this)">
 <div id="home" style="display:flex;flex-direction:column;height:100vh">
@@ -85,19 +89,27 @@
 <div id="call-modal" class="modal"><div class="mbox" style="background:#111b21;color:#fff"><div style="font-size:40px">📞</div><h3 id="calling-name">Calling...</h3><p style="color:#25D366">Ringing...</p><button onclick="document.getElementById('call-modal').style.display='none'" style="background:#ef4444;color:#fff;border:none;padding:10px 24px;border-radius:24px;font-weight:bold">End Call</button></div></div>
 <div id="chat-box">
   <div class="header">
-    <span onclick="back()" style="font-size:20px;cursor:pointer">←</span>
-    <strong id="ctitle"></strong>
-    <div>
-      <span id="add-mem-btn" onclick="inviteMember()" style="display:none;font-size:14px;margin-right:10px;cursor:pointer;background:#d9fdd3;color:#15803d;padding:5px 10px;border-radius:12px;font-weight:bold">+👤 Add</span>
-      <span onclick="makeCall(active,'Audio')" style="font-size:20px;cursor:pointer">📞</span>
-          <div>
-      <span id="add-mem-btn" onclick="inviteMember()" style="display:none;font-size:13px;margin-right:8px;cursor:pointer;background:#d9fdd3;color:#15803d;padding:4px 8px;border-radius:10px;font-weight:bold">+👤 Add</span>
-      <span onclick="saveChat()" title="Save Chat" style="font-size:18px;margin-right:10px;cursor:pointer">💾</span>
-      <span onclick="clearChat()" title="Clear Chat" style="font-size:18px;margin-right:10px;cursor:pointer">🗑️</span>
-      <span onclick="makeCall(active,'Audio')" style="font-size:19px;cursor:pointer">📞</span>
+    <div style="display:flex;align-items:center;gap:10px">
+      <span onclick="back()" style="font-size:20px;cursor:pointer">←</span>
+      <strong id="ctitle" style="font-size:17px"></strong>
+    </div>
+    <div style="display:flex;align-items:center;gap:10px">
+      <span id="add-mem-btn" onclick="inviteMember()" style="display:none;font-size:12px;cursor:pointer;background:#d9fdd3;color:#15803d;padding:4px 8px;border-radius:10px;font-weight:bold">+👤 Add</span>
+      <span onclick="saveChat()" title="Save Chat" style="font-size:17px;cursor:pointer">💾</span>
+      <span onclick="clearChat()" title="Clear Chat" style="font-size:17px;cursor:pointer">🗑️</span>
+      <span onclick="makeCall(active,'Audio')" title="Call" style="font-size:18px;cursor:pointer">📞</span>
     </div>
   </div>
   <div id="messages"></div>
+  <div class="inp">
+    <input type="file" id="file-inp" style="display:none" onchange="sendFile(this)">
+    <button class="cbtn" style="background:#54656f" onclick="document.getElementById('file-inp').click()">📎</button>
+    <input type="text" id="minput" placeholder="Message" oninput="toggleBtn()">
+    <button id="mic-btn" class="cbtn" onclick="toggleRec()">🎤</button>
+    <button id="send-btn" class="cbtn" style="display:none" onclick="send()">➤</button>
+  </div>
+</div>
+<div id="messages"></div>
   <div class="inp">
     <input type="file" id="file-inp" style="display:none" onchange="sendFile(this)">
     <button class="cbtn" style="background:#54656f" onclick="document.getElementById('file-inp').click()">📎</button>
