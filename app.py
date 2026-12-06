@@ -15,25 +15,34 @@ def get_db():
 with get_db() as conn:
     with conn.cursor() as cur:
         cur.execute("""
-            CREATE TABLE IF NOT EXISTS users_v2 (
-                id SERIAL PRIMARY KEY, name TEXT, email TEXT,
-                phone TEXT, username TEXT UNIQUE, password TEXT
+            CREATE TABLE IF NOT EXISTS communities (
+                id SERIAL PRIMARY KEY, name TEXT UNIQUE, creator TEXT
             );
-            CREATE TABLE IF NOT EXISTS messages (
-                id SERIAL PRIMARY KEY, sender TEXT, receiver TEXT,
-                text TEXT, seen BOOLEAN DEFAULT FALSE,
-                msg_type TEXT DEFAULT 'text', file_data TEXT, file_name TEXT
-            );
-            CREATE TABLE IF NOT EXISTS statuses (
-                id SERIAL PRIMARY KEY, username TEXT, text TEXT,
-                created_at TIMESTAMP DEFAULT NOW()
-            );
-            CREATE TABLE IF NOT EXISTS calls (
-                id SERIAL PRIMARY KEY, caller TEXT, receiver TEXT,
-                call_type TEXT, created_at TIMESTAMP DEFAULT NOW()
+            CREATE TABLE IF NOT EXISTS comm_members (
+                id SERIAL PRIMARY KEY, comm_name TEXT, username TEXT,
+                UNIQUE(comm_name, username)
             );
         """)
         conn.commit()
+
+@app.route("/api/communities", methods=["GET", "POST"])
+def communities_api():
+    if "user" not in session: return jsonify([])
+    me = session["user"]
+    with get_db() as conn:
+        with conn.cursor() as cur:
+            if request.method == "POST":
+                d = request.json
+                cname = d.get("name", "").strip()
+                if d.get("action") == "create" and cname:
+                    cur.execute("INSERT INTO communities (name, creator) VALUES (%s, %s) ON CONFLICT DO NOTHING", (cname, me))
+                    cur.execute("INSERT INTO comm_members (comm_name, username) VALUES (%s, %s) ON CONFLICT DO NOTHING", (cname, me))
+                elif d.get("action") == "add_member":
+                    cur.execute("INSERT INTO comm_members (comm_name, username) VALUES (%s, %s) ON CONFLICT DO NOTHING", (cname, d.get("member")))
+                conn.commit()
+                return jsonify({"ok": 1})
+            cur.execute("SELECT DISTINCT comm_name FROM comm_members WHERE username = %s", (me,))
+            return jsonify([r["comm_name"] for r in cur.fetchall()])
 
 def make_png(size):
     raw = bytearray()
@@ -160,8 +169,10 @@ def msgs(other):
                 return jsonify({"ok": 1})
             cur.execute("UPDATE messages SET seen = TRUE WHERE sender = %s AND receiver = %s AND seen = FALSE", (other, me))
             conn.commit()
-            cur.execute("SELECT sender, text, seen, msg_type, file_data, file_name FROM messages WHERE (sender=%s AND receiver=%s) OR (sender=%s AND receiver=%s) ORDER BY id", (me, other, other, me))
-            return jsonify(cur.fetchall())
+                        if other.startswith("Comm: "):
+                cur.execute("SELECT sender, text, seen, msg_type, file_data, file_name FROM messages WHERE receiver=%s ORDER BY id", (other,))
+            else:
+                cur.execute("SELECT sender, text, seen, msg_type, file_data, file_name FROM messages WHERE (sender=%s AND receiver=%s) OR (sender=%s AND receiver=%s) ORDER BY id", (me, other, other, me))
 
 @app.route("/api/status", methods=["GET", "POST"])
 def status():
