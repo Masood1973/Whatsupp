@@ -163,6 +163,35 @@ body{margin:0;background:#d1d7db;height:100dvh;display:flex;justify-content:cent
     </div>
   </div>
 </div>
+<div id="settings-box" style="display:none;position:fixed;inset:0;background:#fff;z-index:80;flex-direction:column;overflow-y:auto">
+  <div class="header" style="background:#fff;color:#111;border-bottom:1px solid #eee">
+    <div style="display:flex;align-items:center;gap:14px">
+      <span onclick="document.getElementById('settings-box').style.display='none'" style="font-size:22px;cursor:pointer">←</span>
+      <strong style="font-size:18px">Settings</strong>
+    </div>
+  </div>
+  <div style="padding:20px 16px;text-align:center;border-bottom:1px solid #f0f2f5">
+    <div onclick="document.getElementById('dp-inp').click()" style="position:relative;width:96px;height:96px;margin:0 auto 10px;cursor:pointer">
+      <img id="set-dp" src="/icon-192.png" style="width:96px;height:96px;border-radius:50%;object-fit:cover;border:2px solid #25D366">
+      <div style="position:absolute;bottom:0;right:0;background:#25D366;color:#fff;width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:15px">📷</div>
+    </div>
+    <h2 style="margin:4px 0;font-size:21px">{{ me }}</h2>
+    <div style="color:#667781;font-size:13px">@{{ me }} • Tap photo to change DP</div>
+  </div>
+  <div style="padding:8px 0">
+    <div class="menu-item" onclick="document.getElementById('dp-inp').click()">👤 <b>Profile</b><div style="font-size:12px;color:#667781;margin-left:26px">Change profile photo & info</div></div>
+    <div class="menu-item" onclick="toast('Account: @' + ME)">🔑 <b>Account</b><div style="font-size:12px;color:#667781;margin-left:26px">Security notifications, log out</div></div>
+    <div class="menu-item" onclick="toast('Privacy active')">🔒 <b>Privacy</b><div style="font-size:12px;color:#667781;margin-left:26px">Blocked accounts, disappearing messages</div></div>
+    <div class="menu-item" onclick="document.getElementById('settings-box').style.display='none';switchTab('communities',document.querySelectorAll('.nav-btn').item(2))">📋 <b>Lists</b><div style="font-size:12px;color:#667781;margin-left:26px">Manage people and groups</div></div>
+    <div class="menu-item" onclick="document.getElementById('settings-box').style.display='none'">💬 <b>Chats</b><div style="font-size:12px;color:#667781;margin-left:26px">Chat history, backup</div></div>
+    <div class="menu-item" onclick="toast('Notifications: ' + (sndOn ? 'On' : 'Muted'))">🔔 <b>Notifications</b><div style="font-size:12px;color:#667781;margin-left:26px">Message, group & call tones</div></div>
+    <div class="menu-item" onclick="toast('Storage & Auto-download active')">🔄 <b>Storage and data</b><div style="font-size:12px;color:#667781;margin-left:26px">Network usage, auto-download</div></div>
+    <div class="menu-item" onclick="toast('App language: English / Urdu')">🌐 <b>App language</b><div style="font-size:12px;color:#667781;margin-left:26px">English (device language)</div></div>
+    <div class="menu-item" onclick="toast('Whatsup Help Center')">❓ <b>Help</b><div style="font-size:12px;color:#667781;margin-left:26px">Help Center, contact us</div></div>
+    <div class="menu-item" onclick="navigator.clipboard && navigator.clipboard.writeText(location.origin);toast('App link copied!')">👥 <b>Invite a friend</b></div>
+    <a class="menu-item" href="/logout" style="color:#ef4444;border-top:1px solid #eee;margin-top:6px">🚪 <b>Logout</b></a>
+  </div>
+</div>
 
 <div id="modal" class="modal"><div class="mbox"><h3>Nayi Chat</h3><input id="new-u" placeholder="Username likhein"><button onclick="document.getElementById('modal').style.display='none'" style="padding:8px 14px;border:none;border-radius:6px;margin-right:6px">Cancel</button><button onclick="startChat()" style="background:#075E54;color:#fff;border:none;padding:8px 14px;border-radius:6px;font-weight:bold">Chat</button></div></div>
 <div id="cam-modal" class="modal"><div class="mbox"><h3>Camera Photo</h3><img id="cam-preview" style="max-width:100%;max-height:200px;border-radius:8px"><select id="cam-user"></select><button onclick="document.getElementById('cam-modal').style.display='none'" style="padding:8px 14px;border:none;border-radius:6px;margin-right:6px">Cancel</button><button onclick="sendCamPhoto()" style="background:#075E54;color:#fff;border:none;padding:8px 14px;border-radius:6px;font-weight:bold">Send</button></div></div>
@@ -218,7 +247,7 @@ function menuAction(n) {
   } else if (n === 'Read all') {
     usersData.forEach(u => { if (u.unread > 0) fetch('/api/messages/' + u.username); });
     setTimeout(loadUsers, 500); toast('All messages read');
-  } else if (n === 'Starred') setFilter('fav', document.querySelectorAll('.chip').item(1));
+  } else if (n === 'Settings') document.getElementById('settings-box').style.display = 'flex';
   else toast(n + ' opened');
 }
 
@@ -250,7 +279,9 @@ function uploadDP(inp) {
     img.onload = () => {
       let c = document.createElement('canvas'); c.width = 120; c.height = 120;
       c.getContext('2d').drawImage(img, 0, 0, 120, 120);
-      fetch('/api/avatar', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({avatar: c.toDataURL('image/jpeg', 0.7)})}).then(() => { loadUsers(); toast('Profile DP updated!'); });
+      let dp = c.toDataURL('image/jpeg', 0.7);
+      document.getElementById('set-dp').src = dp;
+      fetch('/api/avatar', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({avatar: dp})}).then(() => { loadUsers(); toast('Profile DP updated!'); });
     };
     img.src = e.target.result;
   };
