@@ -479,18 +479,6 @@ def custom_icon_svg(num):
     </svg>'''
     return Response(svg, mimetype="image/svg+xml")
 
-@app.route("/api/add_contact/<other>", methods=["POST"])
-def add_contact(other):
-    if "user" not in session:
-        return jsonify({"ok": 0})
-    me = session["user"]
-    with get_db() as conn:
-        with conn.cursor() as cur:
-            cur.execute("CREATE TABLE IF NOT EXISTS contacts (owner TEXT, contact TEXT, PRIMARY KEY(owner, contact))")
-            cur.execute("INSERT INTO contacts (owner, contact) VALUES (%s, %s) ON CONFLICT DO NOTHING", (me, other))
-            conn.commit()
-    return jsonify({"ok": 1})
-
 @app.route("/api/del_contact/<other>", methods=["POST"])
 def del_contact(other):
     if "user" not in session:
