@@ -36,13 +36,22 @@ body{margin:0;background:#d1d7db;height:100dvh;display:flex;justify-content:cent
 .msg{padding:8px 12px;border-radius:10px;max-width:78%;word-wrap:break-word;font-size:15px;box-shadow:0 1px 1px rgba(0,0,0,0.1)}
 .me{background:#d9fdd3;align-self:flex-end}.other{background:#fff;align-self:flex-start}
 .tick{font-size:12px;margin-left:6px;color:#8696a0;font-weight:bold}.tick.seen{color:#53bdeb}
-.inp{padding:8px 10px;background:#f0f2f5;display:flex;gap:8px;align-items:center;flex-shrink:0}
 .inp input[type=text]{flex:1;padding:11px 16px;border-radius:24px;border:none;outline:none;font-size:15px}
 .cbtn{width:42px;height:42px;border-radius:50%;border:none;background:#075E54;color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0}
 .dl-btn{display:inline-block;margin-top:6px;padding:5px 12px;background:#128C7E;color:#fff;text-decoration:none;border-radius:12px;font-size:12px}
 .modal{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.6);justify-content:center;align-items:center;z-index:99}
 .mbox{background:#fff;padding:20px;border-radius:14px;width:88%;max-width:340px;text-align:center}.mbox input,.mbox select{width:100%;padding:10px;margin:10px 0;border:1px solid #ccc;border-radius:8px}
 #toast{display:none;position:fixed;top:14px;left:50%;transform:translateX(-50%);background:#111b21;color:#fff;padding:10px 18px;border-radius:20px;font-size:13px;z-index:999}
+body.dark,body.dark .app-wrap,body.dark #chat-box{background:#0b141a;color:#e9edef}
+body.dark .header{background:#1f2c34;border-color:#2a3942}
+body.dark .card,body.dark .menu-drop,body.dark .mbox,body.dark .nav,body.dark #settings-box{background:#111b21;color:#e9edef;border-color:#2a3942}
+body.dark .menu-item{color:#e9edef}
+body.dark .search-wrap input,body.dark .chip,body.dark .inp,body.dark .inp input[type=text]{background:#202c33;color:#e9edef}
+body.dark .chip.active{background:#005c4b;color:#e9edef}
+body.dark .other{background:#202c33;color:#e9edef}
+body.dark .me{background:#005c4b;color:#e9edef}
+.reply-bar{display:none;position:fixed;bottom:58px;left:50%;transform:translateX(-50%);width:100%;max-width:480px;background:#e9edef;padding:6px 14px;border-left:4px solid #25D366;justify-content:space-between;align-items:center;font-size:13px;z-index:59}
+body.dark .reply-bar{background:#1f2c34;color:#e9edef}
 </style>
 </head>
 <body onclick="handleBodyClick(event)">
@@ -141,10 +150,13 @@ body{margin:0;background:#d1d7db;height:100dvh;display:flex;justify-content:cent
         <span id="add-mem-btn" onclick="inviteMember()" style="display:none;font-size:12px;cursor:pointer;background:#25D366;color:#fff;padding:5px 9px;border-radius:12px;font-weight:bold">+Add</span>
         <span onclick="saveChat()"><svg width="20" height="20" fill="none" stroke="#fff" stroke-width="2" viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/></svg></span>
         <span onclick="clearChat()"><svg width="20" height="20" fill="none" stroke="#fff" stroke-width="2" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></span>
+        <span id="dis-btn" onclick="toggleDisappear()" title="24h Disappearing" style="font-size:16px;cursor:pointer;opacity:0.6">⏱️</span>
+        <span id="blk-btn" onclick="toggleBlock()" title="Block/Unblock" style="font-size:16px;cursor:pointer;opacity:0.6">🚫</span>
         <span onclick="makeCall(active,'Audio')"><svg width="20" height="20" fill="none" stroke="#fff" stroke-width="2" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg></span>
       </div>
     </div>
     <div id="messages"></div>
+    <div id="reply-bar" class="reply-bar"><span id="reply-txt"></span><span onclick="cancelReply()" style="cursor:pointer;font-weight:bold;padding:0 6px">✕</span></div>
     <div class="inp">
       <input type="file" id="file-inp" style="display:none" onchange="sendFile(this)">
       <button class="cbtn" style="background:#54656f" onclick="document.getElementById('file-inp').click()">📎</button>
@@ -183,7 +195,7 @@ body{margin:0;background:#d1d7db;height:100dvh;display:flex;justify-content:cent
     <a class="menu-item" href="/logout" style="color:#ef4444;border-top:1px solid #eee;margin-top:6px">🚪 <b>Logout</b></a>
   </div>
 </div>
-
+<div id="fwd-modal" class="modal"><div class="mbox"><h3>Forward To</h3><div id="fwd-list" style="max-height:220px;overflow-y:auto;text-align:left"></div><button onclick="document.getElementById('fwd-modal').style.display='none'" style="margin-top:10px;padding:8px 16px;border:none;border-radius:8px">Cancel</button></div></div>
 <div id="modal" class="modal"><div class="mbox"><h3>Nayi Chat</h3><input id="new-u" placeholder="Username likhein"><button onclick="document.getElementById('modal').style.display='none'" style="padding:8px 14px;border:none;border-radius:6px;margin-right:6px">Cancel</button><button onclick="startChat()" style="background:#075E54;color:#fff;border:none;padding:8px 14px;border-radius:6px;font-weight:bold">Chat</button></div></div>
 <div id="cam-modal" class="modal"><div class="mbox"><h3>Camera Photo</h3><img id="cam-preview" style="max-width:100%;max-height:200px;border-radius:8px"><select id="cam-user"></select><button onclick="document.getElementById('cam-modal').style.display='none'" style="padding:8px 14px;border:none;border-radius:6px;margin-right:6px">Cancel</button><button onclick="sendCamPhoto()" style="background:#075E54;color:#fff;border:none;padding:8px 14px;border-radius:6px;font-weight:bold">Send</button></div></div>
 
@@ -497,6 +509,10 @@ function openChat(u) {
   document.getElementById('ctitle').innerText = u.replace('Comm: ', '');
   document.getElementById('add-mem-btn').style.display = u.startsWith('Comm: ') ? 'inline-block' : 'none';
   loadMsgs();
+  if (!u.startsWith('Comm: ')) {
+    fetch('/api/block/' + u).then(r => r.json()).then(d => document.getElementById('blk-btn').style.opacity = d.blocked ? '1' : '0.5');
+    fetch('/api/disappear/' + u).then(r => r.json()).then(d => document.getElementById('dis-btn').style.opacity = d.enabled ? '1' : '0.5');
+  }
 }
 
 function back() {
@@ -563,12 +579,79 @@ function loadMsgs() {
     }
   });
 }
+let replyTo = '', fwdData = null;
+if (localStorage.getItem('dark') === '1') document.body.classList.add('dark');
+
+function toggleDark() {
+  document.body.classList.toggle('dark');
+  let isD = document.body.classList.contains('dark');
+  localStorage.setItem('dark', isD ? '1' : '0');
+  toast(isD ? 'Dark Mode On' : 'Light Mode On');
+}
+
+function setReply(sender, txt) {
+  replyTo = '↩️ ' + sender + ': ' + (txt || 'Media').slice(0, 35);
+  document.getElementById('reply-txt').innerText = replyTo;
+  document.getElementById('reply-bar').style.display = 'flex';
+  document.getElementById('minput').focus();
+}
+
+function cancelReply() {
+  replyTo = '';
+  document.getElementById('reply-bar').style.display = 'none';
+}
+
+function openFwd(x) {
+  fwdData = x;
+  let fl = document.getElementById('fwd-list');
+  fl.innerHTML = '';
+  usersData.forEach(u => {
+    let item = document.createElement('div');
+    item.className = 'menu-item';
+    item.innerText = '👤 ' + u.username;
+    item.onclick = () => {
+      fetch('/api/messages/' + u.username, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ text: fwdData.text || '', type: fwdData.msg_type || 'text', file_data: fwdData.file_data || '', file_name: fwdData.file_name || '' })
+      }).then(() => { document.getElementById('fwd-modal').style.display = 'none'; toast('Forwarded to ' + u.username); });
+    };
+    fl.appendChild(item);
+  });
+  document.getElementById('fwd-modal').style.display = 'flex';
+}
+
+function toggleBlock() {
+  if (!active || active.startsWith('Comm: ')) return;
+  fetch('/api/block/' + active, { method: 'POST' }).then(r => r.json()).then(d => {
+    document.getElementById('blk-btn').style.opacity = d.blocked ? '1' : '0.5';
+    toast(d.blocked ? 'User Blocked' : 'User Unblocked');
+  });
+}
+
+function toggleDisappear() {
+  if (!active || active.startsWith('Comm: ')) return;
+  fetch('/api/disappear/' + active, { method: 'POST' }).then(r => r.json()).then(d => {
+    document.getElementById('dis-btn').style.opacity = d.enabled ? '1' : '0.5';
+    toast(d.enabled ? '24h Disappearing ON' : 'Disappearing OFF');
+  });
+}
 
 function send() {
   let i = document.getElementById('minput');
   if (!i.value.trim() || !active) return;
-  fetch('/api/messages/' + active, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({text:i.value, type:'text'})})
-    .then(() => { i.value = ''; toggleBtn(); loadMsgs(); });
+  let finalMsg = (replyTo ? replyTo + '\n' : '') + i.value;
+  fetch('/api/messages/' + active, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ text: finalMsg, type: 'text' })
+  }).then(r => {
+    if (r.status === 403) return toast('Cannot send: User is blocked');
+    i.value = '';
+    cancelReply();
+    toggleBtn();
+    loadMsgs();
+  });
 }
 
 function sendFile(inp) {
