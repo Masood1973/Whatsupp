@@ -972,10 +972,10 @@ async function setupMediaAndPeer(kind, isOffer) {
     let stun2 = 'stun:' + 'https://google.com';
     pc = new RTCPeerConnection({
       iceServers: [
-        { urls: stun1 },
-        { urls: stun2 }
+        { urls: 'stun:74.125.250.129:19302' },
+        { urls: 'stun:142.250.190.127:19302' }
       ]
-    });
+    })
 
     localStream.getTracks().forEach(t => pc.addTrack(t, localStream));
     pc.ontrack = e => {
