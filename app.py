@@ -180,6 +180,7 @@ def msgs(other):
                 d = request.json
                 cur.execute("INSERT INTO messages (sender, receiver, text, msg_type, file_data, file_name, view_once) VALUES (%s,%s,%s,%s,%s,%s,%s)",
                             (me, other, d.get("text", ""), d.get("type", "text"), d.get("file_data", ""), d.get("file_name", ""), bool(d.get("view_once", False))))
+                cur.execute("INSERT INTO contacts (owner, contact) VALUES (%s, %s) ON CONFLICT DO NOTHING", (other, me))
                 conn.commit()
                 return jsonify({"ok": 1})
             cur.execute("UPDATE messages SET seen=TRUE WHERE sender=%s AND receiver=%s AND seen=FALSE", (other, me))
