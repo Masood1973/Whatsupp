@@ -156,12 +156,18 @@ def get_users():
     with get_db() as conn:
         with conn.cursor() as cur:
             cur.execute("ALTER TABLE users_v2 ADD COLUMN IF NOT EXISTS avatar TEXT DEFAULT ''")
+            cur.execute("CREATE TABLE IF NOT EXISTS contacts (owner TEXT, contact TEXT, PRIMARY KEY(owner, contact))")
             conn.commit()
             cur.execute("""
-                SELECT u.username, u.phone, COALESCE(u.avatar, '') AS avatar,
+                SELECT DISTINCT u.username, u.phone, COALESCE(u.avatar, '') AS avatar,
                 (SELECT COUNT(*) FROM messages m WHERE m.sender = u.username AND m.receiver = %s AND m.seen = FALSE) AS unread
-                FROM users_v2 u WHERE u.username != %s
-            """, (me, me))
+                FROM users_v2 u
+                WHERE u.username != %s AND (
+                    u.username IN (SELECT contact FROM contacts WHERE owner = %s)
+                    OR u.username IN (SELECT sender FROM messages WHERE receiver = %s)
+                    OR u.username IN (SELECT receiver FROM messages WHERE sender = %s)
+                )
+            """, (me, me, me, me, me))
             return jsonify(cur.fetchall())
 
 @app.route("/api/messages/<other>", methods=["GET", "POST"])
@@ -318,6 +324,17 @@ def del_single_msg(mid):
     with get_db() as conn:
         with conn.cursor() as cur:
             cur.execute("DELETE FROM messages WHERE id=%s AND sender=%s", (mid, session["user"]))
+            conn.commit()
+    return jsonify({"ok": 1})
+
+@app.route("/api/add_contact/<other>", methods=["POST"])
+def add_contact(other):
+    if "user" not in session:
+        return jsonify({"ok": 0})
+    with get_db() as conn:
+        with conn.cursor() as cur:
+            cur.execute("CREATE TABLE IF NOT EXISTS contacts (owner TEXT, contact TEXT, PRIMARY KEY(owner, contact))")
+            cur.execute("INSERT INTO contacts (owner, contact) VALUES (%s, %s) ON CONFLICT DO NOTHING", (session["user"], other))
             conn.commit()
     return jsonify({"ok": 1})
 
