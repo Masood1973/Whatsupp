@@ -161,6 +161,7 @@ body.dark .reply-bar{background:#1f2c34;color:#e9edef}
       <input type="file" id="file-inp" style="display:none" onchange="sendFile(this)">
       <button class="cbtn" style="background:#54656f" onclick="document.getElementById('file-inp').click()">📎</button>
       <input type="text" id="minput" placeholder="Message" oninput="toggleBtn()">
+      <button id="vo-btn" class="cbtn" style="background:#54656f;font-weight:bold;opacity:0.6" onclick="toggleVO()" title="View Once">1️⃣</button>
       <button id="mic-btn" class="cbtn" onclick="toggleRec()">🎤</button>
       <button id="send-btn" class="cbtn" style="display:none" onclick="send()">➤</button>
     </div>
@@ -196,6 +197,7 @@ body.dark .reply-bar{background:#1f2c34;color:#e9edef}
   </div>
 </div>
 <div id="fwd-modal" class="modal"><div class="mbox"><h3>Forward To</h3><div id="fwd-list" style="max-height:220px;overflow-y:auto;text-align:left"></div><button onclick="document.getElementById('fwd-modal').style.display='none'" style="margin-top:10px;padding:8px 16px;border:none;border-radius:8px">Cancel</button></div></div>
+<div id="vo-modal" class="modal"><div class="mbox"><h3>1️⃣ View Once</h3><div id="vo-content" style="margin:12px 0;max-height:300px;overflow:auto"></div><button onclick="document.getElementById('vo-modal').style.display='none';document.getElementById('vo-content').innerHTML=''" style="background:#ef4444;color:#fff;border:none;padding:8px 18px;border-radius:8px;font-weight:bold">Close & Destroy</button></div></div>
 <div id="modal" class="modal"><div class="mbox"><h3>Nayi Chat</h3><input id="new-u" placeholder="Username likhein"><button onclick="document.getElementById('modal').style.display='none'" style="padding:8px 14px;border:none;border-radius:6px;margin-right:6px">Cancel</button><button onclick="startChat()" style="background:#075E54;color:#fff;border:none;padding:8px 14px;border-radius:6px;font-weight:bold">Chat</button></div></div>
 <div id="cam-modal" class="modal"><div class="mbox"><h3>Camera Photo</h3><img id="cam-preview" style="max-width:100%;max-height:200px;border-radius:8px"><select id="cam-user"></select><button onclick="document.getElementById('cam-modal').style.display='none'" style="padding:8px 14px;border:none;border-radius:6px;margin-right:6px">Cancel</button><button onclick="sendCamPhoto()" style="background:#075E54;color:#fff;border:none;padding:8px 14px;border-radius:6px;font-weight:bold">Send</button></div></div>
 
@@ -543,6 +545,27 @@ function delMsg(id) {
   if (!id || !confirm('Delete this message?')) return;
   fetch('/api/del_msg/' + id, {method:'POST'}).then(() => { lastM = -1; loadMsgs(); toast('Message deleted'); });
 }
+let isVO = false;
+function toggleVO() {
+  isVO = !isVO;
+  let b = document.getElementById('vo-btn');
+  b.style.background = isVO ? '#25D366' : '#54656f';
+  b.style.opacity = isVO ? '1' : '0.6';
+  toast(isVO ? '1️⃣ View Once ON' : 'View Once OFF');
+}
+
+function openVO(id) {
+  fetch('/api/view_once/' + id, { method: 'POST' }).then(r => r.json()).then(d => {
+    let box = document.getElementById('vo-content');
+    box.innerHTML = '';
+    if (!d.msg_type) { box.innerText = 'Already opened & deleted!'; }
+    else if (d.msg_type === 'image') { let im = document.createElement('img'); im.src = d.file_data; im.style.maxWidth = '100%'; box.appendChild(im); }
+    else if (d.msg_type === 'video') { let vd = document.createElement('video'); vd.src = d.file_data; vd.controls = true; vd.autoplay = true; vd.style.maxWidth = '100%'; box.appendChild(vd); }
+    else { box.innerText = d.text || 'Opened'; }
+    document.getElementById('vo-modal').style.display = 'flex';
+    lastM = -1; loadMsgs();
+  });
+}
 
 function loadMsgs() {
   if (!active) { loadUsers(); loadStatus(); return; }
@@ -555,30 +578,40 @@ function loadMsgs() {
       m.forEach(x => {
         let d = el('div', 'msg ' + (x.sender === ME ? 'me' : 'other'));
         if (active.startsWith('Comm: ') && x.sender !== ME) d.appendChild(el('b', '', x.sender + ': '));
-        if (x.msg_type === 'image') {
-          let im = el('img'); im.src = x.file_data; im.style.cssText = 'max-width:200px;border-radius:6px;display:block'; d.appendChild(im);
-        } else if (x.msg_type === 'audio') {
-          let au = el('audio'); au.controls = true; au.src = x.file_data; d.appendChild(au);
-        } else if (x.msg_type === 'file') {
-          let lnk = el('a', 'dl-btn', 'Download ' + x.file_name); lnk.href = x.file_data; lnk.download = x.file_name; d.appendChild(lnk);
+        if (x.view_once && x.sender !== ME) {
+          let vo = el('span', '', '1️⃣ Tap to view once');
+          vo.style.cssText = 'color:#075E54;font-weight:bold;cursor:pointer';
+          vo.onclick = () => openVO(x.id);
+          d.appendChild(vo);
         } else {
-          d.appendChild(el('span', '', x.text));
+          if (x.msg_type === 'image') {
+            let im = el('img'); im.src = x.file_data; im.style.cssText = 'max-width:200px;border-radius:6px;display:block'; d.appendChild(im);
+          } else if (x.msg_type === 'video') {
+            let vd = el('video'); vd.controls = true; vd.src = x.file_data; vd.style.cssText = 'max-width:210px;border-radius:6px;display:block'; d.appendChild(vd);
+          } else if (x.msg_type === 'audio') {
+            let au = el('audio'); au.controls = true; au.src = x.file_data; d.appendChild(au);
+          } else if (x.msg_type === 'file') {
+            let lnk = el('a', 'dl-btn', 'Download ' + x.file_name); lnk.href = x.file_data; lnk.download = x.file_name; d.appendChild(lnk);
+          } else {
+            d.appendChild(el('span', '', (x.view_once ? '1️⃣ ' : '') + x.text));
+          }
         }
         if (x.sender === ME) {
           d.appendChild(el('span', 'tick' + (x.seen ? ' seen' : ''), ' ✓✓'));
           if (x.id) {
-            let dl = el('span', '', ' ×');
-            dl.style.cssText = 'color:#ef4444;cursor:pointer;font-weight:bold';
-            dl.onclick = () => delMsg(x.id);
-            d.appendChild(dl);
+            let dl = el('span', '', ' ×'); dl.style.cssText = 'color:#ef4444;cursor:pointer;font-weight:bold'; dl.onclick = () => delMsg(x.id); d.appendChild(dl);
           }
         }
+        let rp = el('span', '', ' ↩️'); rp.style.cssText = 'cursor:pointer;font-size:12px;margin-left:6px'; rp.onclick = () => setReply(x.sender, x.text);
+        let fw = el('span', '', ' ↪️'); fw.style.cssText = 'cursor:pointer;font-size:12px;margin-left:4px'; fw.onclick = () => openFwd(x);
+        d.append(rp, fw);
         b.appendChild(d);
       });
       b.scrollTop = b.scrollHeight;
     }
   });
 }
+
 let replyTo = '', fwdData = null;
 if (localStorage.getItem('dark') === '1') document.body.classList.add('dark');
 
@@ -644,11 +677,12 @@ function send() {
   fetch('/api/messages/' + active, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ text: finalMsg, type: 'text' })
+    body: JSON.stringify({ text: finalMsg, type: 'text', view_once: isVO })
   }).then(r => {
     if (r.status === 403) return toast('Cannot send: User is blocked');
     i.value = '';
     cancelReply();
+    if (isVO) toggleVO();
     toggleBtn();
     loadMsgs();
   });
@@ -657,8 +691,17 @@ function send() {
 function sendFile(inp) {
   let f = inp.files.item(0);
   if (!f || !active) return;
+  let mtype = f.type.startsWith('image/') ? 'image' : (f.type.startsWith('video/') ? 'video' : 'file');
   let r = new FileReader();
-  r.onload = e => fetch('/api/messages/' + active, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({type:f.type.startsWith('image/') ? 'image' : 'file', file_data:e.target.result, file_name:f.name})}).then(() => { inp.value = ''; loadMsgs(); });
+  r.onload = e => fetch('/api/messages/' + active, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ type: mtype, file_data: e.target.result, file_name: f.name, view_once: isVO })
+  }).then(() => {
+    inp.value = '';
+    if (isVO) toggleVO();
+    loadMsgs();
+  });
   r.readAsDataURL(f);
 }
 
