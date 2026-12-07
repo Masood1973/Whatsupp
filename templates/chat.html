@@ -951,17 +951,20 @@ function toggleDisappear() {
 function send() {
   let i = document.getElementById('minput');
   if (!i.value.trim() || !active) return;
-  let finalMsg = (replyTo ? replyTo + '\n' : '') + i.value;
-  fetch('/api/messages/' + active, {
+  let rep = (typeof replyTo !== 'undefined' && replyTo) ? replyTo + '\n' : '';
+  let vo = (typeof isVO !== 'undefined') ? isVO : false;
+  fetch('/api/messages/' + encodeURIComponent(active), {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ text: finalMsg, type: 'text', view_once: isVO })
+    body: JSON.stringify({ text: rep + i.value, type: 'text', view_once: vo })
   }).then(r => {
     if (r.status === 403) return toast('Cannot send: User is blocked');
+    if (!r.ok) return toast('Send failed: ' + r.status);
     i.value = '';
-    cancelReply();
-    if (isVO) toggleVO();
+    if (typeof cancelReply === 'function') cancelReply();
+    if (vo && typeof toggleVO === 'function') toggleVO();
     toggleBtn();
+    lastM = -1;
     loadMsgs();
   });
 }
