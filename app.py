@@ -139,10 +139,14 @@ def get_users():
     with get_db() as conn:
         with conn.cursor() as cur:
             cur.execute("ALTER TABLE users_v2 ADD COLUMN IF NOT EXISTS avatar TEXT DEFAULT ''")
+            cur.execute("ALTER TABLE users_v2 ADD COLUMN IF NOT EXISTS display_name TEXT DEFAULT ''")
+            cur.execute("ALTER TABLE users_v2 ADD COLUMN IF NOT EXISTS bio TEXT DEFAULT 'Hey there! I am using Whatsup'")
             cur.execute("CREATE TABLE IF NOT EXISTS contacts (owner TEXT, contact TEXT, PRIMARY KEY(owner, contact))")
             conn.commit()
             cur.execute("""
-                SELECT DISTINCT u.username, u.phone, COALESCE(u.avatar, '') AS avatar,
+                SELECT DISTINCT u.username, COALESCE(u.phone, '') AS phone, COALESCE(u.avatar, '') AS avatar,
+                COALESCE(NULLIF(u.display_name, ''), u.username) AS display_name,
+                COALESCE(NULLIF(u.bio, ''), 'Hey there! I am using Whatsup') AS bio,
                 (SELECT COUNT(*) FROM messages m WHERE m.sender = u.username AND m.receiver = %s AND m.seen = FALSE) AS unread
                 FROM users_v2 u
                 WHERE u.username != %s AND (
@@ -386,6 +390,26 @@ def open_view_once(mid):
             cur.execute("DELETE FROM messages WHERE id=%s", (mid,))
             conn.commit()
             return jsonify(row or {})
+
+@app.route("/api/profile", methods=["GET", "POST"])
+def user_profile():
+    if "user" not in session:
+        return jsonify({})
+    me = session["user"]
+    with get_db() as conn:
+        with conn.cursor() as cur:
+            cur.execute("ALTER TABLE users_v2 ADD COLUMN IF NOT EXISTS avatar TEXT DEFAULT ''")
+            cur.execute("ALTER TABLE users_v2 ADD COLUMN IF NOT EXISTS display_name TEXT DEFAULT ''")
+            cur.execute("ALTER TABLE users_v2 ADD COLUMN IF NOT EXISTS bio TEXT DEFAULT 'Hey there! I am using Whatsup'")
+            conn.commit()
+            if request.method == "POST":
+                d = request.json
+                cur.execute("UPDATE users_v2 SET display_name=%s, bio=%s, phone=%s WHERE username=%s",
+                            (d.get("display_name", "").strip(), d.get("bio", "").strip(), d.get("phone", "").strip(), me))
+                conn.commit()
+                return jsonify({"ok": 1})
+            cur.execute("SELECT username, COALESCE(phone,'') AS phone, COALESCE(avatar,'') AS avatar, COALESCE(NULLIF(display_name,''), username) AS display_name, COALESCE(NULLIF(bio,''), 'Hey there! I am using Whatsup') AS bio FROM users_v2 WHERE username=%s", (me,))
+            return jsonify(cur.fetchone() or {})
 
 @app.route("/logout")
 def logout():
