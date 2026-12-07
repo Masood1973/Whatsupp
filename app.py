@@ -79,16 +79,21 @@ def manifest():
 def send_otp(email):
     otp = str(random.randint(100000, 999999))
     session["otp"] = otp
-    surl = os.environ.get("GMAIL_SCRIPT_URL")
-    if surl and email:
-        try:
-            data = json.dumps({"to": email, "otp": otp}).encode("utf-8")
-            req = urllib.request.Request(surl, data=data, headers={"Content-Type": "application/json"})
-            urllib.request.urlopen(req, timeout=10)
-            return f"OTP sent to {email}!"
-        except Exception:
-            pass
-    return f"Demo OTP: {otp}"
+    surl = os.environ.get("GMAIL_SCRIPT_URL", "").strip()
+    if not surl:
+        return f"Missing GMAIL_SCRIPT_URL! (Demo OTP: {otp})"
+    if not email:
+        return f"Email khali hai! (Demo OTP: {otp})"
+    try:
+        data = json.dumps({"to": email, "otp": otp}).encode("utf-8")
+        req = urllib.request.Request(surl, data=data, headers={"Content-Type": "application/json"}, method="POST")
+        with urllib.request.urlopen(req, timeout=15) as res:
+            ans = res.read().decode("utf-8")
+            if "OK" in ans:
+                return f"OTP sent to {email}!"
+            return f"Script Response: {ans[:60]} (Demo OTP: {otp})"
+    except Exception as e:
+        return f"Send Error: {e} (Demo OTP: {otp})"
     
 @app.route("/", methods=["GET", "POST"])
 def index():
