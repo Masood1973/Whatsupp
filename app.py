@@ -1,6 +1,6 @@
 import os, random, smtplib, zlib, struct, json, urllib.request
 from email.message import EmailMessage
-from flask import Flask, render_template, request, redirect, session, jsonify, Response
+from flask import Flask, render_template, request, redirect, session, jsonify, Response, send_from_directory
 import psycopg
 from psycopg.rows import dict_row
 
@@ -39,40 +39,10 @@ with get_db() as conn:
         """)
         conn.commit()
 
-def make_png(size):
-    rows = []
-    c = size / 2.0
-    r_outer = size * 0.34
-    r_inner = size * 0.27
-    for y in range(size):
-        row = bytearray([0])
-        for x in range(size):
-            dx, dy = x - c, y - c
-            dist = (dx * dx + dy * dy) ** 0.5
-            # Green rounded square background (#25C16F)
-            bg = (37, 193, 111, 255)
-            # Red ring + tail + phone receiver (#B91C1C)
-            is_ring = r_inner <= dist <= r_outer
-            is_tail = (dx < -size * 0.14 and dy > size * 0.14 and abs(dx + dy) < size * 0.09 and dist < size * 0.42)
-            is_phone = (dist < size * 0.17 and abs(dx - dy) < size * 0.06 and (dx < -size * 0.03 or dy > size * 0.03 or dist < size * 0.08))
-            if is_ring or is_tail or is_phone:
-                row.extend((185, 28, 28, 255))
-            else:
-                row.extend(bg)
-        rows.append(bytes(row))
-    raw = b"".join(rows)
-    def chunk(tag, data):
-        return struct.pack("!I", len(data)) + tag + data + struct.pack("!I", zlib.crc32(tag + data) & 0xFFFFFFFF)
-    ihdr = struct.pack("!IIBBBBB", size, size, 8, 6, 0, 0, 0)
-    return b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", ihdr) + chunk(b"IDAT", zlib.compress(raw)) + chunk(b"IEND", b"")
-
 @app.route("/icon-192.png")
-def icon192():
-    return Response(make_png(192), mimetype="image/png")
-
 @app.route("/icon-512.png")
-def icon512():
-    return Response(make_png(512), mimetype="image/png")
+def app_icon():
+    return send_from_directory("static", "logo.png")
 
 @app.route("/sw.js")
 def sw():
