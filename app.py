@@ -166,13 +166,9 @@ def get_users():
                     OR u.username IN (SELECT sender FROM messages WHERE receiver = %s AND seen = FALSE)
                 )
             """, (me, me, me, me))
-            rows = cur.fetchall()
             res = []
-            for r in rows:
-                d = dict(r) if isinstance(r, dict) else {
-                    "username": r[0], "phone": r[1], "avatar": r[2],
-                    "display_name": r[3], "bio": r[4], "unread": r[5]
-                }
+            for r in cur.fetchall():
+                d = dict(r)
                 d["online"] = (now - ONLINE_USERS.get(d["username"], 0)) < 15
                 res.append(d)
             return jsonify(res)
