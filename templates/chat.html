@@ -1014,5 +1014,87 @@ loadComms();
 </script>
 <script>function googleTranslateElementInit(){new google.translate.TranslateElement({pageLanguage:'en'},'google_translate_element');}</script>
 <script src="https://google.com"></script>
+<div id="app-modal" class="modal" style="z-index:150">
+  <div class="mbox" style="text-align:left;max-height:85vh;overflow-y:auto">
+    <h3 style="margin-top:0;text-align:center">🎨 Appearance</h3>
+    <b>1. Custom Chat Wallpaper:</b>
+    <div style="display:flex;gap:8px;margin:8px 0 14px">
+      <input type="file" id="wp-inp" accept="image/*" style="display:none" onchange="setWallpaperFile(this)">
+      <button onclick="document.getElementById('wp-inp').click()" style="flex:1;padding:8px;border:none;border-radius:8px;background:#128C7E;color:#fff;font-weight:bold">🖼️ Gallery Photo</button>
+      <button onclick="clearWallpaper()" style="padding:8px 12px;border:none;border-radius:8px;background:#ef4444;color:#fff">Reset</button>
+    </div>
+    <b>2. 8 Unique Whatsup Icons:</b>
+    <div id="icon-grid" style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:8px 0 14px"></div>
+    <b>3. 20 Color Themes:</b>
+    <div id="theme-grid" style="display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:8px 0 12px"></div>
+    <button onclick="document.getElementById('app-modal').style.display='none'" style="width:100%;padding:9px;border:none;border-radius:8px;background:#075E54;color:#fff;font-weight:bold">Done</button>
+  </div>
+</div>
+
+<div id="star-modal" class="modal" style="z-index:150">
+  <div class="mbox" style="text-align:left">
+    <h3 style="margin-top:0;text-align:center">⭐ Starred Messages</h3>
+    <div id="star-list" style="max-height:250px;overflow-y:auto"></div>
+    <button onclick="document.getElementById('star-modal').style.display='none'" style="width:100%;margin-top:10px;padding:9px;border:none;border-radius:8px;background:#075E54;color:#fff;font-weight:bold">Close</button>
+  </div>
+</div>
+<script>
+const THEMES_20 = [
+  ['#075E54','#25D366','#d9fdd3'],['#1E3A8A','#3B82F6','#DBEAFE'],['#991B1B','#EF4444','#FEE2E2'],['#9A3412','#F97316','#FFEDD5'],
+  ['#581C87','#A855F7','#F3E8FF'],['#9D174D','#EC4899','#FCE7F3'],['#115E59','#14B8A6','#CCFBF1'],['#1E293B','#64748B','#E2E8F0'],
+  ['#14532D','#22C55E','#DCFCE7'],['#9F1239','#F43F5E','#FFE4E6'],['#312E81','#6366F1','#E0E7FF'],['#854D0E','#EAB308','#FEF9C3'],
+  ['#6B21A8','#C084FC','#FAF5FF'],['#065F46','#10B981','#D1FAE5'],['#334155','#94A3B8','#F1F5F9'],['#7F1D1D','#DC2626','#FEF2F2'],
+  ['#155E75','#06B6D4','#CFFAFE'],['#3F6212','#84CC16','#ECFCCB'],['#86198F','#D946EF','#FAE8FF'],['#451A03','#D97706','#FEF3C7']
+];
+
+function applyThemeAndWP() {
+  let ti = localStorage.getItem('theme_idx');
+  if (ti !== null && THEMES_20[ti]) {
+    let t = THEMES_20[ti];
+    document.documentElement.style.setProperty('--pri', t[0]);
+    document.documentElement.style.setProperty('--acc', t[1]);
+    document.documentElement.style.setProperty('--bub', t[2]);
+  }
+  let wp = localStorage.getItem('chat_wp');
+  let mb = document.getElementById('messages');
+  if (mb) mb.style.background = wp ? 'url(' + wp + ') center/cover no-repeat' : '';
+}
+applyThemeAndWP();
+
+function openAppearance() {
+  let ig = document.getElementById('icon-grid'); ig.innerHTML = '';
+  for (let i = 1; i <= 8; i++) {
+    let im = document.createElement('img'); im.src = '/custom-icon/' + i + '.svg';
+    im.style.cssText = 'width:100%;border-radius:12px;cursor:pointer;border:2px solid #ddd';
+    im.onclick = () => { localStorage.setItem('app_icon_num', i); document.querySelector('link[rel="icon"]').href = '/custom-icon/' + i + '.svg'; toast('App Icon #' + i + ' applied!'); };
+    ig.appendChild(im);
+  }
+  let tg = document.getElementById('theme-grid'); tg.innerHTML = '';
+  THEMES_20.forEach((t, idx) => {
+    let sw = document.createElement('div');
+    sw.style.cssText = 'height:34px;border-radius:8px;cursor:pointer;background:' + t[0] + ';border:2px solid ' + t[1];
+    sw.onclick = () => { localStorage.setItem('theme_idx', idx); applyThemeAndWP(); toast('Theme #' + (idx + 1) + ' applied!'); };
+    tg.appendChild(sw);
+  });
+  document.getElementById('app-modal').style.display = 'flex';
+}
+
+function setWallpaperFile(inp) {
+  let f = inp.files.item(0); if (!f) return;
+  let r = new FileReader(); r.onload = e => { localStorage.setItem('chat_wp', e.target.result); applyThemeAndWP(); toast('Wallpaper set!'); }; r.readAsDataURL(f);
+}
+function clearWallpaper() { localStorage.removeItem('chat_wp'); applyThemeAndWP(); toast('Wallpaper reset'); }
+function toggleChatSearch() { let b = document.getElementById('chat-search-bar'); b.style.display = b.style.display === 'none' ? 'block' : 'none'; document.getElementById('chat-q').value = ''; lastM = -1; loadMsgs(); }
+function toggleStar(id) { fetch('/api/star/' + id, { method: 'POST' }).then(() => { lastM = -1; loadMsgs(); toast('Star updated!'); }); }
+function openStarred() {
+  document.getElementById('star-modal').style.display = 'flex';
+  let sl = document.getElementById('star-list'); sl.innerText = 'Loading...';
+  fetch('/api/starred').then(r => r.json()).then(list => {
+    sl.innerHTML = '';
+    if (!list.length) { sl.innerText = 'Koi starred message nahi hai.'; return; }
+    list.forEach(x => { let row = document.createElement('div'); row.className = 'menu-item'; row.innerText = '⭐ ' + x.sender + ': ' + (x.text || '(' + x.msg_type + ')'); sl.appendChild(row); });
+  });
+}
+</script>
 </body>
 </html>
