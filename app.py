@@ -410,6 +410,40 @@ def user_profile():
                 return jsonify({"ok": 1})
             cur.execute("SELECT username, COALESCE(phone,'') AS phone, COALESCE(avatar,'') AS avatar, COALESCE(NULLIF(display_name,''), username) AS display_name, COALESCE(NULLIF(bio,''), 'Hey there! I am using Whatsup') AS bio FROM users_v2 WHERE username=%s", (me,))
             return jsonify(cur.fetchone() or {})
+@app.route("/api/blocked_list")
+def get_blocked_list():
+    if "user" not in session:
+        return jsonify([])
+    with get_db() as conn:
+        with conn.cursor() as cur:
+            cur.execute("CREATE TABLE IF NOT EXISTS blocked_users (blocker TEXT, blocked TEXT, PRIMARY KEY(blocker, blocked))")
+            cur.execute("SELECT blocked FROM blocked_users WHERE blocker=%s", (session["user"],))
+            return jsonify([r["blocked"] for r in cur.fetchall()])
+
+@app.route("/api/account", methods=["POST"])
+def update_account():
+    if "user" not in session:
+        return jsonify({"ok": 0})
+    me = session["user"]
+    d = request.json
+    act = d.get("action")
+    with get_db() as conn:
+        with conn.cursor() as cur:
+            if act == "password":
+                new_pw = d.get("password", "").strip()
+                if len(new_pw) < 4:
+                    return jsonify({"ok": 0, "msg": "Password kam az kam 4 characters ka rakhein"})
+                cur.execute("UPDATE users_v2 SET password=%s WHERE username=%s", (new_pw, me))
+                conn.commit()
+                return jsonify({"ok": 1, "msg": "Password updated!"})
+            elif act == "delete":
+                cur.execute("DELETE FROM messages WHERE sender=%s OR receiver=%s", (me, me))
+                cur.execute("DELETE FROM contacts WHERE owner=%s OR contact=%s", (me, me))
+                cur.execute("DELETE FROM users_v2 WHERE username=%s", (me,))
+                conn.commit()
+                session.clear()
+                return jsonify({"ok": 1, "deleted": True})
+    return jsonify({"ok": 0})
 
 @app.route("/logout")
 def logout():
