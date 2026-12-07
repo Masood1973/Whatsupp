@@ -152,7 +152,6 @@ def get_users():
                 WHERE u.username != %s AND u.username IN (SELECT contact FROM contacts WHERE owner = %s)
             """, (me, me, me))
             return jsonify(cur.fetchall())
-
 @app.route("/api/messages/<other>", methods=["GET", "POST"])
 def msgs(other):
     if "user" not in session:
@@ -170,10 +169,9 @@ def msgs(other):
                 AND EXISTS (
                     SELECT 1 FROM disappearing d WHERE d.enabled = TRUE
                     AND ((d.u1 = messages.sender AND d.u2 = messages.receiver) OR (d.u2 = messages.sender AND d.u1 = messages.receiver))
-                cur.execute("INSERT INTO messages (sender, receiver, text, msg_type, file_data, file_name, view_once) VALUES (%s,%s,%s,%s,%s,%s,%s)",
-                            (me, other, d.get("text", ""), d.get("type", "text"), d.get("file_data", ""), d.get("file_name", ""), bool(d.get("view_once", False))))
-                cur.execute("INSERT INTO contacts (owner, contact) VALUES (%s, %s) ON CONFLICT DO NOTHING", (other, me))
-                conn.commit()
+                )
+            """)
+            conn.commit()
             if request.method == "POST":
                 cur.execute("SELECT 1 FROM blocked_users WHERE (blocker=%s AND blocked=%s) OR (blocker=%s AND blocked=%s)", (me, other, other, me))
                 if cur.fetchone():
