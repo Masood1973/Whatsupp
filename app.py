@@ -54,12 +54,11 @@ def make_png(size):
     return b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", ihdr) + chunk(b"IDAT", zlib.compress(bytes(raw))) + chunk(b"IEND", b"")
 
 @app.route("/icon-192.png")
-def icon192():
-    return Response(make_png(192), mimetype="image/png")
-
 @app.route("/icon-512.png")
-def icon512():
-    return Response(make_png(512), mimetype="image/png")
+def app_icon():
+    if os.path.exists("static/logo.png"):
+        return send_from_directory("static", "logo.png")
+    return send_from_directory(".", "logo.png")
 
 @app.route("/sw.js")
 def sw():
