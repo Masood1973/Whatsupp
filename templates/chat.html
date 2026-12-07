@@ -183,7 +183,7 @@ body.dark .reply-bar{background:#1f2c34;color:#e9edef}
     <div style="color:#667781;font-size:13px">@{{ me }} • Tap photo to change DP</div>
   </div>
   <div style="padding:8px 0">
-    <div class="menu-item" onclick="document.getElementById('dp-inp').click()">👤 <b>Profile</b><div style="font-size:12px;color:#667781;margin-left:26px">Change profile photo & info</div></div>
+    <div class="menu-item" onclick="openProfileEdit()">👤 <b>Profile</b><div id="set-bio-lbl" style="font-size:12px;color:#667781;margin-left:26px">Hey there! I am using Whatsup</div></div>
     <div class="menu-item" onclick="toast('Account: @' + ME)">🔑 <b>Account</b><div style="font-size:12px;color:#667781;margin-left:26px">Security notifications, log out</div></div>
     <div class="menu-item" onclick="toast('Privacy active')">🔒 <b>Privacy</b><div style="font-size:12px;color:#667781;margin-left:26px">Blocked accounts, disappearing messages</div></div>
     <div class="menu-item" onclick="document.getElementById('settings-box').style.display='none';switchTab('communities',document.querySelectorAll('.nav-btn').item(2))">📋 <b>Lists</b><div style="font-size:12px;color:#667781;margin-left:26px">Manage people and groups</div></div>
@@ -217,6 +217,25 @@ body.dark .reply-bar{background:#1f2c34;color:#e9edef}
     <button onclick="document.getElementById('lang-modal').style.display='none'" style="width:100%;margin-top:10px;padding:9px;border:none;border-radius:8px;background:#075E54;color:#fff;font-weight:bold">Close</button>
   </div>
 </div>
+<div id="prof-modal" class="modal">
+  <div class="mbox" style="text-align:left">
+    <h3 style="margin-top:0;text-align:center">👤 Edit Profile</h3>
+    <div style="text-align:center;margin-bottom:10px">
+      <button onclick="document.getElementById('dp-inp').click()" style="background:#128C7E;color:#fff;border:none;padding:7px 14px;border-radius:16px;font-size:13px">📷 Change Photo</button>
+    </div>
+    <label style="font-size:12px;color:#54656f">Display Name</label>
+    <input id="prof-name" placeholder="Apna naam likhein">
+    <label style="font-size:12px;color:#54656f">About / Bio Status</label>
+    <input id="prof-bio" placeholder="e.g. Hey there! I am using Whatsup">
+    <label style="font-size:12px;color:#54656f">Phone Number</label>
+    <input id="prof-phone" placeholder="e.g. +974 5555 1234">
+    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:10px">
+      <button onclick="document.getElementById('prof-modal').style.display='none'" style="padding:8px 14px;border:none;border-radius:8px">Cancel</button>
+      <button onclick="saveProfile()" style="background:#075E54;color:#fff;border:none;padding:8px 16px;border-radius:8px;font-weight:bold">Save</button>
+    </div>
+  </div>
+</div>
+
 <div id="modal" class="modal"><div class="mbox"><h3>Nayi Chat</h3><input id="new-u" placeholder="Username likhein"><button onclick="document.getElementById('modal').style.display='none'" style="padding:8px 14px;border:none;border-radius:6px;margin-right:6px">Cancel</button><button onclick="startChat()" style="background:#075E54;color:#fff;border:none;padding:8px 14px;border-radius:6px;font-weight:bold">Chat</button></div></div>
 <div id="cam-modal" class="modal"><div class="mbox"><h3>Camera Photo</h3><img id="cam-preview" style="max-width:100%;max-height:200px;border-radius:8px"><select id="cam-user"></select><button onclick="document.getElementById('cam-modal').style.display='none'" style="padding:8px 14px;border:none;border-radius:6px;margin-right:6px">Cancel</button><button onclick="sendCamPhoto()" style="background:#075E54;color:#fff;border:none;padding:8px 14px;border-radius:6px;font-weight:bold">Send</button></div></div>
 
@@ -311,6 +330,41 @@ function uploadDP(inp) {
   };
   r.readAsDataURL(f);
 }
+function loadMyProfile() {
+  fetch('/api/profile').then(r => r.json()).then(p => {
+    if (!p.username) return;
+    if (p.avatar) document.getElementById('set-dp').src = p.avatar;
+    let h2 = document.querySelector('#settings-box h2');
+    if (h2) h2.innerText = p.display_name || p.username;
+    let bl = document.getElementById('set-bio-lbl');
+    if (bl) bl.innerText = p.bio + (p.phone ? ' • ' + p.phone : '');
+    document.getElementById('prof-name').value = p.display_name || '';
+    document.getElementById('prof-bio').value = p.bio || '';
+    document.getElementById('prof-phone').value = p.phone || '';
+  });
+}
+
+function openProfileEdit() {
+  loadMyProfile();
+  document.getElementById('prof-modal').style.display = 'flex';
+}
+
+function saveProfile() {
+  let payload = {
+    display_name: document.getElementById('prof-name').value,
+    bio: document.getElementById('prof-bio').value,
+    phone: document.getElementById('prof-phone').value
+  };
+  fetch('/api/profile', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload)
+  }).then(() => {
+    document.getElementById('prof-modal').style.display = 'none';
+    loadMyProfile();
+    toast('Profile updated!');
+  });
+}
 
 function openCamera() { document.getElementById('cam-inp').click(); }
 function previewCam(inp) {
@@ -366,7 +420,7 @@ function renderUsers() {
     if (x.avatar) { let im = el('img'); im.src = x.avatar; im.style.cssText = 'width:46px;height:46px;border-radius:50%;object-fit:cover'; avWrap.appendChild(im); }
     else avWrap.appendChild(el('div', 'avatar', x.username.charAt(0)));
     avWrap.appendChild(el('div', 'dot'));
-    let info = el('div', '', '<b>' + x.username + '</b>' + (x.unread ? ' (' + x.unread + ')' : ''));
+    let info = el('div', '', '<b>' + (x.display_name || x.username) + '</b>' + (x.unread ? ' <span class="badge">' + x.unread + '</span>' : '') + '<div style="font-size:12px;color:#667781">' + (x.bio || '') + '</div>');
     left.append(avWrap, info);
     let acts = el('div', 'act-icons');
     let st = el('span', '', favs.includes(x.username) ? '★' : '☆'); st.style.fontSize = '20px'; st.onclick = e => toggleFav(e, x.username);
