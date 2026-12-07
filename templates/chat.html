@@ -923,7 +923,7 @@ async function toggleRec() {
   }
   try {
     let st = await navigator.mediaDevices.getUserMedia({ audio: true });
-    chunks = Array.of();
+    chunks = [];
     let mime = MediaRecorder.isTypeSupported('audio/webm') ? 'audio/webm' : 'audio/mp4';
     mediaRec = new MediaRecorder(st, { mimeType: mime });
     mediaRec.ondataavailable = e => { if (e.data.size > 0) chunks.push(e.data); };
@@ -945,16 +945,6 @@ async function toggleRec() {
 }
 
 async function setupMediaAndPeer(kind, isOffer) {
-  function startCall(peer, kind) {
-  let target = peer || active;
-  if (!target) return toast('Pehle kisi user ki chat kholein');
-  callPeer = target;
-  document.getElementById('call-box').style.display = 'flex';
-  document.getElementById('call-peer').innerText = target;
-  document.getElementById('call-stat').innerText = 'Calling (' + kind + ')...';
-  document.getElementById('acc-btn').style.display = 'none';
-  setupMediaAndPeer(kind, true);
-}
   try {
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
       toast('Call requires HTTPS browser');
@@ -1009,23 +999,46 @@ async function setupMediaAndPeer(kind, isOffer) {
     endCall();
   }
 }
+
+function startCall(peer, kind) {
+  let target = peer || active;
+  if (!target) return toast('Pehle kisi user ki chat kholein');
+  callPeer = target;
+  document.getElementById('call-box').style.display = 'flex';
+  document.getElementById('call-peer').innerText = target;
+  document.getElementById('call-stat').innerText = 'Calling (' + kind + ')...';
+  document.getElementById('acc-btn').style.display = 'none';
+  setupMediaAndPeer(kind, true);
+}
+
 function acceptCall() {
   document.getElementById('acc-btn').style.display = 'none';
   if (window._incOffer) {
     setupMediaAndPeer(window._incKind, false).then(async () => {
       await pc.setRemoteDescription(new RTCSessionDescription(JSON.parse(window._incOffer)));
-      let ans = await pc.createAnswer(); await pc.setLocalDescription(ans);
-      fetch('/api/call', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ to: callPeer, type: 'answer', data: JSON.stringify(ans) }) });
+      let ans = await pc.createAnswer();
+      await pc.setLocalDescription(ans);
+      fetch('/api/call', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ to: callPeer, type: 'answer', data: JSON.stringify(ans) })
+      });
     });
   }
 }
-function toggleCallSound() { isCallSpeaker = !isCallSpeaker; document.getElementById('remote-vid').muted = !isCallSpeaker; toast(isCallSpeaker ? 'Speaker ON' : 'Muted'); }
+
+function toggleCallSound() {
+  isCallSpeaker = !isCallSpeaker;
+  document.getElementById('remote-vid').muted = !isCallSpeaker;
+  toast(isCallSpeaker ? 'Speaker ON' : 'Muted');
+}
+
 async function flipCamera() {
   if (!localStream) return;
   facing = facing === 'user' ? 'environment' : 'user';
   localStream.getVideoTracks().forEach(t => t.stop());
   let ns = await navigator.mediaDevices.getUserMedia({ video: { facingMode: facing } });
-  let vt = ns.getVideoTracks().at(0);
+  let vt = ns.getVideoTracks()[0];
   let sender = pc.getSenders().find(s => s.track && s.track.kind === 'video');
   if (sender) sender.replaceTrack(vt);
   document.getElementById('local-vid').srcObject = ns;
