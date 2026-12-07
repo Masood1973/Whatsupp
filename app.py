@@ -430,7 +430,21 @@ def update_account():
                 session.clear()
                 return jsonify({"ok": 1, "deleted": True})
     return jsonify({"ok": 0})
-
+@app.route("/api/communities", methods=["GET", "POST"])
+def handle_communities():
+    if "user" not in session:
+        return jsonify([])
+    me = session["user"]
+    with get_db() as conn:
+        with conn.cursor() as cur:
+            if request.method == "POST":
+                name = (request.json or {}).get("name", "").strip()
+                if name:
+                    cur.execute("INSERT INTO communities (name, creator) VALUES (%s, %s)", (name, me))
+                    conn.commit()
+                return jsonify({"ok": 1})
+            cur.execute("SELECT id, name, creator FROM communities ORDER BY id DESC")
+            return jsonify([dict(r) for r in cur.fetchall()])
 @app.route("/logout")
 def logout():
     session.clear()
