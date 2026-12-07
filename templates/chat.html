@@ -365,9 +365,20 @@ function renderUsers() {
     avWrap.appendChild(el('div', 'dot'));
     let info = el('div', '', '<b>' + (x.display_name || x.username) + '</b>' + (x.unread ? ' <span class="badge">' + x.unread + '</span>' : '') + '<div style="font-size:12px;color:#667781">' + (x.bio || '') + '</div>');
     left.append(avWrap, info);
-    let star = el('span', '', favs.includes(x.username) ? '⭐' : '☆'); star.style.cssText = 'font-size:18px;padding:6px';
+
+    let acts = el('div', 'act-icons');
+    let star = el('span', '', favs.includes(x.username) ? '⭐' : '☆');
     star.onclick = e => { e.stopPropagation(); favs = favs.includes(x.username) ? favs.filter(i => i !== x.username) : favs.concat(x.username); localStorage.setItem('favs', JSON.stringify(favs)); renderUsers(); };
-    card.append(left, star); list.appendChild(card);
+    let ac = el('span', '', '📞');
+    ac.onclick = e => { e.stopPropagation(); startCall(x.username, 'audio'); };
+    let vc = el('span', '', '📹');
+    vc.onclick = e => { e.stopPropagation(); startCall(x.username, 'video'); };
+    let dl = el('span', '', '🗑️');
+    dl.onclick = e => { e.stopPropagation(); if (confirm('Delete contact ' + x.username + '?')) fetch('/api/del_contact/' + encodeURIComponent(x.username), { method: 'POST' }).then(() => { loadUsers(); toast('Contact deleted'); }); };
+    acts.append(star, ac, vc, dl);
+
+    card.append(left, acts);
+    list.appendChild(card);
   });
   let ub = document.getElementById('unread-badge');
   if (ub) { ub.innerText = totUnread; ub.style.display = totUnread ? 'inline-block' : 'none'; }
