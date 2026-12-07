@@ -303,9 +303,37 @@ function toggleMenu(e) {
 }
 
 function toggleSound() { sndOn = !sndOn; toast(sndOn ? 'Sound ON' : 'Sound Muted'); }
+let audioCtx = null;
+document.addEventListener('click', () => {
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+  if ('Notification' in window && Notification.permission === 'default') Notification.requestPermission();
+}, { once: false });
+
 function ding() {
   if (!sndOn) return;
-  try { let ctx = new (window.AudioContext || window.webkitAudioContext)(); let o = ctx.createOscillator(); o.connect(ctx.destination); o.frequency.value = 650; o.start(); setTimeout(() => o.stop(), 120); } catch (e) {}
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    let o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.type = 'sine';
+    o.frequency.setValueAtTime(750, audioCtx.currentTime);
+    o.frequency.setValueAtTime(980, audioCtx.currentTime + 0.08);
+    g.gain.setValueAtTime(0.25, audioCtx.currentTime);
+    o.connect(g); g.connect(audioCtx.destination);
+    o.start(); o.stop(audioCtx.currentTime + 0.2);
+  } catch (e) {}
+}
+
+function notifyMsg(sender, text) {
+  ding();
+  toast('💬 ' + sender + ': ' + (text || 'New message').slice(0, 40));
+  if ('Notification' in window && Notification.permission === 'granted') {
+    try {
+      let n = new Notification('Whatsup • ' + sender, { body: text || 'New message received', icon: '/icon-192.png' });
+      n.onclick = () => { window.focus(); openChat(sender); };
+    } catch (e) {}
+  }
 }
 
 function switchTab(tab, btn) {
@@ -328,6 +356,15 @@ function setFilter(f, btn) {
 function loadUsers() {
   fetch('/api/users').then(r => r.json()).then(data => {
     usersData = Array.isArray(data) ? data : Array.of();
+    let prevMap = window._unreadMap || {};
+    let newMap = {};
+    usersData.forEach(u => {
+      newMap[u.username] = u.unread || 0;
+      if ((u.unread || 0) > (prevMap[u.username] || 0) && active !== u.username) {
+        notifyMsg(u.display_name || u.username, 'New message (' + u.unread + ' unread)');
+      }
+    });
+    window._unreadMap = newMap;
     renderUsers();
     let cl = document.getElementById('call-list');
     if (cl) {
