@@ -56,11 +56,12 @@ body{margin:0;background:#d1d7db;height:100dvh;display:flex;justify-content:cent
         <div style="display:flex;align-items:center;gap:10px">
   <img src="/icon-192.png" style="width:36px;height:36px;border-radius:9px;object-fit:cover">
   <div>
-    <div class="logo">Whatsup ({{ me }})</div>
-    <div class="sub-id">ID: {{ me }} • <span onclick="document.getElementById('dp-inp').click()" style="text-decoration:underline;cursor:pointer">Change DP</span></div>
-  </div>
-</div>
-        <div class="sub-id">ID: {{ me }} • <span onclick="document.getElementById('dp-inp').click()" style="text-decoration:underline;cursor:pointer">Change DP</span></div>
+         <div style="display:flex;align-items:center;gap:10px">
+        <img src="/icon-192.png" style="width:38px;height:38px;border-radius:9px">
+        <div>
+          <div class="logo">Whatsup ({{ me }})</div>
+          <div class="sub-id">ID: {{ me }} • <span onclick="document.getElementById('dp-inp').click()" style="text-decoration:underline;cursor:pointer">Change DP</span></div>
+        </div>
       </div>
       <div class="top-icons">
         <span onclick="openCamera()"><svg width="22" height="22" fill="none" stroke="#fff" stroke-width="2" viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></span>
