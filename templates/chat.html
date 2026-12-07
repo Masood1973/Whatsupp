@@ -190,7 +190,7 @@ body.dark .reply-bar{background:#1f2c34;color:#e9edef}
     <div class="menu-item" onclick="document.getElementById('settings-box').style.display='none'">💬 <b>Chats</b><div style="font-size:12px;color:#667781;margin-left:26px">Chat history, backup</div></div>
     <div class="menu-item" onclick="toast('Notifications: ' + (sndOn ? 'On' : 'Muted'))">🔔 <b>Notifications</b><div style="font-size:12px;color:#667781;margin-left:26px">Message, group & call tones</div></div>
     <div class="menu-item" onclick="toast('Storage & Auto-download active')">🔄 <b>Storage and data</b><div style="font-size:12px;color:#667781;margin-left:26px">Network usage, auto-download</div></div>
-    <div class="menu-item" onclick="toast('App language: English / Urdu')">🌐 <b>App language</b><div style="font-size:12px;color:#667781;margin-left:26px">English (device language)</div></div>
+    <div class="menu-item" onclick="document.getElementById('lang-modal').style.display='flex'">🌐 <b>App language</b><div id="cur-lang-lbl" style="font-size:12px;color:#667781;margin-left:26px">English (device language)</div></div>
     <div class="menu-item" onclick="toast('Whatsup Help Center')">❓ <b>Help</b><div style="font-size:12px;color:#667781;margin-left:26px">Help Center, contact us</div></div>
     <div class="menu-item" onclick="navigator.clipboard && navigator.clipboard.writeText(location.origin);toast('App link copied!')">👥 <b>Invite a friend</b></div>
     <a class="menu-item" href="/logout" style="color:#ef4444;border-top:1px solid #eee;margin-top:6px">🚪 <b>Logout</b></a>
@@ -198,6 +198,25 @@ body.dark .reply-bar{background:#1f2c34;color:#e9edef}
 </div>
 <div id="fwd-modal" class="modal"><div class="mbox"><h3>Forward To</h3><div id="fwd-list" style="max-height:220px;overflow-y:auto;text-align:left"></div><button onclick="document.getElementById('fwd-modal').style.display='none'" style="margin-top:10px;padding:8px 16px;border:none;border-radius:8px">Cancel</button></div></div>
 <div id="vo-modal" class="modal"><div class="mbox"><h3>1️⃣ View Once</h3><div id="vo-content" style="margin:12px 0;max-height:300px;overflow:auto"></div><button onclick="document.getElementById('vo-modal').style.display='none';document.getElementById('vo-content').innerHTML=''" style="background:#ef4444;color:#fff;border:none;padding:8px 18px;border-radius:8px;font-weight:bold">Close & Destroy</button></div></div>
+<div id="lang-modal" class="modal">
+  <div class="mbox" style="text-align:left">
+    <h3 style="margin-top:0;text-align:center">🌐 App Language</h3>
+    <div style="max-height:260px;overflow-y:auto">
+      <div class="menu-item" onclick="setAppLang('en','English')">🇺🇸 English</div>
+      <div class="menu-item" onclick="setAppLang('ur','اردو (Urdu)')">🇵🇰 اردو (Urdu)</div>
+      <div class="menu-item" onclick="setAppLang('ar','العربية (Arabic)')">🇶🇦 العربية (Arabic)</div>
+      <div class="menu-item" onclick="setAppLang('hi','हिन्दी (Hindi)')">🇮🇳 हिन्दी (Hindi)</div>
+      <div class="menu-item" onclick="setAppLang('es','Español (Spanish)')">🇪🇸 Español (Spanish)</div>
+      <div class="menu-item" onclick="setAppLang('fr','Français (French)')">🇫🇷 Français (French)</div>
+      <div class="menu-item" onclick="setAppLang('de','Deutsch (German)')">🇩🇪 Deutsch (German)</div>
+      <div class="menu-item" onclick="setAppLang('tr','Türkçe (Turkish)')">🇹🇷 Türkçe (Turkish)</div>
+      <div class="menu-item" onclick="setAppLang('zh-CN','中文 (Chinese)')">🇨🇳 中文 (Chinese)</div>
+      <div class="menu-item" onclick="setAppLang('pt','Português (Portuguese)')">🇧🇷 Português (Portuguese)</div>
+    </div>
+    <div id="google_translate_element" style="margin-top:8px;text-align:center"></div>
+    <button onclick="document.getElementById('lang-modal').style.display='none'" style="width:100%;margin-top:10px;padding:9px;border:none;border-radius:8px;background:#075E54;color:#fff;font-weight:bold">Close</button>
+  </div>
+</div>
 <div id="modal" class="modal"><div class="mbox"><h3>Nayi Chat</h3><input id="new-u" placeholder="Username likhein"><button onclick="document.getElementById('modal').style.display='none'" style="padding:8px 14px;border:none;border-radius:6px;margin-right:6px">Cancel</button><button onclick="startChat()" style="background:#075E54;color:#fff;border:none;padding:8px 14px;border-radius:6px;font-weight:bold">Chat</button></div></div>
 <div id="cam-modal" class="modal"><div class="mbox"><h3>Camera Photo</h3><img id="cam-preview" style="max-width:100%;max-height:200px;border-radius:8px"><select id="cam-user"></select><button onclick="document.getElementById('cam-modal').style.display='none'" style="padding:8px 14px;border:none;border-radius:6px;margin-right:6px">Cancel</button><button onclick="sendCamPhoto()" style="background:#075E54;color:#fff;border:none;padding:8px 14px;border-radius:6px;font-weight:bold">Send</button></div></div>
 
@@ -621,6 +640,56 @@ function toggleDark() {
   localStorage.setItem('dark', isD ? '1' : '0');
   toast(isD ? 'Dark Mode On' : 'Light Mode On');
 }
+const LANG_DICT = {
+  en: { chats:'Chats', updates:'Updates', comm:'Communities', calls:'Calls', search:'Search users...', msg:'Message', all:'All', fav:'Favourite', unread:'Unread', settings:'Settings' },
+  ur: { chats:'چیٹس', updates:'اسٹیٹس', comm:'کمیونٹیز', calls:'کالز', search:'صارفین تلاش کریں...', msg:'پیغام لکھیں', all:'سب', fav:'پسندیدہ', unread:'ان پڑھے', settings:'ترتیبات' },
+  ar: { chats:'الدردشات', updates:'المستجدات', comm:'المجتمعات', calls:'المكالمات', search:'بحث عن مستخدمين...', msg:'رسالة', all:'الكل', fav:'المفضلة', unread:'غير مقروءة', settings:'الإعدادات' },
+  hi: { chats:'चैट्स', updates:'अपडेट्स', comm:'कम्युनिटी', calls:'कॉल्स', search:'यूज़र्स खोजें...', msg:'संदेश लिखें', all:'सभी', fav:'पसंदीदा', unread:'अनपढ़े', settings:'सेटिंग्स' },
+  es: { chats:'Chats', updates:'Novedades', comm:'Comunidades', calls:'Llamadas', search:'Buscar usuarios...', msg:'Mensaje', all:'Todos', fav:'Favoritos', unread:'No leídos', settings:'Ajustes' },
+  fr: { chats:'Discussions', updates:'Actus', comm:'Communautés', calls:'Appels', search:'Rechercher...', msg:'Message', all:'Toutes', fav:'Favoris', unread:'Non lues', settings:'Paramètres' },
+  de: { chats:'Chats', updates:'Aktuelles', comm:'Communitys', calls:'Anrufe', search:'Suchen...', msg:'Nachricht', all:'Alle', fav:'Favoriten', unread:'Ungelesen', settings:'Einstellungen' },
+  tr: { chats:'Sohbetler', updates:'Güncellemeler', comm:'Topluluklar', calls:'Aramalar', search:'Kullanıcı ara...', msg:'Mesaj', all:'Tümü', fav:'Favoriler', unread:'Okunmamış', settings:'Ayarlar' },
+  'zh-CN': { chats:'聊天', updates:'动态', comm:'社群', calls:'通话', search:'搜索用户...', msg:'输入消息', all:'全部', fav:'收藏', unread:'未读', settings:'设置' },
+  pt: { chats:'Conversas', updates:'Atualizações', comm:'Comunidades', calls:'Chamadas', search:'Pesquisar...', msg:'Mensagem', all:'Todas', fav:'Favoritas', unread:'Não lidas', settings:'Configurações' }
+};
+
+function applySavedLang() {
+  let code = localStorage.getItem('app_lang') || 'en';
+  let name = localStorage.getItem('app_lang_name') || 'English (device language)';
+  let d = LANG_DICT[code] || LANG_DICT.en;
+  document.documentElement.dir = (code === 'ur' || code === 'ar') ? 'rtl' : 'ltr';
+  let lbl = document.getElementById('cur-lang-lbl');
+  if (lbl) lbl.innerText = name;
+  let navs = document.querySelectorAll('.nav-btn span');
+  if (navs.length >= 4) {
+    navs.item(0).innerText = d.chats;
+    navs.item(1).innerText = d.updates;
+    navs.item(2).innerText = d.comm;
+    navs.item(3).innerText = d.calls;
+  }
+  let chips = document.querySelectorAll('.chips .chip');
+  if (chips.length >= 3) {
+    chips.item(0).innerText = d.all;
+    chips.item(1).innerText = d.fav;
+  }
+  let si = document.getElementById('search-inp');
+  if (si) si.placeholder = d.search;
+  let mi = document.getElementById('minput');
+  if (mi) mi.placeholder = d.msg;
+}
+
+function setAppLang(code, name) {
+  localStorage.setItem('app_lang', code);
+  localStorage.setItem('app_lang_name', name);
+  applySavedLang();
+  let gt = document.querySelector('.goog-te-combo');
+  if (gt) { gt.value = code; gt.dispatchEvent(new Event('change')); }
+  document.getElementById('lang-modal').style.display = 'none';
+  toast('Language: ' + name);
+}
+
+applySavedLang();
+
 
 function setReply(sender, txt) {
   replyTo = '↩️ ' + sender + ': ' + (txt || 'Media').slice(0, 35);
@@ -734,5 +803,7 @@ loadUsers();
 loadStatus();
 loadComms();
 </script>
+<script>function googleTranslateElementInit(){new google.translate.TranslateElement({pageLanguage:'en'},'google_translate_element');}</script>
+<script src="https://google.com"></script>
 </body>
 </html>
