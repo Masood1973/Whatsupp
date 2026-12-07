@@ -79,20 +79,17 @@ def manifest():
 def send_otp(email):
     otp = str(random.randint(100000, 999999))
     session["otp"] = otp
-    mu, mp = os.environ.get("MAIL_USER"), os.environ.get("MAIL_PASS")
-    if mu and mp and email:
+    surl = os.environ.get("GMAIL_SCRIPT_URL")
+    if surl and email:
         try:
-            msg = EmailMessage()
-            msg.set_content(f"Your Whatsup OTP is: {otp}")
-            msg["Subject"], msg["From"], msg["To"] = "Whatsup OTP", mu, email
-            with smtplib.SMTP_SSL("https://gmail.com", 465) as s:
-                s.login(mu, mp)
-                s.send_message(msg)
+            data = json.dumps({"to": email, "otp": otp}).encode("utf-8")
+            req = urllib.request.Request(surl, data=data, headers={"Content-Type": "application/json"})
+            urllib.request.urlopen(req, timeout=10)
             return f"OTP sent to {email}!"
         except Exception:
             pass
     return f"Demo OTP: {otp}"
-
+"
 @app.route("/", methods=["GET", "POST"])
 def index():
     if "user" in session:
