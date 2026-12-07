@@ -945,6 +945,16 @@ async function toggleRec() {
 }
 
 async function setupMediaAndPeer(kind, isOffer) {
+  function startCall(peer, kind) {
+  let target = peer || active;
+  if (!target) return toast('Pehle kisi user ki chat kholein');
+  callPeer = target;
+  document.getElementById('call-box').style.display = 'flex';
+  document.getElementById('call-peer').innerText = target;
+  document.getElementById('call-stat').innerText = 'Calling (' + kind + ')...';
+  document.getElementById('acc-btn').style.display = 'none';
+  setupMediaAndPeer(kind, true);
+}
   try {
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
       toast('Call requires HTTPS browser');
