@@ -23,6 +23,14 @@ with get_db() as conn:
             CREATE TABLE IF NOT EXISTS contacts (
                 owner TEXT, contact TEXT, PRIMARY KEY(owner, contact)
             );
+            cur.execute("""
+                    CREATE TABLE IF NOT EXISTS communities (
+                    id SERIAL PRIMARY KEY,
+                    name TEXT NOT NULL,
+                    creator TEXT NOT NULL,
+                    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+            )
+        """)
             CREATE TABLE IF NOT EXISTS messages (
                 id SERIAL PRIMARY KEY, sender TEXT, receiver TEXT,
                 text TEXT, seen BOOLEAN DEFAULT FALSE,
