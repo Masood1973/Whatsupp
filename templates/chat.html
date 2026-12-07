@@ -1193,7 +1193,7 @@ function openStarred() {
     list.forEach(x => { let row = document.createElement('div'); row.className = 'menu-item'; row.innerText = '⭐ ' + x.sender + ': ' + (x.text || '(' + x.msg_type + ')'); sl.appendChild(row); });
   });
 }
-</script>
+
 <script>
 function makeIconDataUrl(bg, fg) {
   let s = '<svg xmlns="http://w3.org" viewBox="0 0 100 100">';
