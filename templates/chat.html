@@ -355,20 +355,8 @@ function notifyMsg(sender, text) {
   }
 }
 
-function switchTab(tab) {
-  ['chats', 'comm', 'online'].forEach(t => {
-    let btn = document.getElementById('tab-' + t);
-    if (btn) btn.classList.toggle('active', t === tab);
-  });
-  let chatList = document.getElementById('user-list') || document.getElementById('chat-list');
-  if (chatList) chatList.style.display = (tab === 'chats') ? 'block' : 'none';
-  document.getElementById('panel-comm').style.display = (tab === 'comm') ? 'block' : 'none';
-  document.getElementById('panel-online').style.display = (tab === 'online') ? 'block' : 'none';
-  if (tab === 'online') renderOnlinePeoples();
-}
-
 function renderOnlinePeoples() {
-  let list = Array.isArray(window.usersData) ? window.usersData : (typeof usersData !== 'undefined' ? usersData : []);
+  let list = Array.isArray(usersData) ? usersData : [];
   let onlineUsers = list.filter(u => u.online === true || u.online === 1 || u.is_online === true || u.status === 'online');
 
   let badge = document.getElementById('online-badge');
@@ -395,30 +383,12 @@ function renderOnlinePeoples() {
     </div>
   `).join('');
 }
-  box.innerHTML = onlineUsers.map(u => `
-    <div onclick="switchTab('chats'); openChat('${u.username}');"
-         style="display:flex;align-items:center;gap:12px;padding:10px;border-bottom:1px solid #f0f2f5;cursor:pointer;">
-      <div style="position:relative;width:42px;height:42px;border-radius:50%;background:#dfe5e7;display:flex;align-items:center;justify-content:center;font-weight:bold;">
-        ${(u.display_name || u.username)[0].toUpperCase()}
-        <span style="position:absolute;bottom:1px;right:1px;width:11px;height:11px;background:#25D366;border:2px solid #fff;border-radius:50%;"></span>
-      </div>
-      <div>
-        <div style="font-weight:600;">${u.display_name || u.username}</div>
-        <div style="font-size:12px;color:#00a884;">Online</div>
-      </div>
-    </div>
-  `).join('');
-}
-
-function openAddContactModal() {
-  let target = prompt('Nayi chat shuru karne ke liye username likhein:');
-  if (target && target.trim()) openChat(target.trim());
-}
 
 function createCommunity() {
   let name = prompt('Community ka naam likhein:');
   if (!name || !name.trim()) return;
   let list = document.getElementById('comm-list');
+  if (!list) return;
   list.innerHTML = `
     <div style="padding:12px;border:1px solid #e9edef;border-radius:10px;margin-bottom:8px;display:flex;align-items:center;gap:10px;">
       <div style="width:40px;height:40px;border-radius:10px;background:#00a884;color:#fff;display:flex;align-items:center;justify-content:center;font-size:18px;">👥</div>
@@ -427,7 +397,8 @@ function createCommunity() {
         <div style="font-size:12px;color:#667781;">Community • Active</div>
       </div>
     </div>` + (list.innerText.includes('Apni community') ? '' : list.innerHTML);
-}  
+}
+
 function switchTab(tab, btn) {
   Array.of('chats', 'updates', 'communities', 'calls').forEach(t => {
     let sec = document.getElementById('tab-' + t);
@@ -455,6 +426,7 @@ function setFilter(f, btn) {
   if (f === 'online') renderOnlinePeoples();
   else if (f !== 'comm') renderUsers();
 }
+
 function loadUsers() {
   fetch('/api/users').then(r => r.json()).then(data => {
     usersData = Array.isArray(data) ? data : Array.of();
@@ -468,6 +440,7 @@ function loadUsers() {
     });
     window._unreadMap = newMap;
     renderUsers();
+    renderOnlinePeoples();
     let cl = document.getElementById('call-list');
     if (cl) {
       cl.innerHTML = '';
@@ -494,7 +467,7 @@ function renderUsers() {
     totUnread += (x.unread || 0);
     if (q && !x.username.toLowerCase().includes(q) && !(x.display_name || '').toLowerCase().includes(q)) return;
     if (curFilter === 'fav' && !favs.includes(x.username)) return;
-    if (curFilter === 'unread') list = list.filter(u => Number(u.unread || 0) > 0);
+    if (curFilter === 'unread' && Number(x.unread || 0) === 0) return;
     let card = el('div', 'card');
     let left = el('div', '', ''); left.style.cssText = 'display:flex;align-items:center;flex:1';
     left.onclick = () => openChat(x.username);
