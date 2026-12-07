@@ -160,20 +160,33 @@ def msgs(other):
     me = session["user"]
     with get_db() as conn:
         with conn.cursor() as cur:
-            if request.method == "POST":
-                d = request.json
-                cur.execute(
-                    "INSERT INTO messages (sender, receiver, text, seen, msg_type, file_data, file_name) VALUES (%s,%s,%s,FALSE,%s,%s,%s)",
-                    (me, other, d.get("text", ""), d.get("type", "text"), d.get("file_data", ""), d.get("file_name", ""))
+            cur.execute("CREATE TABLE IF NOT EXISTS blocked_users (blocker TEXT, blocked TEXT, PRIMARY KEY(blocker, blocked))")
+            cur.execute("CREATE TABLE IF NOT EXISTS disappearing (u1 TEXT, u2 TEXT, enabled BOOLEAN DEFAULT FALSE, PRIMARY KEY(u1, u2))")
+            cur.execute("ALTER TABLE messages ADD COLUMN IF NOT EXISTS created_at TIMESTAMP DEFAULT NOW()")
+            # 24 ghante purane disappearing messages auto-delete karein
+            cur.execute("""
+                DELETE FROM messages WHERE created_at < NOW() - INTERVAL '24 hours'
+                AND EXISTS (
+                    SELECT 1 FROM disappearing d WHERE d.enabled = TRUE
+                    AND ((d.u1 = messages.sender AND d.u2 = messages.receiver) OR (d.u2 = messages.sender AND d.u1 = messages.receiver))
                 )
+            """)
+            conn.commit()
+            if request.method == "POST":
+                cur.execute("SELECT 1 FROM blocked_users WHERE (blocker=%s AND blocked=%s) OR (blocker=%s AND blocked=%s)", (me, other, other, me))
+                if cur.fetchone():
+                    return jsonify({"error": "Blocked"}), 403
+                d = request.json
+                cur.execute("INSERT INTO messages (sender, receiver, text, msg_type, file_data, file_name) VALUES (%s,%s,%s,%s,%s,%s)",
+                            (me, other, d.get("text", ""), d.get("type", "text"), d.get("file_data", ""), d.get("file_name", "")))
                 conn.commit()
                 return jsonify({"ok": 1})
+            cur.execute("UPDATE messages SET seen=TRUE WHERE sender=%s AND receiver=%s AND seen=FALSE", (other, me))
+            conn.commit()
             if other.startswith("Comm: "):
-                cur.execute("SELECT sender, text, seen, msg_type, file_data, file_name FROM messages WHERE receiver=%s ORDER BY id", (other,))
+                cur.execute("SELECT id, sender, text, msg_type, file_data, file_name, seen FROM messages WHERE receiver=%s ORDER BY id ASC", (other,))
             else:
-                cur.execute("UPDATE messages SET seen = TRUE WHERE sender = %s AND receiver = %s AND seen = FALSE", (other, me))
-                conn.commit()
-                cur.execute("SELECT sender, text, seen, msg_type, file_data, file_name FROM messages WHERE (sender=%s AND receiver=%s) OR (sender=%s AND receiver=%s) ORDER BY id", (me, other, other, me))
+                cur.execute("SELECT id, sender, text, msg_type, file_data, file_name, seen FROM messages WHERE (sender=%s AND receiver=%s) OR (sender=%s AND receiver=%s) ORDER BY id ASC", (me, other, other, me))
             return jsonify(cur.fetchall())
 
 @app.route("/api/status", methods=["GET", "POST"])
@@ -320,6 +333,43 @@ def add_contact(other):
             cur.execute("INSERT INTO contacts (owner, contact) VALUES (%s, %s) ON CONFLICT DO NOTHING", (session["user"], other))
             conn.commit()
     return jsonify({"ok": 1})
+
+@app.route("/api/block/<other>", methods=["GET", "POST"])
+def toggle_block(other):
+    if "user" not in session:
+        return jsonify({})
+    me = session["user"]
+    with get_db() as conn:
+        with conn.cursor() as cur:
+            cur.execute("CREATE TABLE IF NOT EXISTS blocked_users (blocker TEXT, blocked TEXT, PRIMARY KEY(blocker, blocked))")
+            cur.execute("SELECT 1 FROM blocked_users WHERE blocker=%s AND blocked=%s", (me, other))
+            exists = cur.fetchone()
+            if request.method == "POST":
+                if exists:
+                    cur.execute("DELETE FROM blocked_users WHERE blocker=%s AND blocked=%s", (me, other))
+                else:
+                    cur.execute("INSERT INTO blocked_users VALUES (%s, %s)", (me, other))
+                conn.commit()
+                return jsonify({"blocked": not bool(exists)})
+            return jsonify({"blocked": bool(exists)})
+
+@app.route("/api/disappear/<other>", methods=["GET", "POST"])
+def toggle_disappear(other):
+    if "user" not in session:
+        return jsonify({})
+    u1, u2 = sorted([session["user"], other])
+    with get_db() as conn:
+        with conn.cursor() as cur:
+            cur.execute("CREATE TABLE IF NOT EXISTS disappearing (u1 TEXT, u2 TEXT, enabled BOOLEAN DEFAULT FALSE, PRIMARY KEY(u1, u2))")
+            cur.execute("SELECT enabled FROM disappearing WHERE u1=%s AND u2=%s", (u1, u2))
+            row = cur.fetchone()
+            cur_val = row["enabled"] if row else False
+            if request.method == "POST":
+                new_val = not cur_val
+                cur.execute("INSERT INTO disappearing (u1, u2, enabled) VALUES (%s,%s,%s) ON CONFLICT (u1, u2) DO UPDATE SET enabled=%s", (u1, u2, new_val, new_val))
+                conn.commit()
+                return jsonify({"enabled": new_val})
+            return jsonify({"enabled": cur_val})
 
 @app.route("/logout")
 def logout():
