@@ -132,12 +132,6 @@ def index():
 def ping():
     return "pong", 200
 
-@app.route("/chat")
-def chat():
-    if "user" not in session:
-        return redirect("/")
-    return render_template("chat.html", me=session["user"])
-
 @app.route("/api/users")
 def chat():
     if "user" not in session:
