@@ -765,27 +765,58 @@ function addMember() {
 
 async function toggleRec() {
   let btn = document.getElementById('mic-btn');
-  if (mediaRec && mediaRec.state === 'recording') { mediaRec.stop(); btn.style.background = 'var(--pri)'; return; }
+  if (mediaRec && mediaRec.state === 'recording') {
+    mediaRec.stop();
+    btn.style.background = 'var(--pri)';
+    return;
+  }
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    return toast('Mic requires HTTPS browser');
+  }
   try {
     let st = await navigator.mediaDevices.getUserMedia({ audio: true });
-    chunks = Array.of(); mediaRec = new MediaRecorder(st);
-    mediaRec.ondataavailable = e => chunks.push(e.data);
+    chunks = Array.of();
+    let mime = MediaRecorder.isTypeSupported('audio/webm') ? 'audio/webm' : 'audio/mp4';
+    mediaRec = new MediaRecorder(st, { mimeType: mime });
+    mediaRec.ondataavailable = e => { if (e.data.size > 0) chunks.push(e.data); };
     mediaRec.onstop = () => {
       let r = new FileReader();
-      r.onload = ev => fetch('/api/messages/' + encodeURIComponent(active), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ type: 'audio', file_data: ev.target.result, file_name: 'voice.webm' }) }).then(() => { lastM = -1; loadMsgs(); });
-      r.readAsDataURL(new Blob(chunks, { type: 'audio/webm' }));
+      r.onload = ev => fetch('/api/messages/' + encodeURIComponent(active), {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ type: 'audio', file_data: ev.target.result, file_name: 'voice.webm' })
+      }).then(() => { lastM = -1; loadMsgs(); });
+      r.readAsDataURL(new Blob(chunks, { type: mime }));
       st.getTracks().forEach(t => t.stop());
     };
-    mediaRec.start(); btn.style.background = '#ef4444'; toast('Recording...');
-  } catch (e) { toast('Mic permission denied'); }
+    mediaRec.start();
+    btn.style.background = '#ef4444';
+    toast('Recording... tap mic again to send');
+  } catch (e) {
+    toast('Mic Error: ' + (e.message || 'Permission denied'));
+  }
 }
 
-let pc = null, localStream = null, callPeer = '', isCallSpeaker = true, facing = 'user';
-function startCall(u, kind) {
-  callPeer = u; document.getElementById('call-box').style.display = 'flex';
-  document.getElementById('call-peer').innerText = u; document.getElementById('call-stat').innerText = 'Calling...';
-  setupMediaAndPeer(kind, true);
+async function setupMediaAndPeer(kind, isOffer) {
+  try {
+    let constraints = kind === 'video' ? { audio: true, video: { facingMode: facing } } : { audio: true, video: false };
+    localStream = await navigator.mediaDevices.getUserMedia(constraints);
+    let lv = document.getElementById('local-vid');
+    lv.style.display = kind === 'video' ? 'block' : 'none';
+    lv.srcObject = localStream;
+    pc = new RTCPeerConnection({ iceServers: Array.of({ urls: 'stun:https://google.com' }) });
+    localStream.getTracks().forEach(t => pc.addTrack(t, localStream));
+    pc.ontrack = e => { document.getElementById('remote-vid').srcObject = e.streams.at(0); document.getElementById('call-stat').innerText = 'Connected'; };
+    pc.onicecandidate = e => { if (e.candidate) fetch('/api/call', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ to: callPeer, type: 'ice', data: JSON.stringify(e.candidate) }) }); };
+    if (isOffer) {
+      let off = await pc.createOffer(); await pc.setLocalDescription(off);
+      fetch('/api/call', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ to: callPeer, type: 'offer:' + kind, data: JSON.stringify(off) }) });
+    }
+  } catch (e) {
+    toast('Call Error: ' + (e.message || 'Check Camera/Mic permission'));
+    endCall();
+  }
 }
+
 async function setupMediaAndPeer(kind, isOffer) {
   try {
     localStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: kind === 'video' ? { facingMode: facing } : false });
