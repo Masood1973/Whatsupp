@@ -1,4 +1,4 @@
-import os, random, smtplib, zlib, struct
+mport os, random, smtplib, zlib, struct, json, urllib.request
 from email.message import EmailMessage
 from flask import Flask, render_template, request, redirect, session, jsonify, Response
 import psycopg
