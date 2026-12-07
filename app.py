@@ -149,12 +149,8 @@ def get_users():
                 COALESCE(NULLIF(u.bio, ''), 'Hey there! I am using Whatsup') AS bio,
                 (SELECT COUNT(*) FROM messages m WHERE m.sender = u.username AND m.receiver = %s AND m.seen = FALSE) AS unread
                 FROM users_v2 u
-                WHERE u.username != %s AND (
-                    u.username IN (SELECT contact FROM contacts WHERE owner = %s)
-                    OR u.username IN (SELECT sender FROM messages WHERE receiver = %s)
-                    OR u.username IN (SELECT receiver FROM messages WHERE sender = %s)
-                )
-            """, (me, me, me, me, me))
+                WHERE u.username != %s AND u.username IN (SELECT contact FROM contacts WHERE owner = %s)
+            """, (me, me, me))
             return jsonify(cur.fetchall())
 
 @app.route("/api/messages/<other>", methods=["GET", "POST"])
@@ -482,6 +478,29 @@ def custom_icon_svg(num):
       <circle cx="40" cy="46" r="5" fill="{fg}"/><circle cx="50" cy="46" r="5" fill="{fg}"/><circle cx="60" cy="46" r="5" fill="{fg}"/>
     </svg>'''
     return Response(svg, mimetype="image/svg+xml")
+
+@app.route("/api/add_contact/<other>", methods=["POST"])
+def add_contact(other):
+    if "user" not in session:
+        return jsonify({"ok": 0})
+    me = session["user"]
+    with get_db() as conn:
+        with conn.cursor() as cur:
+            cur.execute("CREATE TABLE IF NOT EXISTS contacts (owner TEXT, contact TEXT, PRIMARY KEY(owner, contact))")
+            cur.execute("INSERT INTO contacts (owner, contact) VALUES (%s, %s) ON CONFLICT DO NOTHING", (me, other))
+            conn.commit()
+    return jsonify({"ok": 1})
+
+@app.route("/api/del_contact/<other>", methods=["POST"])
+def del_contact(other):
+    if "user" not in session:
+        return jsonify({"ok": 0})
+    me = session["user"]
+    with get_db() as conn:
+        with conn.cursor() as cur:
+            cur.execute("DELETE FROM contacts WHERE owner=%s AND contact=%s", (me, other))
+            conn.commit()
+    return jsonify({"ok": 1})
 
 @app.route("/logout")
 def logout():
