@@ -143,6 +143,8 @@ def get_users():
     if "user" not in session:
         return jsonify([])
     me = session["user"]
+    now = time.time()
+    ONLINE_USERS[me] = now
     with get_db() as conn:
         with conn.cursor() as cur:
             cur.execute("""
@@ -151,10 +153,21 @@ def get_users():
                 COALESCE(NULLIF(u.bio, ''), 'Hey there! I am using Whatsup') AS bio,
                 (SELECT COUNT(*) FROM messages m WHERE m.sender = u.username AND m.receiver = %s AND m.seen = FALSE) AS unread
                 FROM users_v2 u
-                WHERE u.username != %s AND u.username IN (SELECT contact FROM contacts WHERE owner = %s)
-            """, (me, me, me))
-            return jsonify(cur.fetchall())
-
+                WHERE u.username != %s AND (
+                    u.username IN (SELECT contact FROM contacts WHERE owner = %s)
+                    OR u.username IN (SELECT sender FROM messages WHERE receiver = %s AND seen = FALSE)
+                )
+            """, (me, me, me, me))
+            rows = cur.fetchall()
+            res = []
+            for r in rows:
+                d = dict(r) if isinstance(r, dict) else {
+                    "username": r[0], "phone": r[1], "avatar": r[2],
+                    "display_name": r[3], "bio": r[4], "unread": r[5]
+                }
+                d["online"] = (now - ONLINE_USERS.get(d["username"], 0)) < 15
+                res.append(d)
+            return jsonify(res)
 @app.route("/api/add_contact/<other>", methods=["POST"])
 def add_contact(other):
     if "user" not in session:
