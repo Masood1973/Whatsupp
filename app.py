@@ -139,11 +139,19 @@ def chat():
     return render_template("chat.html", me=session["user"])
 
 @app.route("/api/users")
+def chat():
+    if "user" not in session:
+        return redirect("/")
+    return render_template("chat.html", me=session["user"])
+
+ONLINE_USERS = {}
+
+@app.route("/api/users")
 def get_users():
     if "user" not in session:
         return jsonify([])
     me = session["user"]
-    now = time.time()
+    now = __import__("time").time()
     ONLINE_USERS[me] = now
     with get_db() as conn:
         with conn.cursor() as cur:
