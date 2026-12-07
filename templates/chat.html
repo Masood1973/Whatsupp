@@ -184,8 +184,8 @@ body.dark .reply-bar{background:#1f2c34;color:#e9edef}
   </div>
   <div style="padding:8px 0">
     <div class="menu-item" onclick="openProfileEdit()">👤 <b>Profile</b><div id="set-bio-lbl" style="font-size:12px;color:#667781;margin-left:26px">Hey there! I am using Whatsup</div></div>
-    <div class="menu-item" onclick="toast('Account: @' + ME)">🔑 <b>Account</b><div style="font-size:12px;color:#667781;margin-left:26px">Security notifications, log out</div></div>
-    <div class="menu-item" onclick="toast('Privacy active')">🔒 <b>Privacy</b><div style="font-size:12px;color:#667781;margin-left:26px">Blocked accounts, disappearing messages</div></div>
+    <div class="menu-item" onclick="document.getElementById('acc-modal').style.display='flex'">🔑 <b>Account</b><div style="font-size:12px;color:#667781;margin-left:26px">Change password, delete account</div></div>
+    <div class="menu-item" onclick="openPrivacy()">🔒 <b>Privacy</b><div style="font-size:12px;color:#667781;margin-left:26px">Blocked accounts & online visibility</div></div>
     <div class="menu-item" onclick="document.getElementById('settings-box').style.display='none';switchTab('communities',document.querySelectorAll('.nav-btn').item(2))">📋 <b>Lists</b><div style="font-size:12px;color:#667781;margin-left:26px">Manage people and groups</div></div>
     <div class="menu-item" onclick="document.getElementById('settings-box').style.display='none'">💬 <b>Chats</b><div style="font-size:12px;color:#667781;margin-left:26px">Chat history, backup</div></div>
     <div class="menu-item" onclick="toast('Notifications: ' + (sndOn ? 'On' : 'Muted'))">🔔 <b>Notifications</b><div style="font-size:12px;color:#667781;margin-left:26px">Message, group & call tones</div></div>
@@ -233,6 +233,26 @@ body.dark .reply-bar{background:#1f2c34;color:#e9edef}
       <button onclick="document.getElementById('prof-modal').style.display='none'" style="padding:8px 14px;border:none;border-radius:8px">Cancel</button>
       <button onclick="saveProfile()" style="background:#075E54;color:#fff;border:none;padding:8px 16px;border-radius:8px;font-weight:bold">Save</button>
     </div>
+  </div>
+</div>
+<div id="priv-modal" class="modal">
+  <div class="mbox" style="text-align:left">
+    <h3 style="margin-top:0;text-align:center">🔒 Privacy & Blocked Users</h3>
+    <div style="font-size:13px;font-weight:bold;color:#54656f;margin-bottom:6px">Blocked Accounts:</div>
+    <div id="blocked-list" style="max-height:180px;overflow-y:auto;border:1px solid #eee;border-radius:8px;padding:6px"></div>
+    <button onclick="document.getElementById('priv-modal').style.display='none'" style="width:100%;margin-top:12px;padding:9px;border:none;border-radius:8px;background:#075E54;color:#fff;font-weight:bold">Close</button>
+  </div>
+</div>
+
+<div id="acc-modal" class="modal">
+  <div class="mbox" style="text-align:left">
+    <h3 style="margin-top:0;text-align:center">🔑 Account & Security</h3>
+    <label style="font-size:12px;color:#54656f">New Password</label>
+    <input type="password" id="new-pw-inp" placeholder="Naya password likhein">
+    <button onclick="changePass()" style="width:100%;padding:9px;border:none;border-radius:8px;background:#075E54;color:#fff;font-weight:bold;margin-bottom:14px">Update Password</button>
+    <hr style="border:0;border-top:1px solid #eee;margin:10px 0">
+    <button onclick="deleteMyAccount()" style="width:100%;padding:9px;border:none;border-radius:8px;background:#ef4444;color:#fff;font-weight:bold">🗑️ Delete My Account</button>
+    <button onclick="document.getElementById('acc-modal').style.display='none'" style="width:100%;margin-top:8px;padding:8px;border:none;border-radius:8px">Cancel</button>
   </div>
 </div>
 
@@ -363,6 +383,49 @@ function saveProfile() {
     document.getElementById('prof-modal').style.display = 'none';
     loadMyProfile();
     toast('Profile updated!');
+  });
+}
+function openPrivacy() {
+  document.getElementById('priv-modal').style.display = 'flex';
+  let box = document.getElementById('blocked-list');
+  box.innerText = 'Loading...';
+  fetch('/api/blocked_list').then(r => r.json()).then(list => {
+    box.innerHTML = '';
+    if (!list.length) { box.innerText = 'Koi user block nahi hai.'; return; }
+    list.forEach(u => {
+      let row = document.createElement('div');
+      row.style.cssText = 'display:flex;justify-content:space-between;align-items:center;padding:8px 6px;border-bottom:1px solid #f0f2f5';
+      let nm = document.createElement('span'); nm.innerText = '🚫 ' + u;
+      let btn = document.createElement('button'); btn.innerText = 'Unblock';
+      btn.style.cssText = 'background:#25D366;color:#fff;border:none;padding:4px 10px;border-radius:12px;font-size:12px;cursor:pointer';
+      btn.onclick = () => fetch('/api/block/' + u, { method: 'POST' }).then(() => { openPrivacy(); toast(u + ' unblocked!'); });
+      row.append(nm, btn);
+      box.appendChild(row);
+    });
+  });
+}
+
+function changePass() {
+  let pw = document.getElementById('new-pw-inp').value.trim();
+  if (!pw) return toast('Password likhein');
+  fetch('/api/account', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ action: 'password', password: pw })
+  }).then(r => r.json()).then(d => {
+    toast(d.msg || 'Done');
+    if (d.ok) { document.getElementById('new-pw-inp').value = ''; document.getElementById('acc-modal').style.display = 'none'; }
+  });
+}
+
+function deleteMyAccount() {
+  if (!confirm('Kya aap waqai apna account aur saari chats hamesha ke liye delete karna chahte hain?')) return;
+  fetch('/api/account', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ action: 'delete' })
+  }).then(r => r.json()).then(d => {
+    if (d.deleted) location.href = '/logout';
   });
 }
 
