@@ -1,5 +1,4 @@
-import os, random, smtplib, zlib, struct, json, urllib.request
-from email.message import EmailMessage
+import os, random, json, urllib.request
 from flask import Flask, render_template, request, redirect, session, jsonify, Response, send_from_directory
 import psycopg
 from psycopg.rows import dict_row
@@ -17,28 +16,40 @@ with get_db() as conn:
         cur.execute("""
             CREATE TABLE IF NOT EXISTS users_v2 (
                 id SERIAL PRIMARY KEY, name TEXT, email TEXT,
-                phone TEXT, username TEXT UNIQUE, password TEXT
+                phone TEXT, username TEXT UNIQUE, password TEXT,
+                avatar TEXT DEFAULT '', display_name TEXT DEFAULT '',
+                bio TEXT DEFAULT 'Hey there! I am using Whatsup'
+            );
+            CREATE TABLE IF NOT EXISTS contacts (
+                owner TEXT, contact TEXT, PRIMARY KEY(owner, contact)
             );
             CREATE TABLE IF NOT EXISTS messages (
                 id SERIAL PRIMARY KEY, sender TEXT, receiver TEXT,
                 text TEXT, seen BOOLEAN DEFAULT FALSE,
-                msg_type TEXT DEFAULT 'text', file_data TEXT, file_name TEXT
+                msg_type TEXT DEFAULT 'text', file_data TEXT, file_name TEXT,
+                created_at TIMESTAMP DEFAULT NOW(),
+                view_once BOOLEAN DEFAULT FALSE, starred BOOLEAN DEFAULT FALSE
             );
             CREATE TABLE IF NOT EXISTS statuses (
                 id SERIAL PRIMARY KEY, username TEXT, text TEXT,
-                created_at TIMESTAMP DEFAULT NOW()
-            );
-            CREATE TABLE IF NOT EXISTS calls (
-                id SERIAL PRIMARY KEY, caller TEXT, receiver TEXT,
-                call_type TEXT, created_at TIMESTAMP DEFAULT NOW()
+                media_data TEXT DEFAULT '', created_at TIMESTAMP DEFAULT NOW()
             );
             CREATE TABLE IF NOT EXISTS comm_members (
                 id SERIAL PRIMARY KEY, comm_name TEXT, username TEXT,
-                UNIQUE(comm_name, username)
+                owner TEXT DEFAULT '', UNIQUE(comm_name, username)
+            );
+            CREATE TABLE IF NOT EXISTS blocked_users (
+                blocker TEXT, blocked TEXT, PRIMARY KEY(blocker, blocked)
+            );
+            CREATE TABLE IF NOT EXISTS disappearing (
+                u1 TEXT, u2 TEXT, enabled BOOLEAN DEFAULT FALSE, PRIMARY KEY(u1, u2)
+            );
+            CREATE TABLE IF NOT EXISTS call_signals (
+                id SERIAL PRIMARY KEY, sender TEXT, receiver TEXT,
+                type TEXT, data TEXT, created_at TIMESTAMP DEFAULT NOW()
             );
         """)
         conn.commit()
-
 @app.route("/icon-192.png")
 @app.route("/icon-512.png")
 def app_icon():
@@ -63,21 +74,17 @@ def send_otp(email):
     otp = str(random.randint(100000, 999999))
     session["otp"] = otp
     surl = os.environ.get("GMAIL_SCRIPT_URL", "").strip()
-    if not surl:
-        return f"Missing GMAIL_SCRIPT_URL! (Demo OTP: {otp})"
-    if not email:
-        return f"Email khali hai! (Demo OTP: {otp})"
+    if not surl or not email:
+        return f"Demo OTP: {otp}"
     try:
         data = json.dumps({"to": email, "otp": otp}).encode("utf-8")
         req = urllib.request.Request(surl, data=data, headers={"Content-Type": "application/json"}, method="POST")
         with urllib.request.urlopen(req, timeout=15) as res:
             ans = res.read().decode("utf-8")
-            if "OK" in ans:
-                return f"OTP sent to {email}!"
-            return f"Script Response: {ans[:60]} (Demo OTP: {otp})"
-    except Exception as e:
-        return f"Send Error: {e} (Demo OTP: {otp})"
-    
+            return f"OTP sent to {email}!" if "OK" in ans else f"Demo OTP: {otp}"
+    except Exception:
+        return f"Demo OTP: {otp}"
+
 @app.route("/", methods=["GET", "POST"])
 def index():
     if "user" in session:
@@ -138,11 +145,6 @@ def get_users():
     me = session["user"]
     with get_db() as conn:
         with conn.cursor() as cur:
-            cur.execute("ALTER TABLE users_v2 ADD COLUMN IF NOT EXISTS avatar TEXT DEFAULT ''")
-            cur.execute("ALTER TABLE users_v2 ADD COLUMN IF NOT EXISTS display_name TEXT DEFAULT ''")
-            cur.execute("ALTER TABLE users_v2 ADD COLUMN IF NOT EXISTS bio TEXT DEFAULT 'Hey there! I am using Whatsup'")
-            cur.execute("CREATE TABLE IF NOT EXISTS contacts (owner TEXT, contact TEXT, PRIMARY KEY(owner, contact))")
-            conn.commit()
             cur.execute("""
                 SELECT DISTINCT u.username, COALESCE(u.phone, '') AS phone, COALESCE(u.avatar, '') AS avatar,
                 COALESCE(NULLIF(u.display_name, ''), u.username) AS display_name,
@@ -152,6 +154,28 @@ def get_users():
                 WHERE u.username != %s AND u.username IN (SELECT contact FROM contacts WHERE owner = %s)
             """, (me, me, me))
             return jsonify(cur.fetchall())
+
+@app.route("/api/add_contact/<other>", methods=["POST"])
+def add_contact(other):
+    if "user" not in session:
+        return jsonify({"ok": 0})
+    with get_db() as conn:
+        with conn.cursor() as cur:
+            cur.execute("INSERT INTO contacts (owner, contact) VALUES (%s, %s) ON CONFLICT DO NOTHING", (session["user"], other))
+            conn.commit()
+    return jsonify({"ok": 1})
+
+@app.route("/api/del_contact/<other>", methods=["POST"])
+def del_contact(other):
+    if "user" not in session:
+        return jsonify({"ok": 0})
+    me = session["user"]
+    with get_db() as conn:
+        with conn.cursor() as cur:
+            cur.execute("DELETE FROM contacts WHERE owner=%s AND contact=%s", (me, other))
+            cur.execute("DELETE FROM messages WHERE (sender=%s AND receiver=%s) OR (sender=%s AND receiver=%s)", (me, other, other, me))
+            conn.commit()
+    return jsonify({"ok": 1})
 @app.route("/api/messages/<other>", methods=["GET", "POST"])
 def msgs(other):
     if "user" not in session:
@@ -159,11 +183,6 @@ def msgs(other):
     me = session["user"]
     with get_db() as conn:
         with conn.cursor() as cur:
-            cur.execute("CREATE TABLE IF NOT EXISTS blocked_users (blocker TEXT, blocked TEXT, PRIMARY KEY(blocker, blocked))")
-            cur.execute("CREATE TABLE IF NOT EXISTS disappearing (u1 TEXT, u2 TEXT, enabled BOOLEAN DEFAULT FALSE, PRIMARY KEY(u1, u2))")
-            cur.execute("ALTER TABLE messages ADD COLUMN IF NOT EXISTS created_at TIMESTAMP DEFAULT NOW()")
-            cur.execute("ALTER TABLE messages ADD COLUMN IF NOT EXISTS view_once BOOLEAN DEFAULT FALSE")
-            cur.execute("ALTER TABLE messages ADD COLUMN IF NOT EXISTS starred BOOLEAN DEFAULT FALSE")
             cur.execute("""
                 DELETE FROM messages WHERE created_at < NOW() - INTERVAL '24 hours'
                 AND EXISTS (
@@ -179,7 +198,8 @@ def msgs(other):
                 d = request.json
                 cur.execute("INSERT INTO messages (sender, receiver, text, msg_type, file_data, file_name, view_once) VALUES (%s,%s,%s,%s,%s,%s,%s)",
                             (me, other, d.get("text", ""), d.get("type", "text"), d.get("file_data", ""), d.get("file_name", ""), bool(d.get("view_once", False))))
-                cur.execute("INSERT INTO contacts (owner, contact) VALUES (%s, %s) ON CONFLICT DO NOTHING", (other, me))
+                if not other.startswith("Comm: "):
+                    cur.execute("INSERT INTO contacts (owner, contact) VALUES (%s, %s) ON CONFLICT DO NOTHING", (other, me))
                 conn.commit()
                 return jsonify({"ok": 1})
             cur.execute("UPDATE messages SET seen=TRUE WHERE sender=%s AND receiver=%s AND seen=FALSE", (other, me))
@@ -195,6 +215,63 @@ def msgs(other):
                     r["file_data"] = ""
             return jsonify(rows)
 
+@app.route("/api/delete/<int:mid>", methods=["POST"])
+def del_single_msg(mid):
+    if "user" not in session:
+        return jsonify({"ok": 0})
+    with get_db() as conn:
+        with conn.cursor() as cur:
+            cur.execute("DELETE FROM messages WHERE id=%s AND sender=%s", (mid, session["user"]))
+            conn.commit()
+    return jsonify({"ok": 1})
+
+@app.route("/api/clear/<other>", methods=["POST"])
+def clear_chat(other):
+    if "user" not in session:
+        return jsonify({"ok": 0})
+    me = session["user"]
+    with get_db() as conn:
+        with conn.cursor() as cur:
+            if other.startswith("Comm: "):
+                cur.execute("DELETE FROM messages WHERE receiver=%s", (other,))
+            else:
+                cur.execute("DELETE FROM messages WHERE (sender=%s AND receiver=%s) OR (sender=%s AND receiver=%s)", (me, other, other, me))
+            conn.commit()
+    return jsonify({"ok": 1})
+
+@app.route("/api/view_once/<int:mid>", methods=["POST"])
+def open_view_once(mid):
+    if "user" not in session:
+        return jsonify({})
+    with get_db() as conn:
+        with conn.cursor() as cur:
+            cur.execute("SELECT text, msg_type, file_data, file_name FROM messages WHERE id=%s", (mid,))
+            row = cur.fetchone()
+            cur.execute("DELETE FROM messages WHERE id=%s", (mid,))
+            conn.commit()
+            return jsonify(row or {})
+@app.route("/api/call", methods=["GET", "POST"])
+def call_signal():
+    if "user" not in session:
+        return jsonify([])
+    me = session["user"]
+    with get_db() as conn:
+        with conn.cursor() as cur:
+            cur.execute("DELETE FROM call_signals WHERE created_at < NOW() - INTERVAL '2 minutes'")
+            if request.method == "POST":
+                d = request.json
+                cur.execute("INSERT INTO call_signals (sender, receiver, type, data) VALUES (%s,%s,%s,%s)",
+                            (me, d.get("to"), d.get("type"), d.get("data", "")))
+                conn.commit()
+                return jsonify({"ok": 1})
+            cur.execute("SELECT id, sender, type, data FROM call_signals WHERE receiver=%s ORDER BY id ASC", (me,))
+            rows = cur.fetchall()
+            if rows:
+                ids = [r["id"] for r in rows]
+                cur.execute("DELETE FROM call_signals WHERE id = ANY(%s)", (ids,))
+                conn.commit()
+            return jsonify(rows)
+
 @app.route("/api/status", methods=["GET", "POST"])
 def status():
     if "user" not in session:
@@ -204,23 +281,11 @@ def status():
         with conn.cursor() as cur:
             cur.execute("DELETE FROM statuses WHERE created_at < NOW() - INTERVAL '24 hours'")
             if request.method == "POST":
-                cur.execute("INSERT INTO statuses (username, text) VALUES (%s, %s)", (me, request.json.get("text")))
+                d = request.json
+                cur.execute("INSERT INTO statuses (username, text, media_data) VALUES (%s, %s, %s)",
+                            (me, d.get("text", ""), d.get("media_data", "")))
             conn.commit()
-            cur.execute("SELECT username, text, EXTRACT(EPOCH FROM created_at) * 1000 AS ts FROM statuses ORDER BY id DESC LIMIT 30")
-            return jsonify(cur.fetchall())
-
-@app.route("/api/calls", methods=["GET", "POST"])
-def calls():
-    if "user" not in session:
-        return jsonify([])
-    me = session["user"]
-    with get_db() as conn:
-        with conn.cursor() as cur:
-            if request.method == "POST":
-                cur.execute("INSERT INTO calls (caller, receiver, call_type) VALUES (%s, %s, %s)", (me, request.json.get("to"), request.json.get("type")))
-                conn.commit()
-                return jsonify({"ok": 1})
-            cur.execute("SELECT caller, receiver, call_type, EXTRACT(EPOCH FROM created_at) * 1000 AS ts FROM calls WHERE caller=%s OR receiver=%s ORDER BY id DESC LIMIT 20", (me, me))
+            cur.execute("SELECT username, text, COALESCE(media_data, '') AS media_data FROM statuses ORDER BY id DESC LIMIT 30")
             return jsonify(cur.fetchall())
 
 @app.route("/api/communities", methods=["GET", "POST"])
@@ -234,139 +299,47 @@ def communities_api():
                 d = request.json
                 cname = d.get("name", "").strip()
                 if d.get("action") == "create" and cname:
-                    cur.execute("INSERT INTO comm_members (comm_name, username) VALUES (%s, %s) ON CONFLICT DO NOTHING", (cname, me))
-                elif d.get("action") == "add_member" and cname:
-                    cur.execute("INSERT INTO comm_members (comm_name, username) VALUES (%s, %s) ON CONFLICT DO NOTHING", (cname, d.get("member", "").strip()))
+                    cur.execute("INSERT INTO comm_members (comm_name, username, owner) VALUES (%s, %s, %s) ON CONFLICT DO NOTHING", (cname, me, me))
+                elif d.get("action") == "add" and cname:
+                    cur.execute("INSERT INTO comm_members (comm_name, username, owner) VALUES (%s, %s, %s) ON CONFLICT DO NOTHING", (cname, d.get("member", "").strip(), me))
                 conn.commit()
                 return jsonify({"ok": 1})
-            cur.execute("SELECT DISTINCT comm_name FROM comm_members WHERE username = %s", (me,))
-            return jsonify([r["comm_name"] for r in cur.fetchall()])
-@app.route("/api/clear/<other>", methods=["POST"])
-def clear_chat(other):
-    if "user" not in session:
-        return jsonify({"ok": 0})
-    me = session["user"]
-    with get_db() as conn:
-        with conn.cursor() as cur:
-            if other.startswith("Comm: "):
-                cur.execute("DELETE FROM messages WHERE receiver=%s", (other,))
-            else:
-                cur.execute(
-                    "DELETE FROM messages WHERE (sender=%s AND receiver=%s) OR (sender=%s AND receiver=%s)",
-                    (me, other, other, me)
-                )
-            conn.commit()
-    return jsonify({"ok": 1})
-@app.route("/api/rtc", methods=["GET", "POST"])
-def rtc_signal():
-    if "user" not in session:
-        return jsonify({})
-    me = session["user"]
-    with get_db() as conn:
-        with conn.cursor() as cur:
-            cur.execute("""
-                CREATE TABLE IF NOT EXISTS rtc_calls (
-                    id SERIAL PRIMARY KEY, caller TEXT, receiver TEXT,
-                    ctype TEXT, status TEXT, offer TEXT, answer TEXT,
-                    updated_at TIMESTAMP DEFAULT NOW()
-                )
-            """)
-            if request.method == "POST":
-                d = request.json
-                act = d.get("action")
-                if act == "call":
-                    cur.execute("DELETE FROM rtc_calls WHERE caller=%s OR receiver=%s", (me, me))
-                    cur.execute("INSERT INTO rtc_calls (caller, receiver, ctype, status, offer) VALUES (%s,%s,%s,'ringing',%s)",
-                                (me, d.get("to"), d.get("ctype"), d.get("offer")))
-                elif act == "answer":
-                    cur.execute("UPDATE rtc_calls SET status='connected', answer=%s, updated_at=NOW() WHERE id=%s",
-                                (d.get("answer"), d.get("id")))
-                elif act == "end":
-                    cur.execute("DELETE FROM rtc_calls WHERE caller=%s OR receiver=%s", (me, me))
-                conn.commit()
-                return jsonify({"ok": 1})
-            cur.execute("SELECT * FROM rtc_calls WHERE (receiver=%s OR caller=%s) AND updated_at > NOW() - INTERVAL '2 minutes' ORDER BY id DESC LIMIT 1", (me, me))
-            row = cur.fetchone()
-            return jsonify(row or {})
-LIVE_AUDIO = {}
-
-LIVE_MEDIA = {}
-
-@app.route("/api/voice_relay/<other>", methods=["GET", "POST"])
-def voice_relay(other):
-    if "user" not in session:
-        return jsonify({})
-    me = session["user"]
-    if request.method == "POST":
-        d = request.json
-        if d.get("chunk"):
-            LIVE_MEDIA[f"a:{me}->{other}"] = d.get("chunk")
-        if d.get("frame"):
-            LIVE_MEDIA[f"v:{me}->{other}"] = d.get("frame")
-        return jsonify({"ok": 1})
-    return jsonify({
-        "chunk": LIVE_MEDIA.pop(f"a:{other}->{me}", ""),
-        "frame": LIVE_MEDIA.pop(f"v:{other}->{me}", "")
-    })
-@app.route("/api/avatar", methods=["POST"])
-def set_avatar():
-    if "user" not in session:
-        return jsonify({"ok": 0})
-    with get_db() as conn:
-        with conn.cursor() as cur:
-            cur.execute("ALTER TABLE users_v2 ADD COLUMN IF NOT EXISTS avatar TEXT DEFAULT ''")
-            cur.execute("UPDATE users_v2 SET avatar=%s WHERE username=%s", (request.json.get("avatar", ""), session["user"]))
-            conn.commit()
-    return jsonify({"ok": 1})
-
-@app.route("/api/del_msg/<int:mid>", methods=["POST"])
-def del_single_msg(mid):
-    if "user" not in session:
-        return jsonify({"ok": 0})
-    with get_db() as conn:
-        with conn.cursor() as cur:
-            cur.execute("DELETE FROM messages WHERE id=%s AND sender=%s", (mid, session["user"]))
-            conn.commit()
-    return jsonify({"ok": 1})
-
-@app.route("/api/add_contact/<other>", methods=["POST"])
-def add_contact(other):
-    if "user" not in session:
-        return jsonify({"ok": 0})
-    with get_db() as conn:
-        with conn.cursor() as cur:
-            cur.execute("CREATE TABLE IF NOT EXISTS contacts (owner TEXT, contact TEXT, PRIMARY KEY(owner, contact))")
-            cur.execute("INSERT INTO contacts (owner, contact) VALUES (%s, %s) ON CONFLICT DO NOTHING", (session["user"], other))
-            conn.commit()
-    return jsonify({"ok": 1})
-
+            cur.execute("SELECT DISTINCT comm_name AS name, COALESCE(NULLIF(owner, ''), %s) AS owner FROM comm_members WHERE username = %s", (me, me))
+            return jsonify(cur.fetchall())
 @app.route("/api/block/<other>", methods=["GET", "POST"])
 def toggle_block(other):
     if "user" not in session:
-        return jsonify({})
+        return jsonify({"blocked": False})
     me = session["user"]
     with get_db() as conn:
         with conn.cursor() as cur:
-            cur.execute("CREATE TABLE IF NOT EXISTS blocked_users (blocker TEXT, blocked TEXT, PRIMARY KEY(blocker, blocked))")
             cur.execute("SELECT 1 FROM blocked_users WHERE blocker=%s AND blocked=%s", (me, other))
-            exists = cur.fetchone()
+            exists = bool(cur.fetchone())
             if request.method == "POST":
                 if exists:
                     cur.execute("DELETE FROM blocked_users WHERE blocker=%s AND blocked=%s", (me, other))
                 else:
-                    cur.execute("INSERT INTO blocked_users VALUES (%s, %s)", (me, other))
+                    cur.execute("INSERT INTO blocked_users (blocker, blocked) VALUES (%s, %s) ON CONFLICT DO NOTHING", (me, other))
                 conn.commit()
-                return jsonify({"blocked": not bool(exists)})
-            return jsonify({"blocked": bool(exists)})
+                return jsonify({"blocked": not exists})
+            return jsonify({"blocked": exists})
+
+@app.route("/api/blocked_list")
+def get_blocked_list():
+    if "user" not in session:
+        return jsonify([])
+    with get_db() as conn:
+        with conn.cursor() as cur:
+            cur.execute("SELECT blocked FROM blocked_users WHERE blocker=%s", (session["user"],))
+            return jsonify([r["blocked"] for r in cur.fetchall()])
 
 @app.route("/api/disappear/<other>", methods=["GET", "POST"])
 def toggle_disappear(other):
     if "user" not in session:
-        return jsonify({})
+        return jsonify({"enabled": False})
     u1, u2 = sorted([session["user"], other])
     with get_db() as conn:
         with conn.cursor() as cur:
-            cur.execute("CREATE TABLE IF NOT EXISTS disappearing (u1 TEXT, u2 TEXT, enabled BOOLEAN DEFAULT FALSE, PRIMARY KEY(u1, u2))")
             cur.execute("SELECT enabled FROM disappearing WHERE u1=%s AND u2=%s", (u1, u2))
             row = cur.fetchone()
             cur_val = row["enabled"] if row else False
@@ -376,17 +349,35 @@ def toggle_disappear(other):
                 conn.commit()
                 return jsonify({"enabled": new_val})
             return jsonify({"enabled": cur_val})
-@app.route("/api/view_once/<int:mid>", methods=["POST"])
-def open_view_once(mid):
+
+@app.route("/api/star/<int:mid>", methods=["POST"])
+def toggle_star(mid):
     if "user" not in session:
-        return jsonify({})
+        return jsonify({"ok": 0})
     with get_db() as conn:
         with conn.cursor() as cur:
-            cur.execute("SELECT text, msg_type, file_data, file_name FROM messages WHERE id=%s", (mid,))
-            row = cur.fetchone()
-            cur.execute("DELETE FROM messages WHERE id=%s", (mid,))
+            cur.execute("UPDATE messages SET starred = NOT COALESCE(starred, FALSE) WHERE id=%s", (mid,))
             conn.commit()
-            return jsonify(row or {})
+    return jsonify({"ok": 1})
+
+@app.route("/api/starred")
+def get_starred():
+    if "user" not in session:
+        return jsonify([])
+    me = session["user"]
+    with get_db() as conn:
+        with conn.cursor() as cur:
+            cur.execute("SELECT id, sender, receiver, text, msg_type FROM messages WHERE starred=TRUE AND (sender=%s OR receiver=%s) ORDER BY id DESC", (me, me))
+            return jsonify(cur.fetchall())
+@app.route("/api/avatar", methods=["POST"])
+def update_avatar():
+    if "user" not in session:
+        return jsonify({"ok": 0})
+    with get_db() as conn:
+        with conn.cursor() as cur:
+            cur.execute("UPDATE users_v2 SET avatar=%s WHERE username=%s", (request.json.get("avatar", ""), session["user"]))
+            conn.commit()
+    return jsonify({"ok": 1})
 
 @app.route("/api/profile", methods=["GET", "POST"])
 def user_profile():
@@ -395,10 +386,6 @@ def user_profile():
     me = session["user"]
     with get_db() as conn:
         with conn.cursor() as cur:
-            cur.execute("ALTER TABLE users_v2 ADD COLUMN IF NOT EXISTS avatar TEXT DEFAULT ''")
-            cur.execute("ALTER TABLE users_v2 ADD COLUMN IF NOT EXISTS display_name TEXT DEFAULT ''")
-            cur.execute("ALTER TABLE users_v2 ADD COLUMN IF NOT EXISTS bio TEXT DEFAULT 'Hey there! I am using Whatsup'")
-            conn.commit()
             if request.method == "POST":
                 d = request.json
                 cur.execute("UPDATE users_v2 SET display_name=%s, bio=%s, phone=%s WHERE username=%s",
@@ -407,15 +394,6 @@ def user_profile():
                 return jsonify({"ok": 1})
             cur.execute("SELECT username, COALESCE(phone,'') AS phone, COALESCE(avatar,'') AS avatar, COALESCE(NULLIF(display_name,''), username) AS display_name, COALESCE(NULLIF(bio,''), 'Hey there! I am using Whatsup') AS bio FROM users_v2 WHERE username=%s", (me,))
             return jsonify(cur.fetchone() or {})
-@app.route("/api/blocked_list")
-def get_blocked_list():
-    if "user" not in session:
-        return jsonify([])
-    with get_db() as conn:
-        with conn.cursor() as cur:
-            cur.execute("CREATE TABLE IF NOT EXISTS blocked_users (blocker TEXT, blocked TEXT, PRIMARY KEY(blocker, blocked))")
-            cur.execute("SELECT blocked FROM blocked_users WHERE blocker=%s", (session["user"],))
-            return jsonify([r["blocked"] for r in cur.fetchall()])
 
 @app.route("/api/account", methods=["POST"])
 def update_account():
@@ -441,40 +419,6 @@ def update_account():
                 session.clear()
                 return jsonify({"ok": 1, "deleted": True})
     return jsonify({"ok": 0})
-
-@app.route("/api/star/<int:mid>", methods=["POST"])
-def toggle_star(mid):
-    if "user" not in session:
-        return jsonify({"ok": 0})
-    with get_db() as conn:
-        with conn.cursor() as cur:
-            cur.execute("ALTER TABLE messages ADD COLUMN IF NOT EXISTS starred BOOLEAN DEFAULT FALSE")
-            cur.execute("UPDATE messages SET starred = NOT COALESCE(starred, FALSE) WHERE id=%s", (mid,))
-            conn.commit()
-    return jsonify({"ok": 1})
-
-@app.route("/api/starred")
-def get_starred():
-    if "user" not in session:
-        return jsonify([])
-    me = session["user"]
-    with get_db() as conn:
-        with conn.cursor() as cur:
-            cur.execute("ALTER TABLE messages ADD COLUMN IF NOT EXISTS starred BOOLEAN DEFAULT FALSE")
-            cur.execute("SELECT id, sender, receiver, text, msg_type FROM messages WHERE starred=TRUE AND (sender=%s OR receiver=%s) ORDER BY id DESC", (me, me))
-            return jsonify(cur.fetchall())
-
-@app.route("/api/del_contact/<other>", methods=["POST"])
-def del_contact(other):
-    if "user" not in session:
-        return jsonify({"ok": 0})
-    me = session["user"]
-    with get_db() as conn:
-        with conn.cursor() as cur:
-            cur.execute("DELETE FROM contacts WHERE owner=%s AND contact=%s", (me, other))
-            cur.execute("DELETE FROM messages WHERE (sender=%s AND receiver=%s) OR (sender=%s AND receiver=%s)", (me, other, other, me))
-            conn.commit()
-    return jsonify({"ok": 1})
 
 @app.route("/logout")
 def logout():
