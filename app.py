@@ -40,29 +40,39 @@ with get_db() as conn:
         conn.commit()
 
 def make_png(size):
-    raw = bytearray()
-    c = size // 2
-    r_out, r_in = (size * 0.36) ** 2, (size * 0.22) ** 2
+    rows = []
+    c = size / 2.0
+    r_outer = size * 0.34
+    r_inner = size * 0.27
     for y in range(size):
-        raw.append(0)
+        row = bytearray([0])
         for x in range(size):
-            d = (x - c) ** 2 + (y - c) ** 2
-            raw.extend(b"\xff\xff\xff\xff" if r_in < d < r_out else b"\x25\xd3\x66\xff")
+            dx, dy = x - c, y - c
+            dist = (dx * dx + dy * dy) ** 0.5
+            # Green rounded square background (#25C16F)
+            bg = (37, 193, 111, 255)
+            # Red ring + tail + phone receiver (#B91C1C)
+            is_ring = r_inner <= dist <= r_outer
+            is_tail = (dx < -size * 0.14 and dy > size * 0.14 and abs(dx + dy) < size * 0.09 and dist < size * 0.42)
+            is_phone = (dist < size * 0.17 and abs(dx - dy) < size * 0.06 and (dx < -size * 0.03 or dy > size * 0.03 or dist < size * 0.08))
+            if is_ring or is_tail or is_phone:
+                row.extend((185, 28, 28, 255))
+            else:
+                row.extend(bg)
+        rows.append(bytes(row))
+    raw = b"".join(rows)
     def chunk(tag, data):
-        return struct.pack("!I", len(data)) + tag + data + struct.pack("!I", zlib.crc32(tag + data))
+        return struct.pack("!I", len(data)) + tag + data + struct.pack("!I", zlib.crc32(tag + data) & 0xFFFFFFFF)
     ihdr = struct.pack("!IIBBBBB", size, size, 8, 6, 0, 0, 0)
-    return b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", ihdr) + chunk(b"IDAT", zlib.compress(bytes(raw))) + chunk(b"IEND", b"")
-
-LOGO_SVG = '''<svg xmlns="http://w3.org" viewBox="0 0 100 100">
-  <rect width="100" height="100" rx="22" fill="#25C16F"/>
-  <path d="M50 18C32.3 18 18 31.6 18 48.5c0 6.2 1.9 12 5.3 16.9L18 82l17.4-5.1c4.4 2.3 9.4 3.6 14.6 3.6 17.7 0 32-13.6 32-30.5S67.7 18 50 18z" fill="none" stroke="#B91C1C" stroke-width="6.5" stroke-linejoin="round"/>
-  <path d="M41 35c-1.5 0-3.5 1.8-3.5 4.5 0 6.5 6.8 15.5 15.5 19.5 4.2 2 6.8 1.5 8.5-.2l2.5-2.5c.8-.8.8-2 0-2.8l-4.5-4c-.8-.7-2-.6-2.7.2l-1.8 2c-3.5-1.8-6.5-4.8-8.2-8.2l2-1.8c.8-.7.9-1.9.2-2.7l-4-4.5c-.8-.8-2-.8-2.8 0L41 35z" fill="#B91C1C"/>
-</svg>'''
+    return b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", ihdr) + chunk(b"IDAT", zlib.compress(raw)) + chunk(b"IEND", b"")
 
 @app.route("/icon-192.png")
+def icon192():
+    return Response(make_png(192), mimetype="image/png")
+
 @app.route("/icon-512.png")
-def app_icon():
-    return Response(LOGO_SVG, mimetype="image/svg+xml")
+def icon512():
+    return Response(make_png(512), mimetype="image/png")
 
 @app.route("/sw.js")
 def sw():
