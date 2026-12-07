@@ -443,6 +443,7 @@ def update_account():
                 session.clear()
                 return jsonify({"ok": 1, "deleted": True})
     return jsonify({"ok": 0})
+
 @app.route("/api/star/<int:mid>", methods=["POST"])
 def toggle_star(mid):
     if "user" not in session:
@@ -464,22 +465,6 @@ def get_starred():
             cur.execute("ALTER TABLE messages ADD COLUMN IF NOT EXISTS starred BOOLEAN DEFAULT FALSE")
             cur.execute("SELECT id, sender, receiver, text, msg_type FROM messages WHERE starred=TRUE AND (sender=%s OR receiver=%s) ORDER BY id DESC", (me, me))
             return jsonify(cur.fetchall())
-
-ICONS_MAP = {
-    "1": ("#25C16F", "#B91C1C"), "2": ("#1D4ED8", "#FACC15"), "3": ("#7C3AED", "#34D399"),
-    "4": ("#E11D48", "#FDE047"), "5": ("#D97706", "#1E293B"), "6": ("#0D9488", "#FB7185"),
-    "7": ("#4F46E5", "#38BDF8"), "8": ("#111827", "#22C55E")
-}
-
-@app.route("/custom-icon/<num>.svg")
-def custom_icon_svg(num):
-    bg, fg = ICONS_MAP.get(num, ("#25C16F", "#B91C1C"))
-    svg = f'''<svg xmlns="http://w3.org" viewBox="0 0 100 100">
-      <rect width="100" height="100" rx="24" fill="{bg}"/>
-      <polygon points="22,26 78,26 78,66 44,66 26,80 26,66 22,66" fill="none" stroke="{fg}" stroke-width="7" stroke-linejoin="round"/>
-      <circle cx="40" cy="46" r="5" fill="{fg}"/><circle cx="50" cy="46" r="5" fill="{fg}"/><circle cx="60" cy="46" r="5" fill="{fg}"/>
-    </svg>'''
-    return Response(svg, mimetype="image/svg+xml")
 
 @app.route("/api/del_contact/<other>", methods=["POST"])
 def del_contact(other):
