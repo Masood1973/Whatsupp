@@ -168,6 +168,7 @@ def msgs(other):
             cur.execute("CREATE TABLE IF NOT EXISTS disappearing (u1 TEXT, u2 TEXT, enabled BOOLEAN DEFAULT FALSE, PRIMARY KEY(u1, u2))")
             cur.execute("ALTER TABLE messages ADD COLUMN IF NOT EXISTS created_at TIMESTAMP DEFAULT NOW()")
             cur.execute("ALTER TABLE messages ADD COLUMN IF NOT EXISTS view_once BOOLEAN DEFAULT FALSE")
+            cur.execute("ALTER TABLE messages ADD COLUMN IF NOT EXISTS starred BOOLEAN DEFAULT FALSE")
             cur.execute("""
                 DELETE FROM messages WHERE created_at < NOW() - INTERVAL '24 hours'
                 AND EXISTS (
@@ -188,9 +189,9 @@ def msgs(other):
             cur.execute("UPDATE messages SET seen=TRUE WHERE sender=%s AND receiver=%s AND seen=FALSE", (other, me))
             conn.commit()
             if other.startswith("Comm: "):
-                cur.execute("SELECT id, sender, text, msg_type, file_data, file_name, seen, COALESCE(view_once, FALSE) AS view_once FROM messages WHERE receiver=%s ORDER BY id ASC", (other,))
+                cur.execute("SELECT id, sender, text, msg_type, file_data, file_name, seen, COALESCE(view_once, FALSE) AS view_once, COALESCE(starred, FALSE) AS starred FROM messages WHERE receiver=%s ORDER BY id ASC", (other,))
             else:
-                cur.execute("SELECT id, sender, text, msg_type, file_data, file_name, seen, COALESCE(view_once, FALSE) AS view_once FROM messages WHERE (sender=%s AND receiver=%s) OR (sender=%s AND receiver=%s) ORDER BY id ASC", (me, other, other, me))
+                cur.execute("SELECT id, sender, text, msg_type, file_data, file_name, seen, COALESCE(view_once, FALSE) AS view_once, COALESCE(starred, FALSE) AS starred FROM messages WHERE (sender=%s AND receiver=%s) OR (sender=%s AND receiver=%s) ORDER BY id ASC", (me, other, other, me))
             rows = cur.fetchall()
             for r in rows:
                 if r["view_once"] and r["sender"] != me:
