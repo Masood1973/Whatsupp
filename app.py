@@ -53,12 +53,16 @@ def make_png(size):
     ihdr = struct.pack("!IIBBBBB", size, size, 8, 6, 0, 0, 0)
     return b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", ihdr) + chunk(b"IDAT", zlib.compress(bytes(raw))) + chunk(b"IEND", b"")
 
+LOGO_SVG = '''<svg xmlns="http://w3.org" viewBox="0 0 100 100">
+  <rect width="100" height="100" rx="22" fill="#25C16F"/>
+  <path d="M50 18C32.3 18 18 31.6 18 48.5c0 6.2 1.9 12 5.3 16.9L18 82l17.4-5.1c4.4 2.3 9.4 3.6 14.6 3.6 17.7 0 32-13.6 32-30.5S67.7 18 50 18z" fill="none" stroke="#B91C1C" stroke-width="6.5" stroke-linejoin="round"/>
+  <path d="M41 35c-1.5 0-3.5 1.8-3.5 4.5 0 6.5 6.8 15.5 15.5 19.5 4.2 2 6.8 1.5 8.5-.2l2.5-2.5c.8-.8.8-2 0-2.8l-4.5-4c-.8-.7-2-.6-2.7.2l-1.8 2c-3.5-1.8-6.5-4.8-8.2-8.2l2-1.8c.8-.7.9-1.9.2-2.7l-4-4.5c-.8-.8-2-.8-2.8 0L41 35z" fill="#B91C1C"/>
+</svg>'''
+
 @app.route("/icon-192.png")
 @app.route("/icon-512.png")
 def app_icon():
-    if os.path.exists("static/logo.png"):
-        return send_from_directory("static", "logo.png")
-    return send_from_directory(".", "logo.png")
+    return Response(LOGO_SVG, mimetype="image/svg+xml")
 
 @app.route("/sw.js")
 def sw():
