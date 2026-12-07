@@ -163,7 +163,7 @@ def msgs(other):
             cur.execute("CREATE TABLE IF NOT EXISTS blocked_users (blocker TEXT, blocked TEXT, PRIMARY KEY(blocker, blocked))")
             cur.execute("CREATE TABLE IF NOT EXISTS disappearing (u1 TEXT, u2 TEXT, enabled BOOLEAN DEFAULT FALSE, PRIMARY KEY(u1, u2))")
             cur.execute("ALTER TABLE messages ADD COLUMN IF NOT EXISTS created_at TIMESTAMP DEFAULT NOW()")
-            # 24 ghante purane disappearing messages auto-delete karein
+            cur.execute("ALTER TABLE messages ADD COLUMN IF NOT EXISTS view_once BOOLEAN DEFAULT FALSE")
             cur.execute("""
                 DELETE FROM messages WHERE created_at < NOW() - INTERVAL '24 hours'
                 AND EXISTS (
@@ -177,17 +177,22 @@ def msgs(other):
                 if cur.fetchone():
                     return jsonify({"error": "Blocked"}), 403
                 d = request.json
-                cur.execute("INSERT INTO messages (sender, receiver, text, msg_type, file_data, file_name) VALUES (%s,%s,%s,%s,%s,%s)",
-                            (me, other, d.get("text", ""), d.get("type", "text"), d.get("file_data", ""), d.get("file_name", "")))
+                cur.execute("INSERT INTO messages (sender, receiver, text, msg_type, file_data, file_name, view_once) VALUES (%s,%s,%s,%s,%s,%s,%s)",
+                            (me, other, d.get("text", ""), d.get("type", "text"), d.get("file_data", ""), d.get("file_name", ""), bool(d.get("view_once", False))))
                 conn.commit()
                 return jsonify({"ok": 1})
             cur.execute("UPDATE messages SET seen=TRUE WHERE sender=%s AND receiver=%s AND seen=FALSE", (other, me))
             conn.commit()
             if other.startswith("Comm: "):
-                cur.execute("SELECT id, sender, text, msg_type, file_data, file_name, seen FROM messages WHERE receiver=%s ORDER BY id ASC", (other,))
+                cur.execute("SELECT id, sender, text, msg_type, file_data, file_name, seen, COALESCE(view_once, FALSE) AS view_once FROM messages WHERE receiver=%s ORDER BY id ASC", (other,))
             else:
-                cur.execute("SELECT id, sender, text, msg_type, file_data, file_name, seen FROM messages WHERE (sender=%s AND receiver=%s) OR (sender=%s AND receiver=%s) ORDER BY id ASC", (me, other, other, me))
-            return jsonify(cur.fetchall())
+                cur.execute("SELECT id, sender, text, msg_type, file_data, file_name, seen, COALESCE(view_once, FALSE) AS view_once FROM messages WHERE (sender=%s AND receiver=%s) OR (sender=%s AND receiver=%s) ORDER BY id ASC", (me, other, other, me))
+            rows = cur.fetchall()
+            for r in rows:
+                if r["view_once"] and r["sender"] != me:
+                    r["text"] = ""
+                    r["file_data"] = ""
+            return jsonify(rows)
 
 @app.route("/api/status", methods=["GET", "POST"])
 def status():
@@ -370,6 +375,17 @@ def toggle_disappear(other):
                 conn.commit()
                 return jsonify({"enabled": new_val})
             return jsonify({"enabled": cur_val})
+@app.route("/api/view_once/<int:mid>", methods=["POST"])
+def open_view_once(mid):
+    if "user" not in session:
+        return jsonify({})
+    with get_db() as conn:
+        with conn.cursor() as cur:
+            cur.execute("SELECT text, msg_type, file_data, file_name FROM messages WHERE id=%s", (mid,))
+            row = cur.fetchone()
+            cur.execute("DELETE FROM messages WHERE id=%s", (mid,))
+            conn.commit()
+            return jsonify(row or {})
 
 @app.route("/logout")
 def logout():
