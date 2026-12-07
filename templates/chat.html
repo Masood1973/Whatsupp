@@ -848,15 +848,64 @@ function applyThemeAndWP() {
   if (mb) mb.style.background = wp ? 'url(' + wp + ') center/cover no-repeat' : '';
 }
 applyThemeAndWP();
+<script>
 function makeIconDataUrl(bg, fg) {
-  let svg = '<svg xmlns="http://w3.org" viewBox="0 0 100 100"><rect width="100" height="100" rx="24" fill="' + bg + '"/><polygon points="22,26 78,26 78,66 44,66 26,80 26,66 22,66" fill="none" stroke="' + fg + '" stroke-width="7" stroke-linejoin="round"/><circle cx="40" cy="46" r="5" fill="' + fg + '"/><circle cx="50" cy="46" r="5" fill="' + fg + '"/><circle cx="60" cy="46" r="5" fill="' + fg + '"/></svg>';
-  return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
+  let c = document.createElement('canvas');
+  c.width = 100; c.height = 100;
+  let g = c.getContext('2d');
+  g.fillStyle = bg;
+  g.beginPath();
+  g.roundRect(0, 0, 100, 100, 24);
+  g.fill();
+  g.strokeStyle = fg;
+  g.lineWidth = 7;
+  g.lineJoin = 'round';
+  g.beginPath();
+  g.moveTo(22, 26); g.lineTo(78, 26); g.lineTo(78, 66);
+  g.lineTo(44, 66); g.lineTo(26, 80); g.lineTo(26, 66);
+  g.lineTo(22, 66); g.closePath();
+  g.stroke();
+  g.fillStyle = fg;
+  [40, 50, 60].forEach(cx => { g.beginPath(); g.arc(cx, 46, 5, 0, Math.PI * 2); g.fill(); });
+  return c.toDataURL('image/png');
 }
 
-function makeIconDataUrl(bg, fg) {
-  let svg = '<svg xmlns="http://w3.org" viewBox="0 0 100 100"><rect width="100" height="100" rx="24" fill="' + bg + '"/><polygon points="22,26 78,26 78,66 44,66 26,80 26,66 22,66" fill="none" stroke="' + fg + '" stroke-width="7" stroke-linejoin="round"/><circle cx="40" cy="46" r="5" fill="' + fg + '"/><circle cx="50" cy="46" r="5" fill="' + fg + '"/><circle cx="60" cy="46" r="5" fill="' + fg + '"/></svg>';
-  return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
-}
+window.openAppearance = function() {
+  const ICONS = [
+    ['#25C16F','#B91C1C'], ['#1D4ED8','#FACC15'], ['#7C3AED','#34D399'], ['#E11D48','#FDE047'],
+    ['#D97706','#1E293B'], ['#0D9488','#FB7185'], ['#4F46E5','#38BDF8'], ['#111827','#22C55E']
+  ];
+  let ig = document.getElementById('icon-grid');
+  if (ig) {
+    ig.innerHTML = '';
+    ICONS.forEach((pair, idx) => {
+      let url = makeIconDataUrl(pair[0], pair[1]);
+      let im = document.createElement('img');
+      im.src = url;
+      im.style.cssText = 'width:54px;height:54px;border-radius:14px;cursor:pointer;border:2px solid #ddd;margin:auto;display:block';
+      im.onclick = () => {
+        localStorage.setItem('custom_icon_url', url);
+        let lk = document.querySelector('link[rel="icon"]');
+        if (lk) lk.href = url;
+        if (typeof toast === 'function') toast('App Icon #' + (idx + 1) + ' applied!');
+      };
+      ig.appendChild(im);
+    });
+  }
+  let tg = document.getElementById('theme-grid');
+  if (tg && typeof THEMES_20 !== 'undefined') {
+    tg.innerHTML = '';
+    THEMES_20.forEach((t, idx) => {
+      let sw = document.createElement('div');
+      sw.style.cssText = 'height:34px;border-radius:8px;cursor:pointer;background:' + t[0] + ';border:2px solid ' + t[1];
+      sw.onclick = () => { localStorage.setItem('theme_idx', idx); if (typeof applyThemeAndWP === 'function') applyThemeAndWP(); if (typeof toast === 'function') toast('Theme #' + (idx + 1) + ' applied!'); };
+      tg.appendChild(sw);
+    });
+  }
+  let m = document.getElementById('app-modal');
+  if (m) { m.style.zIndex = '999'; m.style.display = 'flex'; }
+};
+</script>
 
 function openAppearance() {
   const ICONS = [
