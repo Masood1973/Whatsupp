@@ -489,16 +489,6 @@ def del_contact(other):
     with get_db() as conn:
         with conn.cursor() as cur:
             cur.execute("DELETE FROM contacts WHERE owner=%s AND contact=%s", (me, other))
-            conn.commit()
-    return jsonify({"ok": 1})
-
-@app.route("/api/clear/<other>", methods=["POST"])
-def clear_chat_msgs(other):
-    if "user" not in session:
-        return jsonify({"ok": 0})
-    me = session["user"]
-    with get_db() as conn:
-        with conn.cursor() as cur:
             cur.execute("DELETE FROM messages WHERE (sender=%s AND receiver=%s) OR (sender=%s AND receiver=%s)", (me, other, other, me))
             conn.commit()
     return jsonify({"ok": 1})
