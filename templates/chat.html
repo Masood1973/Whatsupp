@@ -946,38 +946,58 @@ async function toggleRec() {
 
 async function setupMediaAndPeer(kind, isOffer) {
   try {
-    let constraints = kind === 'video' ? { audio: true, video: { facingMode: facing } } : { audio: true, video: false };
-    localStream = await navigator.mediaDevices.getUserMedia(constraints);
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      toast('Call requires HTTPS browser');
+      return endCall();
+    }
+    try {
+      let constraints = kind === 'video' ? { audio: true, video: { facingMode: facing } } : { audio: true, video: false };
+      localStream = await navigator.mediaDevices.getUserMedia(constraints);
+    } catch (mediaErr) {
+      localStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: kind === 'video' });
+    }
+
     let lv = document.getElementById('local-vid');
-    lv.style.display = kind === 'video' ? 'block' : 'none';
-    lv.srcObject = localStream;
-    pc = new RTCPeerConnection({ iceServers: Array.of({ urls: 'stun:https://google.com' }) });
+    if (lv) {
+      lv.style.display = kind === 'video' ? 'block' : 'none';
+      lv.srcObject = localStream;
+    }
+
+    pc = new RTCPeerConnection({
+      iceServers: [
+        { urls: 'stun:https://google.com' },
+        { urls: 'stun:https://google.com' }
+      ]
+    });
+
     localStream.getTracks().forEach(t => pc.addTrack(t, localStream));
-    pc.ontrack = e => { document.getElementById('remote-vid').srcObject = e.streams.at(0); document.getElementById('call-stat').innerText = 'Connected'; };
-    pc.onicecandidate = e => { if (e.candidate) fetch('/api/call', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ to: callPeer, type: 'ice', data: JSON.stringify(e.candidate) }) }); };
+    pc.ontrack = e => {
+      document.getElementById('remote-vid').srcObject = e.streams[0];
+      document.getElementById('call-stat').innerText = 'Connected';
+    };
+    pc.onicecandidate = e => {
+      if (e.candidate) {
+        fetch('/api/call', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ to: callPeer, type: 'ice', data: JSON.stringify(e.candidate) })
+        });
+      }
+    };
+
     if (isOffer) {
-      let off = await pc.createOffer(); await pc.setLocalDescription(off);
-      fetch('/api/call', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ to: callPeer, type: 'offer:' + kind, data: JSON.stringify(off) }) });
+      let off = await pc.createOffer();
+      await pc.setLocalDescription(off);
+      fetch('/api/call', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ to: callPeer, type: 'offer:' + kind, data: JSON.stringify(off) })
+      });
     }
   } catch (e) {
-    toast('Call Error: ' + (e.message || 'Check Camera/Mic permission'));
+    toast('Call Error: ' + (e.name || e.message || 'Check Camera/Mic permission'));
     endCall();
   }
-}
-
-async function setupMediaAndPeer(kind, isOffer) {
-  try {
-    localStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: kind === 'video' ? { facingMode: facing } : false });
-    document.getElementById('local-vid').srcObject = localStream;
-    pc = new RTCPeerConnection({ iceServers: Array.of({ urls: 'stun:https://google.com' }) });
-    localStream.getTracks().forEach(t => pc.addTrack(t, localStream));
-    pc.ontrack = e => { document.getElementById('remote-vid').srcObject = e.streams.at(0); document.getElementById('call-stat').innerText = 'Connected'; };
-    pc.onicecandidate = e => { if (e.candidate) fetch('/api/call', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ to: callPeer, type: 'ice', data: JSON.stringify(e.candidate) }) }); };
-    if (isOffer) {
-      let off = await pc.createOffer(); await pc.setLocalDescription(off);
-      fetch('/api/call', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ to: callPeer, type: 'offer:' + kind, data: JSON.stringify(off) }) });
-    }
-  } catch (e) { toast('Camera/Mic error'); endCall(); }
 }
 function acceptCall() {
   document.getElementById('acc-btn').style.display = 'none';
