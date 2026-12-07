@@ -132,7 +132,7 @@ def index():
 def ping():
     return "pong", 200
 
-@app.route("/api/users")
+@app.route("/chat")
 def chat():
     if "user" not in session:
         return redirect("/")
