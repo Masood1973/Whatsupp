@@ -368,17 +368,33 @@ function switchTab(tab) {
 }
 
 function renderOnlinePeoples() {
-  let list = Array.isArray(window.usersData) ? window.usersData : [];
-  let onlineUsers = list.filter(u => u.online === true || u.is_online === true || u.status === 'online');
+  let list = Array.isArray(window.usersData) ? window.usersData : (typeof usersData !== 'undefined' ? usersData : []);
+  let onlineUsers = list.filter(u => u.online === true || u.online === 1 || u.is_online === true || u.status === 'online');
+
   let badge = document.getElementById('online-badge');
   if (badge) badge.textContent = onlineUsers.length;
 
   let box = document.getElementById('online-list');
   if (!box) return;
   if (onlineUsers.length === 0) {
-    box.innerHTML = '<div style="padding:16px;text-align:center;color:#8696a0;">Is waqt koi user online nahi hai.</div>';
+    box.innerHTML = '<div style="padding:20px;text-align:center;color:#8696a0;">Is waqt koi user online nahi hai.</div>';
     return;
   }
+  box.innerHTML = onlineUsers.map(u => `
+    <div onclick="setFilter('all', document.querySelector('.chips .chip')); openChat('${u.username}');"
+         style="display:flex;align-items:center;gap:12px;padding:10px;border-bottom:1px solid #f0f2f5;cursor:pointer;">
+      <div style="position:relative;width:42px;height:42px;border-radius:50%;background:#dfe5e7;display:flex;align-items:center;justify-content:center;font-weight:bold;">
+        ${(u.display_name || u.username)[0].toUpperCase()}
+        <span style="position:absolute;bottom:1px;right:1px;width:11px;height:11px;background:#25D366;border:2px solid #fff;border-radius:50%;"></span>
+      </div>
+      <div style="flex:1;">
+        <div style="font-weight:600;">${u.display_name || u.username}</div>
+        <div style="font-size:12px;color:#00a884;">Online</div>
+      </div>
+      ${Number(u.unread || 0) > 0 ? `<span style="background:#25D366;color:#fff;font-size:11px;padding:2px 7px;border-radius:12px;">${u.unread}</span>` : ''}
+    </div>
+  `).join('');
+}
   box.innerHTML = onlineUsers.map(u => `
     <div onclick="switchTab('chats'); openChat('${u.username}');"
          style="display:flex;align-items:center;gap:12px;padding:10px;border-bottom:1px solid #f0f2f5;cursor:pointer;">
@@ -427,7 +443,17 @@ function setFilter(f, btn) {
   curFilter = f;
   document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
   if (btn) btn.classList.add('active');
-  renderUsers();
+
+  let uList = document.getElementById('user-list');
+  let pComm = document.getElementById('panel-comm');
+  let pOnline = document.getElementById('panel-online');
+
+  if (uList) uList.style.display = (f === 'comm' || f === 'online') ? 'none' : 'block';
+  if (pComm) pComm.style.display = (f === 'comm') ? 'block' : 'none';
+  if (pOnline) pOnline.style.display = (f === 'online') ? 'block' : 'none';
+
+  if (f === 'online') renderOnlinePeoples();
+  else if (f !== 'comm') renderUsers();
 }
 function loadUsers() {
   fetch('/api/users').then(r => r.json()).then(data => {
@@ -468,7 +494,7 @@ function renderUsers() {
     totUnread += (x.unread || 0);
     if (q && !x.username.toLowerCase().includes(q) && !(x.display_name || '').toLowerCase().includes(q)) return;
     if (curFilter === 'fav' && !favs.includes(x.username)) return;
-    if (curFilter === 'unread' && !x.unread) return;
+    if (curFilter === 'unread') list = list.filter(u => Number(u.unread || 0) > 0);
     let card = el('div', 'card');
     let left = el('div', '', ''); left.style.cssText = 'display:flex;align-items:center;flex:1';
     left.onclick = () => openChat(x.username);
