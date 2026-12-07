@@ -453,7 +453,11 @@ function endCall() {
 
 function startChat() {
   let u = document.getElementById('new-u').value.trim();
-  if (u) { document.getElementById('modal').style.display = 'none'; openChat(u); }
+  if (u) {
+    fetch('/api/add_contact/' + u, {method:'POST'});
+    document.getElementById('modal').style.display = 'none';
+    openChat(u);
+  }
 }
 
 function openChat(u) {
