@@ -89,7 +89,7 @@ def send_otp(email):
         except Exception:
             pass
     return f"Demo OTP: {otp}"
-"
+    
 @app.route("/", methods=["GET", "POST"])
 def index():
     if "user" in session:
