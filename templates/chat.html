@@ -944,6 +944,8 @@ async function toggleRec() {
   }
 }
 
+let pendingIce = [];
+
 async function setupMediaAndPeer(kind, isOffer) {
   try {
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
@@ -959,20 +961,32 @@ async function setupMediaAndPeer(kind, isOffer) {
 
     let lv = document.getElementById('local-vid');
     if (lv) {
+      lv.muted = true;
+      lv.playsInline = true;
       lv.style.display = kind === 'video' ? 'block' : 'none';
       lv.srcObject = localStream;
+      lv.play().catch(() => {});
     }
 
+    let stun1 = 'stun:' + 'https://google.com';
+    let stun2 = 'stun:' + 'https://google.com';
     pc = new RTCPeerConnection({
       iceServers: [
-        { urls: 'stun:https://google.com' },
-        { urls: 'stun:https://google.com' }
+        { urls: stun1 },
+        { urls: stun2 }
       ]
     });
 
     localStream.getTracks().forEach(t => pc.addTrack(t, localStream));
     pc.ontrack = e => {
-      document.getElementById('remote-vid').srcObject = e.streams[0];
+      let rv = document.getElementById('remote-vid');
+      if (rv) {
+        rv.srcObject = e.streams[0];
+        rv.muted = false;
+        rv.volume = 1.0;
+        rv.playsInline = true;
+        rv.play().catch(() => {});
+      }
       document.getElementById('call-stat').innerText = 'Connected';
     };
     pc.onicecandidate = e => {
@@ -1004,6 +1018,7 @@ function startCall(peer, kind) {
   let target = peer || active;
   if (!target) return toast('Pehle kisi user ki chat kholein');
   callPeer = target;
+  pendingIce = [];
   document.getElementById('call-box').style.display = 'flex';
   document.getElementById('call-peer').innerText = target;
   document.getElementById('call-stat').innerText = 'Calling (' + kind + ')...';
@@ -1013,9 +1028,14 @@ function startCall(peer, kind) {
 
 function acceptCall() {
   document.getElementById('acc-btn').style.display = 'none';
+  document.getElementById('call-stat').innerText = 'Connecting...';
   if (window._incOffer) {
     setupMediaAndPeer(window._incKind, false).then(async () => {
       await pc.setRemoteDescription(new RTCSessionDescription(JSON.parse(window._incOffer)));
+      for (let c of pendingIce) {
+        try { await pc.addIceCandidate(new RTCIceCandidate(c)); } catch (e) {}
+      }
+      pendingIce = [];
       let ans = await pc.createAnswer();
       await pc.setLocalDescription(ans);
       fetch('/api/call', {
@@ -1043,6 +1063,7 @@ async function flipCamera() {
   if (sender) sender.replaceTrack(vt);
   document.getElementById('local-vid').srcObject = ns;
 }
+
 function endCall() {
   if (pc) { pc.close(); pc = null; }
   if (localStream) { localStream.getTracks().forEach(t => t.stop()); localStream = null; }
