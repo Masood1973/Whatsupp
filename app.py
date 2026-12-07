@@ -490,15 +490,6 @@ def del_contact(other):
             cur.execute("DELETE FROM contacts WHERE owner=%s AND contact=%s", (me, other))
             conn.commit()
     return jsonify({"ok": 1})
-@app.route("/api/delete/<int:mid>", methods=["POST"])
-def del_single_msg(mid):
-    if "user" not in session:
-        return jsonify({"ok": 0})
-    with get_db() as conn:
-        with conn.cursor() as cur:
-            cur.execute("DELETE FROM messages WHERE id=%s AND sender=%s", (mid, session["user"]))
-            conn.commit()
-    return jsonify({"ok": 1})
 
 @app.route("/api/clear/<other>", methods=["POST"])
 def clear_chat_msgs(other):
