@@ -170,8 +170,6 @@ def msgs(other):
                 AND EXISTS (
                     SELECT 1 FROM disappearing d WHERE d.enabled = TRUE
                     AND ((d.u1 = messages.sender AND d.u2 = messages.receiver) OR (d.u2 = messages.sender AND d.u1 = messages.receiver))
-                )
-            """)
                 cur.execute("INSERT INTO messages (sender, receiver, text, msg_type, file_data, file_name, view_once) VALUES (%s,%s,%s,%s,%s,%s,%s)",
                             (me, other, d.get("text", ""), d.get("type", "text"), d.get("file_data", ""), d.get("file_name", ""), bool(d.get("view_once", False))))
                 cur.execute("INSERT INTO contacts (owner, contact) VALUES (%s, %s) ON CONFLICT DO NOTHING", (other, me))
