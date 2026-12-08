@@ -165,10 +165,41 @@ body.dark .reply-bar{background:#1f2c34;color:#e9edef}
 </div>
 
 
-    <div id="tab-communities" class="list-area" style="display:none">
-      <div class="card" onclick="menuAction('New community')"><b>+ New Community</b><span>Apni community aur groups banayein</span></div>
-      <div id="comm-list"></div>
+    <div id="tab-communities" style="display:none;flex:1;overflow-y:auto;background:#fff;padding-bottom:80px;">
+      <!-- Top Communities Header -->
+      <div style="display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid #f0f2f5;">
+        <span style="font-size:21px;font-weight:700;color:#111b21;">Communities</span>
+        <span onclick="toggleMenu(event)" style="font-size:20px;padding:0 6px;cursor:pointer;color:#111b21;">⋮</span>
+      </div>
+
+      <!-- WhatsApp Style Hero Section -->
+      <div id="comm-hero" style="padding:28px 24px 16px;text-align:center;">
+        <!-- Green Community Illustration Card -->
+        <div style="width:136px;height:136px;margin:0 auto 22px;background:#e7fce3;border-radius:26px;border:2px solid #111b21;display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:14px;box-sizing:border-box;">
+          <div style="background:#fff;border:1.5px solid #111b21;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:24px;">👥</div>
+          <div style="background:#25D366;border:1.5px solid #111b21;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px;">✏️</div>
+          <div style="background:#8ce99a;border:1.5px solid #111b21;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px;">🍏</div>
+          <div style="background:#128C7E;color:#fff;border:1.5px solid #111b21;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:bold;">+ −<br>= ×</div>
+        </div>
+
+        <h2 style="margin:0 0 10px;font-size:21px;font-weight:700;color:#111b21;">Stay connected with a community</h2>
+        <p style="margin:0 0 24px;font-size:14px;line-height:1.5;color:#54656f;">
+          Communities bring members together in topic-based groups, and make it easy to get admin announcements. Any community you're added to will appear here.
+        </p>
+
+        <button onclick="createCommunity()" style="width:100%;max-width:320px;background:#1daa61;color:#fff;border:none;padding:13px 20px;border-radius:24px;font-size:15px;font-weight:600;cursor:pointer;box-shadow:0 2px 6px rgba(29,170,97,0.25);">
+          Start your community
+        </button>
+
+        <div style="margin-top:24px;font-size:13px;color:#54656f;">
+          Tap <span style="display:inline-block;background:#54656f;color:#fff;font-size:11px;padding:1px 5px;border-radius:4px;font-weight:bold;">+</span> on the Chats tab to create a new community.
+        </div>
+      </div>
+
+      <!-- Saved Communities List (Appears Below) -->
+      <div id="comm-list" style="padding:8px 16px;"></div>
     </div>
+
 
     <div id="tab-calls" class="list-area" style="display:none">
       <h4 style="margin:8px 4px">Call History & Contacts</h4>
