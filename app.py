@@ -220,7 +220,7 @@ def messages_api(other):
                 )
                 conn.commit()
                 return jsonify({"ok": 1})
-@app.route("/api/delete_msg/<int:msg_id>", methods=["POST"])
+ @app.route("/api/delete_msg/<int:msg_id>", methods=["POST"])
 def delete_single_msg(msg_id):
     if "user" not in session:
         return jsonify({"error": "unauthorized"}), 401
@@ -247,7 +247,7 @@ def clear_chat_api(other):
                 )
         conn.commit()
     return jsonify({"ok": 1})
-  
+ 
 
             if is_group:
                 cur.execute(
