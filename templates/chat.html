@@ -3160,5 +3160,95 @@ setInterval(function() {
   document.head.appendChild(styleLock);
 })();
 </script>
+<script>
+// Anonymous User Filter & Contact Request Notification Banner
+(function() {
+  // 1. Incoming Contact Requests check karein aur top par green banner dikhayein
+  function checkContactRequests() {
+    fetch('/api/requests').then(function(r) { return r.ok ? r.json() : []; }).then(function(reqs) {
+      var oldBanner = document.getElementById('anon-req-banner');
+      if (!Array.isArray(reqs) || reqs.length === 0) {
+        if (oldBanner) oldBanner.remove();
+        return;
+      }
+      var req = reqs[0];
+      if (oldBanner && oldBanner.dataset.sender === req.sender) return;
+      if (oldBanner) oldBanner.remove();
+
+      var banner = document.createElement('div');
+      banner.id = 'anon-req-banner';
+      banner.dataset.sender = req.sender;
+      banner.style.cssText = 'position:fixed;top:10px;left:50%;transform:translateX(-50%);width:92%;max-width:440px;background:#fff;border:2px solid #25D366;border-radius:14px;padding:12px 14px;box-shadow:0 6px 20px rgba(0,0,0,0.2);z-index:100001;display:flex;align-items:center;justify-content:space-between;gap:10px;';
+      banner.innerHTML =
+        '<div>' +
+          '<div style="font-size:12px;font-weight:700;color:#075E54;">📩 New Message Request</div>' +
+          '<div style="font-size:14px;color:#111b21;"><b>@' + req.sender + '</b> aap ko message bhejna chahta hai</div>' +
+        '</div>' +
+        '<div style="display:flex;gap:6px;">' +
+          '<button type="button" id="req-acc-btn" style="background:#1daa61;color:#fff;border:none;padding:7px 12px;border-radius:10px;font-weight:700;font-size:12px;cursor:pointer;">✅ Accept</button>' +
+          '<button type="button" id="req-rej-btn" style="background:#fee2e2;color:#dc2626;border:none;padding:7px 10px;border-radius:10px;font-weight:700;font-size:12px;cursor:pointer;">✕</button>' +
+        '</div>';
+      document.body.appendChild(banner);
+
+      document.getElementById('req-acc-btn').onclick = function() {
+        fetch('/api/handle_request', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ sender: req.sender, action: 'accept' })
+        }).then(function() {
+          banner.remove();
+          if (typeof loadUsers === 'function') loadUsers();
+          if (typeof toast === 'function') toast('✅ @' + req.sender + ' add ho gaya!');
+        });
+      };
+
+      document.getElementById('req-rej-btn').onclick = function() {
+        fetch('/api/handle_request', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ sender: req.sender, action: 'reject' })
+        }).then(function() {
+          banner.remove();
+        });
+      };
+    }).catch(function() {});
+  }
+
+  // 2. Agar aap kisi aise user ko message bhejein jis ne aap ko add nahi kiya toh alert dikhayein
+  var origSend = window.send;
+  window.send = function() {
+    var inp = document.getElementById('minput');
+    var txt = inp ? inp.value.trim() : '';
+    var target = window.active || (typeof active !== 'undefined' ? active : '');
+    if (!txt || !target) return;
+
+    if (target.startsWith('Comm: ')) {
+      return origSend();
+    }
+
+    fetch('/api/messages/' + encodeURIComponent(target), {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ type: 'text', text: txt })
+    }).then(function(r) {
+      return r.json().then(function(data) {
+        if (r.status === 403 && data.error === 'request_sent') {
+          alert(data.msg);
+          inp.value = '';
+          if (typeof toggleBtn === 'function') toggleBtn();
+        } else if (r.ok) {
+          inp.value = '';
+          if (typeof toggleBtn === 'function') toggleBtn();
+          lastM = -1;
+          if (typeof loadMsgs === 'function') loadMsgs();
+        }
+      });
+    });
+  };
+
+  setInterval(checkContactRequests, 3000);
+  checkContactRequests();
+})();
+</script>
 </body>
 </html>
