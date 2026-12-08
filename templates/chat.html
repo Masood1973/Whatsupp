@@ -2007,6 +2007,120 @@ function pinGroupsOnTop() {
 
 setTimeout(pinGroupsOnTop, 600);
 setInterval(pinGroupsOnTop, 3000);
+// Backend-Matched Real Group Chat & Member Add System
+let localGroups = JSON.parse(localStorage.getItem('my_groups_' + ME) || '["Apna Ghar"]');
+
+function saveLocalGroup(name) {
+  if (!name) return;
+  if (!localGroups.includes(name)) {
+    localGroups.unshift(name);
+    localStorage.setItem('my_groups_' + ME, JSON.stringify(localGroups));
+  }
+}
+
+createCommunity = function() {
+  let name = prompt('Nayi Community ya Group ka naam likhein:');
+  if (!name || !name.trim()) return;
+  let cleanName = name.trim();
+  saveLocalGroup(cleanName);
+
+  // Backend ko exact action: "create" bhejein
+  fetch('/api/communities', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ action: 'create', name: cleanName })
+  }).finally(() => {
+    if (typeof toast === 'function') toast('✅ Group "' + cleanName + '" ban gaya!');
+    pinGroupsOnTop();
+    openGroupRoom(cleanName);
+  });
+};
+
+// Group mein naya member add karne ka function
+function addMemberToGroup(groupTitle) {
+  let member = prompt('Group "' + groupTitle + '" mein kis username ko add karna hai?');
+  if (!member || !member.trim()) return;
+  fetch('/api/communities', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ action: 'add', name: groupTitle, member: member.trim() })
+  }).then(() => {
+    if (typeof toast === 'function') toast('✅ @' + member.trim() + ' ko group mein add kar diya gaya!');
+  });
+}
+
+// Group Chat Room kholein (Header par +Add member button ke saath)
+openGroupRoom = function(groupTitle) {
+  if (!groupTitle) return;
+  let roomName = groupTitle.startsWith('Comm: ') ? groupTitle : ('Comm: ' + groupTitle);
+  active = roomName;
+  lastM = -1;
+  document.getElementById('ctitle').innerText = groupTitle;
+  document.getElementById('csub').innerHTML = `Group Chat • <span onclick="addMemberToGroup('${groupTitle.replace(/'/g, "\\'")}')" style="text-decoration:underline;cursor:pointer;font-weight:bold;">+ Add Member</span>`;
+  let av = document.getElementById('chat-av');
+  if (av) av.innerHTML = '👥';
+  document.getElementById('chat-box').style.display = 'flex';
+  if (typeof loadMsgs === 'function') loadMsgs();
+};
+
+// Main Chats list aur Communities tab mein saare Groups ko sab se upar pin karein
+function pinGroupsOnTop() {
+  fetch('/api/communities').then(r => r.ok ? r.json() : []).then(rows => {
+    let allNames = [...localGroups];
+    if (Array.isArray(rows)) {
+      rows.forEach(c => { if (c.name && !allNames.includes(c.name)) allNames.push(c.name); });
+    }
+
+    // 1. Main Chats ("All") list ke top par lagayein
+    let list = document.getElementById('user-list');
+    if (list && list.style.display !== 'none') {
+      list.querySelectorAll('.grp-pinned').forEach(e => e.remove());
+      [...allNames].reverse().forEach(gName => {
+        let card = document.createElement('div');
+        card.className = 'card grp-pinned';
+        card.style.cssText = 'border-left:4px solid #25D366;background:#f7fff9;';
+        card.innerHTML = `
+          <div style="display:flex;align-items:center;flex:1;">
+            <div class="av-wrap"><div class="avatar" style="background:#00a884;">👥</div></div>
+            <div>
+              <div style="font-weight:700;font-size:15px;color:#111b21;">${gName} <span style="font-size:10px;background:#dcfce7;color:#15803d;padding:2px 6px;border-radius:8px;margin-left:4px;">GROUP</span></div>
+              <div style="font-size:12px;color:#00a884;">Tap to chat • + Add members</div>
+            </div>
+          </div>
+          <div class="act-icons"><span style="font-size:18px;">💬</span></div>
+        `;
+        card.onclick = () => openGroupRoom(gName);
+        list.insertBefore(card, list.firstChild);
+      });
+    }
+
+    // 2. Communities tab mein bhi update karein
+    let hero = document.getElementById('comm-hero');
+    if (hero) hero.style.display = allNames.length > 0 ? 'none' : 'block';
+    document.querySelectorAll('#comm-list').forEach(cBox => {
+      cBox.innerHTML = '';
+      allNames.forEach(gName => {
+        let cCard = document.createElement('div');
+        cCard.style.cssText = 'padding:12px;border:1px solid #e9edef;border-radius:12px;margin-bottom:8px;display:flex;align-items:center;justify-content:space-between;background:#fff;cursor:pointer;';
+        cCard.innerHTML = `
+          <div style="display:flex;align-items:center;gap:12px;">
+            <div style="width:44px;height:44px;border-radius:50%;background:#00a884;color:#fff;display:flex;align-items:center;justify-content:center;font-size:20px;">👥</div>
+            <div>
+              <div style="font-weight:700;color:#111b21;">${gName}</div>
+              <div style="font-size:12px;color:#00a884;">Tap to open Group Chat</div>
+            </div>
+          </div>
+          <span style="color:#25D366;font-weight:bold;font-size:18px;">💬</span>
+        `;
+        cCard.onclick = () => openGroupRoom(gName);
+        cBox.appendChild(cCard);
+      });
+    });
+  }).catch(() => {});
+}
+
+setTimeout(pinGroupsOnTop, 400);
+setInterval(pinGroupsOnTop, 2500);
 
 </script>
 </body>
