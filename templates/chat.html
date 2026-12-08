@@ -121,10 +121,49 @@ body.dark .reply-bar{background:#1f2c34;color:#e9edef}
       <button class="fab" onclick="document.getElementById('modal').style.display='flex'">+</button>
     </div>
 
-    <div id="tab-updates" class="list-area" style="display:none">
-      <div class="card" onclick="postStatus()"><b>+ Post Status</b><span>Text or Camera</span></div>
-      <div id="status-list"></div>
+    <div id="tab-updates" style="display:none;flex:1;overflow-y:auto;background:#fff;position:relative;padding-bottom:130px;">
+  <!-- Top Status Header -->
+  <div style="display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid #f0f2f5;">
+    <span style="font-size:20px;font-weight:700;color:#111b21;">Status</span>
+    <div style="display:flex;align-items:center;gap:14px;">
+      <button onclick="openPhotoStatus()" title="Add Status" style="width:30px;height:30px;border-radius:50%;border:2px solid #111b21;background:transparent;font-size:18px;font-weight:bold;display:flex;align-items:center;justify-content:center;cursor:pointer;">+</button>
     </div>
+  </div>
+
+  <!-- My Status Row -->
+  <div onclick="openPhotoStatus()" style="display:flex;align-items:center;gap:14px;padding:14px 16px;cursor:pointer;">
+    <div style="position:relative;width:52px;height:52px;">
+      <div id="my-status-pic" style="width:52px;height:52px;border-radius:50%;background:#dfe5e7;display:flex;align-items:center;justify-content:center;font-weight:bold;font-size:20px;color:#54656f;overflow:hidden;">👤</div>
+      <span style="position:absolute;bottom:0;right:0;width:20px;height:20px;border-radius:50%;background:#25D366;color:#fff;border:2px solid #fff;font-size:15px;font-weight:bold;display:flex;align-items:center;justify-content:center;">+</span>
+    </div>
+    <div>
+      <div style="font-weight:600;font-size:16px;color:#111b21;">My status</div>
+      <div style="font-size:13px;color:#667781;">Click to add status update</div>
+    </div>
+  </div>
+
+  <!-- Recent Label -->
+  <div style="padding:8px 16px;font-size:13px;font-weight:600;color:#667781;">Recent</div>
+
+  <!-- Recent Status List (Green Rings) -->
+  <div id="status-list" style="padding:0 16px;"></div>
+
+  <!-- Hidden File Input for Photo & Video Status -->
+  <input type="file" id="status-file-inp" accept="image/*,video/*" style="display:none" onchange="uploadStatusFile(this)">
+
+  <!-- Bottom Right Floating Buttons (Text Status & Photo and Video) -->
+  <div style="position:fixed;right:18px;bottom:76px;display:flex;flex-direction:column;align-items:center;gap:12px;z-index:50;">
+    <div onclick="openTextStatus()" style="display:flex;flex-direction:column;align-items:center;cursor:pointer;">
+      <div style="width:46px;height:46px;border-radius:50%;background:#f0f2f5;box-shadow:0 2px 6px rgba(0,0,0,0.15);display:flex;align-items:center;justify-content:center;font-size:19px;">✏️</div>
+      <span style="font-size:11px;color:#54656f;margin-top:3px;font-weight:500;">Text status</span>
+    </div>
+    <div onclick="openPhotoStatus()" style="display:flex;flex-direction:column;align-items:center;cursor:pointer;">
+      <div style="width:54px;height:54px;border-radius:16px;background:#25D366;color:#fff;box-shadow:0 3px 8px rgba(0,0,0,0.2);display:flex;align-items:center;justify-content:center;font-size:22px;">📷</div>
+      <span style="font-size:11px;color:#54656f;margin-top:3px;font-weight:500;">Photo and video</span>
+    </div>
+  </div>
+</div>
+
 
     <div id="tab-communities" class="list-area" style="display:none">
       <div class="card" onclick="menuAction('New community')"><b>+ New Community</b><span>Apni community aur groups banayein</span></div>
