@@ -206,12 +206,26 @@ def messages_api(other):
                             return jsonify({"error": "blocked"}), 403
                     except Exception:
                         conn.rollback()
-                    try:
-                        cur.execute("SELECT 1 FROM contacts WHERE owner=%s AND contact=%s", (other, me))
+
+                    # Check karein ke kya 'other' ne 'me' ko pehle se add kiya hua hai
+                    cur.execute("SELECT 1 FROM contacts WHERE owner=%s AND contact=%s", (other, me))
+                    is_accepted = cur.fetchone() is not None
+
+                    if not is_accepted:
+                        # Anonymous user ka direct message rokein aur Contact Request bhejein
+                        cur.execute("""
+                            CREATE TABLE IF NOT EXISTS contact_requests (
+                                id SERIAL PRIMARY KEY,
+                                sender TEXT NOT NULL,
+                                receiver TEXT NOT NULL,
+                                status TEXT DEFAULT 'pending'
+                            )
+                        """)
+                        cur.execute("SELECT 1 FROM contact_requests WHERE sender=%s AND receiver=%s AND status='pending'", (me, other))
                         if not cur.fetchone():
-                            cur.execute("INSERT INTO contacts (owner, contact) VALUES (%s, %s)", (other, me))
-                    except Exception:
-                        conn.rollback()
+                            cur.execute("INSERT INTO contact_requests (sender, receiver, status) VALUES (%s, %s, 'pending')", (me, other))
+                        conn.commit()
+                        return jsonify({"error": "request_sent", "msg": "⏳ Aap is user ki contact list mein nahi hain. Contact Request bhej di gayi hai!"}), 403
 
                 cur.execute(
                     """INSERT INTO messages (sender, receiver, msg_type, text, file_data, file_name, seen, created_at)
@@ -220,7 +234,7 @@ def messages_api(other):
                 )
                 conn.commit()
                 return jsonify({"ok": 1})
- 
+
 
             if is_group:
                 cur.execute(
@@ -552,6 +566,47 @@ def delete_group_api():
                 cur.execute("DELETE FROM messages WHERE receiver = %s", ("Comm: " + gname,))
             except Exception:
                 conn.rollback()
+        conn.commit()
+    return jsonify({"ok": 1})
+@app.route("/api/requests", methods=["GET"])
+def get_contact_requests():
+    if "user" not in session:
+        return jsonify([])
+    me = session["user"]
+    with get_db() as conn:
+        with conn.cursor() as cur:
+            cur.execute("""
+                CREATE TABLE IF NOT EXISTS contact_requests (
+                    id SERIAL PRIMARY KEY,
+                    sender TEXT NOT NULL,
+                    receiver TEXT NOT NULL,
+                    status TEXT DEFAULT 'pending'
+                )
+            """)
+            conn.commit()
+            cur.execute("SELECT id, sender FROM contact_requests WHERE receiver=%s AND status='pending' ORDER BY id DESC", (me,))
+            return jsonify([dict(r) for r in cur.fetchall()])
+
+@app.route("/api/handle_request", methods=["POST"])
+def handle_contact_request():
+    if "user" not in session:
+        return jsonify({"error": "unauthorized"}), 401
+    me = session["user"]
+    d = request.json or {}
+    sender = d.get("sender", "")
+    action = d.get("action", "")
+    with get_db() as conn:
+        with conn.cursor() as cur:
+            if action == "accept" and sender:
+                cur.execute("INSERT INTO contacts (owner, contact) VALUES (%s, %s) ON CONFLICT DO NOTHING", (me, sender))
+                cur.execute("INSERT INTO contacts (owner, contact) VALUES (%s, %s) ON CONFLICT DO NOTHING", (sender, me))
+                cur.execute("UPDATE contact_requests SET status='accepted' WHERE sender=%s AND receiver=%s", (sender, me))
+                cur.execute(
+                    "INSERT INTO messages (sender, receiver, msg_type, text, seen, created_at) VALUES (%s, %s, 'text', %s, FALSE, NOW())",
+                    (me, sender, "✅ @" + me + " accepted your contact request! Ab aap baat kar sakte hain.")
+                )
+            elif action == "reject" and sender:
+                cur.execute("UPDATE contact_requests SET status='rejected' WHERE sender=%s AND receiver=%s", (sender, me))
         conn.commit()
     return jsonify({"ok": 1})
 
