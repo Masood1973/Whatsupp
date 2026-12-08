@@ -1367,6 +1367,128 @@ loadUsers();
 loadMyProfile();
 setInterval(() => { loadMsgs(); pollCall(); }, 2500);
 function googleTranslateElementInit(){new google.translate.TranslateElement({pageLanguage:'en'},'google_translate_element');}
+
+function openTextStatus() {
+  let txt = prompt('Apna Text Status likhein:');
+  if (!txt || !txt.trim()) return;
+  fetch('/api/status', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ text: txt.trim(), media_data: '' })
+  }).then(r => {
+    if (!r.ok) throw new Error('Server error');
+    if (typeof toast === 'function') toast('✅ Text status post ho gaya!');
+    loadStatus();
+  }).catch(() => alert('Status post nahi ho saka, dobara try karein.'));
+}
+
+function openPhotoStatus() {
+  let inp = document.getElementById('status-file-inp');
+  if (!inp) {
+    inp = document.createElement('input');
+    inp.type = 'file';
+    inp.id = 'status-file-inp';
+    inp.accept = 'image/*,video/*';
+    inp.style.display = 'none';
+    inp.onchange = function() { uploadStatusFile(this); };
+    document.body.appendChild(inp);
+  }
+  inp.value = '';
+  inp.click();
+}
+
+function uploadStatusFile(inp) {
+  let f = inp.files && inp.files[0];
+  if (!f) return;
+  if (typeof toast === 'function') toast('⏳ Status upload ho raha hai...');
+
+  let r = new FileReader();
+  r.onload = ev => {
+    let dataUrl = ev.target.result;
+    if (f.type.startsWith('image')) {
+      let img = new Image();
+      img.onload = () => {
+        let canvas = document.createElement('canvas');
+        let maxW = 720;
+        let scale = img.width > maxW ? (maxW / img.width) : 1;
+        canvas.width = img.width * scale;
+        canvas.height = img.height * scale;
+        canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+        sendStatusPayload('', canvas.toDataURL('image/jpeg', 0.72), inp);
+      };
+      img.src = dataUrl;
+    } else {
+      if (f.size > 4 * 1024 * 1024) {
+        alert('Video 4MB se chhoti rakhein taake fast upload ho.');
+        return;
+      }
+      sendStatusPayload('', dataUrl, inp);
+    }
+  };
+  r.readAsDataURL(f);
+}
+
+function sendStatusPayload(text, mediaData, inp) {
+  fetch('/api/status', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ text: text, media_data: mediaData })
+  }).then(r => {
+    if (!r.ok) throw new Error('Upload failed');
+    if (typeof toast === 'function') toast('✅ Status upload ho gaya!');
+    if (inp) inp.value = '';
+    loadStatus();
+  }).catch(() => alert('Status upload error! Chhoti file try karein.'));
+}
+
+function loadStatus() {
+  fetch('/api/status').then(r => r.json()).then(rows => {
+    let box = document.getElementById('status-list');
+    if (!box) return;
+    if (!Array.isArray(rows) || rows.length === 0) {
+      box.innerHTML = '<div style="padding:16px 0;color:#8696a0;font-size:13px;">Abhi koi recent status nahi hai.</div>';
+      return;
+    }
+    box.innerHTML = rows.map(s => {
+      let media = s.media_data || '';
+      let isImg = media.startsWith('data:image');
+      let isVid = media.startsWith('data:video');
+      let preview = isImg
+        ? `<img src="${media}" style="width:100%;height:100%;object-fit:cover;">`
+        : (isVid
+          ? `<div style="font-size:16px;color:#fff;background:#111b21;width:100%;height:100%;display:flex;align-items:center;justify-content:center;">▶️</div>`
+          : `<div style="font-size:11px;padding:4px;text-align:center;color:#fff;background:#00a884;width:100%;height:100%;display:flex;align-items:center;justify-content:center;">${(s.text || 'Status').slice(0, 18)}</div>`);
+      return `
+        <div onclick="viewStatusItem('${encodeURIComponent(JSON.stringify(s))}')" style="display:flex;align-items:center;gap:14px;padding:10px 0;cursor:pointer;border-bottom:1px solid #f0f2f5;">
+          <div style="width:54px;height:54px;border-radius:50%;padding:2px;border:2.5px solid #25D366;display:flex;align-items:center;justify-content:center;">
+            <div style="width:46px;height:46px;border-radius:50%;overflow:hidden;">${preview}</div>
+          </div>
+          <div>
+            <div style="font-weight:600;font-size:15px;color:#111b21;">${s.username || 'User'}</div>
+            <div style="font-size:12px;color:#667781;">Tap to view status</div>
+          </div>
+        </div>`;
+    }).join('');
+  }).catch(() => {});
+}
+
+function viewStatusItem(encoded) {
+  try {
+    let s = JSON.parse(decodeURIComponent(encoded));
+    let media = s.media_data || '';
+    if (media.startsWith('data:image')) {
+      let w = window.open('');
+      w.document.write('<body style="margin:0;background:#000;display:flex;align-items:center;justify-content:center;"><img src="' + media + '" style="max-width:100%;max-height:100vh;"></body>');
+    } else if (media.startsWith('data:video')) {
+      let w = window.open('');
+      w.document.write('<body style="margin:0;background:#000;display:flex;align-items:center;justify-content:center;"><video src="' + media + '" controls autoplay style="max-width:100%;max-height:100vh;"></video></body>');
+    } else {
+      alert('📢 ' + (s.username || 'Status') + ':\n\n' + (s.text || 'Status'));
+    }
+  } catch (e) {}
+}
+
+setTimeout(loadStatus, 1000);
 </script>
 <script src="https://google.com"></script>
 </body>
