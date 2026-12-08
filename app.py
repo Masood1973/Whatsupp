@@ -290,6 +290,17 @@ def status():
     me = session["user"]
     with get_db() as conn:
         with conn.cursor() as cur:
+            cur.execute("""
+                CREATE TABLE IF NOT EXISTS statuses (
+                    id SERIAL PRIMARY KEY,
+                    username TEXT NOT NULL,
+                    text TEXT DEFAULT '',
+                    media_data TEXT DEFAULT '',
+                    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+                )
+            """)
+            cur.execute("ALTER TABLE statuses ADD COLUMN IF NOT EXISTS created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP")
+            cur.execute("ALTER TABLE statuses ADD COLUMN IF NOT EXISTS media_data TEXT DEFAULT ''")
             cur.execute("DELETE FROM statuses WHERE created_at IS NOT NULL AND created_at < NOW() - INTERVAL '24 hours'")
             if request.method == "POST":
                 d = request.json or {}
