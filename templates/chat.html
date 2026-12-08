@@ -1843,6 +1843,54 @@ setInterval(() => {
     if (m && m.style.display === 'flex') m.style.zIndex = '99999';
   });
 }, 200);
+// Bulletproof Send Message Fix (Click + Enter Key)
+function send() {
+  let inp = document.getElementById('minput');
+  let txt = inp ? inp.value.trim() : '';
+  if (!txt) return;
+  if (!active) {
+    alert('Pehle kisi user ki chat kholein!');
+    return;
+  }
+
+  let finalTxt = (typeof replyObj !== 'undefined' && replyObj)
+    ? (`╭ ↩ ${replyObj.sender}: ${replyObj.text.slice(0, 30)}\n${txt}`)
+    : txt;
+
+  if (typeof cancelReply === 'function') cancelReply();
+  inp.value = '';
+  if (typeof toggleBtn === 'function') toggleBtn();
+
+  fetch('/api/messages/' + encodeURIComponent(active), {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ type: 'text', text: finalTxt })
+  })
+  .then(async r => {
+    if (r.status === 403) {
+      alert('🚫 Yeh user blocked hai! Pehle Settings > Privacy se unblock karein.');
+      return;
+    }
+    if (!r.ok) {
+      alert('❌ Message send nahi hua (Server error ' + r.status + ')');
+      return;
+    }
+    lastM = -1;
+    if (typeof loadMsgs === 'function') loadMsgs();
+  })
+  .catch(() => alert('❌ Network error! Dobara try karein.'));
+}
+
+// Button aur Enter key ko directly send() se jorein
+setTimeout(() => {
+  let sb = document.getElementById('send-btn');
+  if (sb) sb.onclick = send;
+  let mi = document.getElementById('minput');
+  if (mi) {
+    mi.onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); send(); } };
+  }
+}, 500);
+
 </script>
 </body>
 </html>
