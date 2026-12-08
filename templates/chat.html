@@ -2510,5 +2510,260 @@ window.back = function() {
   }, 600);
 })();
 </script>
+<script>
+// 1. Delete Single Message, Clear All Chat (User + Group) & 1️⃣ View Once Text + Voice Note
+(function() {
+  var meUser = (typeof ME !== 'undefined' && ME) ? ME : (document.querySelector('.logo')?.innerText.trim() || '');
+  var isViewOnce = false;
+
+  // Input bar mein 1️⃣ View Once button add/activate karein
+  function ensureVoButton() {
+    var micBtn = document.getElementById('mic-btn');
+    if (!micBtn) return;
+    var voBtn = document.getElementById('vo-btn');
+    if (!voBtn) {
+      voBtn = document.createElement('button');
+      voBtn.id = 'vo-btn';
+      voBtn.innerText = '1️⃣';
+      voBtn.title = 'View Once (Text & Voice)';
+      voBtn.style.cssText = 'width:38px;height:38px;border-radius:50%;border:none;background:#f0f2f5;font-size:16px;cursor:pointer;flex-shrink:0;opacity:0.65;';
+      micBtn.parentElement.insertBefore(voBtn, micBtn);
+    }
+    voBtn.onclick = function() {
+      isViewOnce = !isViewOnce;
+      voBtn.style.opacity = isViewOnce ? '1' : '0.65';
+      voBtn.style.background = isViewOnce ? '#dcfce7' : '#f0f2f5';
+      voBtn.style.border = isViewOnce ? '2px solid #25D366' : 'none';
+      if (typeof toast === 'function') toast(isViewOnce ? '1️⃣ View Once ON (Text ya Voice bhejein)' : 'View Once OFF');
+    };
+  }
+  setInterval(ensureVoButton, 1000);
+
+  // Floating Action Bar mein 🗑️ Delete button add karein
+  function ensureDeleteInBar() {
+    var bar = document.getElementById('msg-act-bar');
+    if (!bar || document.getElementById('bar-del-btn')) return;
+    var delBtn = document.createElement('button');
+    delBtn.id = 'bar-del-btn';
+    delBtn.innerText = '🗑️ Delete';
+    delBtn.style.cssText = 'border:none;background:#fee2e2;color:#dc2626;font-weight:bold;padding:5px 10px;border-radius:14px;font-size:12px;cursor:pointer;';
+    delBtn.onclick = function() {
+      if (!activeMsgCtx || !activeMsgCtx.id) return alert('Is message ko delete karne ke liye page refresh karein.');
+      if (!confirm('Kya aap yeh message delete karna chahte hain?')) return;
+      fetch('/api/delete_msg/' + activeMsgCtx.id, { method: 'POST' }).then(function() {
+        if (typeof closeMsgBar === 'function') closeMsgBar();
+        lastM = -1;
+        loadAllMessages();
+      });
+    };
+    bar.insertBefore(delBtn, bar.lastElementChild);
+  }
+  setInterval(ensureDeleteInBar, 1000);
+
+  // Clear All Chat (Direct User aur Group Chat dono ke liye)
+  window.clearChat = function() {
+    var target = window.active || active;
+    if (!target) return;
+    if (!confirm('Kya aap is chat ke saare messages delete karna chahte hain?')) return;
+    fetch('/api/clear/' + encodeURIComponent(target), { method: 'POST' }).then(function() {
+      lastM = -1;
+      loadAllMessages();
+      if (typeof toast === 'function') toast('🗑️ Saari chat delete ho gayi!');
+    });
+  };
+
+  // View Once Modal Open & Destroy
+  window.openViewOnceItem = function(msgId, kind, payload) {
+    var modal = document.getElementById('vo-modal');
+    var box = document.getElementById('vo-content');
+    if (!modal || !box) return;
+    modal.style.display = 'flex';
+    modal.style.zIndex = '10000';
+
+    if (kind === 'vo_audio') {
+      box.innerHTML = '<div style="padding:14px;"><div style="font-size:13px;color:#54656f;margin-bottom:10px;">🎧 Ek baar sunne ke baad yeh voice note delete ho jayega:</div><audio controls autoplay src="' + payload + '" style="width:100%;"></audio></div>';
+    } else {
+      box.innerHTML = '<div style="padding:16px;background:#f0fdf4;border:1px solid #25D366;border-radius:12px;font-size:16px;color:#111b21;word-wrap:break-word;">' + payload + '</div>';
+    }
+
+    // Server se delete kar dein taake dobara na khul sake
+    if (msgId) {
+      fetch('/api/delete_msg/' + msgId, { method: 'POST' }).then(function() {
+        lastM = -1;
+      });
+    }
+  };
+
+  // Send Text (Normal + 1️⃣ View Once Text)
+  window.send = function() {
+    var inp = document.getElementById('minput');
+    var txt = inp ? inp.value.trim() : '';
+    var target = window.active || active;
+    if (!txt || !target) return;
+
+    var finalTxt = txt;
+    var msgType = 'text';
+    if (isViewOnce) {
+      finalTxt = 'VIEW_ONCE_TEXT::' + txt;
+      msgType = 'vo_text';
+      isViewOnce = false;
+      ensureVoButton();
+    } else if (typeof replyObj !== 'undefined' && replyObj) {
+      finalTxt = '╭ ↩ ' + replyObj.sender + ': ' + replyObj.text.slice(0, 30) + '\n' + txt;
+    }
+
+    if (typeof cancelReply === 'function') cancelReply();
+    inp.value = '';
+    if (typeof toggleBtn === 'function') toggleBtn();
+
+    fetch('/api/messages/' + encodeURIComponent(target), {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ type: msgType, text: finalTxt })
+    }).then(function() {
+      lastM = -1;
+      loadAllMessages();
+    });
+  };
+
+  // Voice Recording (Normal + 1️⃣ View Once Voice Note)
+  var voRec = null, voChunks = [];
+  window.toggleRec = async function() {
+    var btn = document.getElementById('mic-btn');
+    var target = window.active || active;
+    if (!target) return;
+
+    if (voRec && voRec.state === 'recording') {
+      voRec.stop();
+      btn.style.background = '#1daa61';
+      return;
+    }
+    try {
+      var st = await navigator.mediaDevices.getUserMedia({ audio: true });
+      voChunks = [];
+      var mime = MediaRecorder.isTypeSupported('audio/webm') ? 'audio/webm' : 'audio/mp4';
+      voRec = new MediaRecorder(st, { mimeType: mime });
+      voRec.ondataavailable = function(e) { if (e.data.size > 0) voChunks.push(e.data); };
+      voRec.onstop = function() {
+        var r = new FileReader();
+        var sendAsVo = isViewOnce;
+        isViewOnce = false;
+        ensureVoButton();
+        r.onload = function(ev) {
+          fetch('/api/messages/' + encodeURIComponent(target), {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              type: sendAsVo ? 'vo_audio' : 'audio',
+              file_data: ev.target.result,
+              file_name: 'voice.webm'
+            })
+          }).then(function() {
+            lastM = -1;
+            loadAllMessages();
+          });
+        };
+        r.readAsDataURL(new Blob(voChunks, { type: mime }));
+        st.getTracks().forEach(function(t) { t.stop(); });
+      };
+      voRec.start();
+      btn.style.background = '#ef4444';
+      if (typeof toast === 'function') toast(isViewOnce ? '1️⃣ Recording View Once Voice...' : '🎤 Recording... dubara tap kar ke bhejein');
+    } catch (e) {
+      alert('Microphone permission allow karein');
+    }
+  };
+
+  // Unified Message Renderer (Delete ID + View Once Pills + Group Senders)
+  function loadAllMessages() {
+    var target = window.active || active;
+    if (!target) return;
+    fetch('/api/messages/' + encodeURIComponent(target)).then(function(r) { return r.json(); }).then(function(rows) {
+      if (!Array.isArray(rows) || rows.length === lastM) return;
+      lastM = rows.length;
+      var box = document.getElementById('messages');
+      if (!box) return;
+      box.innerHTML = '';
+
+      var datePill = document.createElement('div');
+      datePill.innerText = target.startsWith('Comm: ') ? 'Group Conversation' : 'Today';
+      datePill.style.cssText = 'align-self:center;background:#fff;color:#54656f;font-size:12px;font-weight:600;padding:5px 12px;border-radius:10px;box-shadow:0 1px 2px rgba(0,0,0,0.08);margin:4px 0;';
+      box.appendChild(datePill);
+
+      rows.forEach(function(m) {
+        var isMe = m.sender === meUser;
+        var tStr = (m.created_at || '').slice(11, 16) || new Date().toTimeString().slice(0, 5);
+        var txt = m.text || '';
+        var d = document.createElement('div');
+        d.className = 'msg ' + (isMe ? 'me' : 'other');
+
+        var senderTag = (target.startsWith('Comm: ') && !isMe)
+          ? '<div style="font-size:11px;font-weight:700;color:#075E54;margin-bottom:2px;">@' + m.sender + '</div>'
+          : '';
+
+        // 1. View Once Text or View Once Voice Note
+        if (m.type === 'vo_text' || txt.startsWith('VIEW_ONCE_TEXT::') || m.type === 'vo_audio') {
+          var isVoAud = (m.type === 'vo_audio');
+          var cleanPayload = isVoAud ? (m.file_data || '') : txt.replace('VIEW_ONCE_TEXT::', '');
+          d.innerHTML = senderTag +
+            '<div style="display:flex;align-items:center;gap:8px;padding:4px 6px;cursor:pointer;font-weight:600;color:#075E54;">' +
+              '<span style="font-size:18px;">1️⃣</span>' +
+              '<span>' + (isVoAud ? 'View once voice message' : 'View once message') + '</span>' +
+            '</div>' +
+            '<div style="font-size:10px;color:#667781;text-align:right;">' + tStr + '</div>';
+          d.onclick = function() {
+            if (isMe) {
+              alert('1️⃣ Aap ne View Once message bheja hai (Sirf receiver ek baar khol sakta hai).');
+            } else {
+              window.openViewOnceItem(m.id, isVoAud ? 'vo_audio' : 'vo_text', cleanPayload);
+            }
+          };
+          box.appendChild(d);
+          return;
+        }
+
+        // 2. Normal Text / Image / Audio
+        var bodyHtml = '';
+        if (m.type === 'image' && m.file_data) {
+          bodyHtml = '<img src="' + m.file_data + '" style="max-width:220px;border-radius:8px;display:block">';
+        } else if (m.type === 'audio' && m.file_data) {
+          bodyHtml = '<audio controls src="' + m.file_data + '" style="max-width:220px"></audio>';
+        } else if (m.file_data) {
+          bodyHtml = '<a class="dl-btn" href="' + m.file_data + '" download="' + (m.file_name || 'file') + '">📎 ' + (m.file_name || 'Download File') + '</a>';
+        } else {
+          bodyHtml = '<span>' + txt + '</span>';
+        }
+
+        var tick = isMe ? '<span class="tick ' + (m.seen ? 'seen' : '') + '">✓✓</span>' : '';
+        d.innerHTML = senderTag + bodyHtml + ' <span style="font-size:10px;color:#667781;margin-left:6px;">' + tStr + '</span>' + tick;
+// Tap on any message to Delete, React, Reply, or Forward
+d.onclick = function(e) {
+if (e.target.tagName === 'AUDIO' || e.target.tagName === 'A' || e.target.tagName === 'BUTTON') return;
+activeMsgCtx = {
+id: m.id,
+key: target + '_' + m.id,
+sender: m.sender,
+type: m.type || 'text',
+text: txt,
+file_data: m.file_data || '',
+file_name: m.file_name || '',
+preview: txt || 'Media'
+};
+if (typeof openMsgBar === 'function') openMsgBar(activeMsgCtx);
+};
+box.appendChild(d);
+});
+box.scrollTop = box.scrollHeight;
+}).catch(function() {});
+}
+window.loadMsgs = loadAllMessages;
+setInterval(function() {
+var sb = document.getElementById('send-btn');
+if (sb) sb.onclick = window.send;
+var mb = document.getElementById('mic-btn');
+if (mb) mb.onclick = window.toggleRec;
+if (window.active || active) loadAllMessages();
+}, 1500);
+})();
 </body>
 </html>
