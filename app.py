@@ -247,7 +247,7 @@ def clear_chat_api(other):
                 )
         conn.commit()
     return jsonify({"ok": 1})
-   
+  
 
             if is_group:
                 cur.execute(
