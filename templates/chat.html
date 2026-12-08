@@ -3044,5 +3044,61 @@ setInterval(function() {
   if (extra) extra.remove();
 }, 300);
 </script>
+<script>
+// Poora Group Delete karne ka Option (Chat ⋮ Menu mein)
+(function() {
+  var meUser = (typeof ME !== 'undefined' && ME) ? ME : (document.querySelector('.logo')?.innerText.trim() || '');
+
+  window.deleteCurrentGroup = function() {
+    var target = window.active || (typeof active !== 'undefined' ? active : '');
+    if (!target || !target.startsWith('Comm: ')) return;
+    var gTitle = target.replace('Comm: ', '').trim();
+    if (!confirm('Kya aap poora group "' + gTitle + '" aur us ke saare messages hamesha ke liye delete karna chahte hain?')) return;
+
+    // 1. Local storage se hatayein
+    ['wa_groups_' + meUser, 'my_groups_' + meUser].forEach(function(k) {
+      var arr = JSON.parse(localStorage.getItem(k) || '[]').filter(function(x) { return x !== gTitle; });
+      localStorage.setItem(k, JSON.stringify(arr));
+    });
+
+    // 2. Database se group aur messages delete karein
+    fetch('/api/delete_group', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name: gTitle })
+    }).then(function() {
+      if (typeof window.back === 'function') window.back();
+      if (typeof toast === 'function') toast('❌ Group "' + gTitle + '" delete ho gaya!');
+    });
+  };
+
+  // Jab Group Chat khuli ho toh ⋮ menu mein "❌ Delete Group" dikhayein
+  setInterval(function() {
+    var menu = document.getElementById('chat-more-menu');
+    if (!menu) return;
+    var delGrpBtn = document.getElementById('menu-del-grp');
+    var target = window.active || (typeof active !== 'undefined' ? active : '');
+    var isGrp = target && target.startsWith('Comm: ');
+
+    if (isGrp) {
+      if (!delGrpBtn) {
+        delGrpBtn = document.createElement('div');
+        delGrpBtn.id = 'menu-del-grp';
+        delGrpBtn.className = 'menu-item';
+        delGrpBtn.style.cssText = 'color:#dc2626;font-weight:700;border-top:1px solid #f0f2f5;';
+        delGrpBtn.innerText = '❌ Delete Group';
+        delGrpBtn.onclick = function() {
+          menu.style.display = 'none';
+          window.deleteCurrentGroup();
+        };
+        menu.appendChild(delGrpBtn);
+      }
+      delGrpBtn.style.display = 'block';
+    } else if (delGrpBtn) {
+      delGrpBtn.style.display = 'none';
+    }
+  }, 400);
+})();
+</script>
 </body>
 </html>
