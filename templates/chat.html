@@ -1834,7 +1834,15 @@ document.addEventListener('DOMContentLoaded', () => {
   let savedLang = localStorage.getItem('app_lang_' + ME);
   if (savedLang && document.getElementById('cur-lang-lbl')) document.getElementById('cur-lang-lbl').innerText = savedLang;
 });
+// Settings ko modals se neeche rakhein aur har modal ko sab se upar layein
+setInterval(() => {
+  let sb = document.getElementById('settings-box');
+  if (sb && sb.style.display === 'flex') sb.style.zIndex = '90';
+  ['acc-modal', 'lang-modal', 'prof-modal', 'priv-modal', 'cam-modal'].forEach(id => {
+    let m = document.getElementById(id);
+    if (m && m.style.display === 'flex') m.style.zIndex = '99999';
+  });
+}, 200);
 </script>
-
 </body>
 </html>
