@@ -2399,5 +2399,33 @@ setInterval(pinGroupsOnTop, 2500);
   }, 1500);
 })();
 </script>
+<script>
+// Individual Chat aur Group Chat ko 100% Alag Rakhein
+window.openChat = function(u) {
+  if (!u) return;
+  active = u;
+  window.active = u;
+  lastM = -1;
+  var uObj = (typeof usersData !== 'undefined' && Array.isArray(usersData)) ? (usersData.find(function(x) { return x.username === u; }) || {}) : {};
+  document.getElementById('ctitle').innerText = uObj.display_name || u;
+  document.getElementById('csub').innerText = uObj.online ? 'online' : '@' + u;
+  var av = document.getElementById('chat-av');
+  if (av) {
+    av.innerHTML = uObj.avatar
+      ? '<img src="' + uObj.avatar + '" style="width:100%;height:100%;object-fit:cover;">'
+      : (uObj.display_name || u)[0].toUpperCase();
+  }
+  document.getElementById('chat-box').style.display = 'flex';
+  if (typeof loadMsgs === 'function') loadMsgs();
+};
+
+window.back = function() {
+  active = '';
+  window.active = '';
+  lastM = -1;
+  document.getElementById('chat-box').style.display = 'none';
+  if (typeof loadUsers === 'function') loadUsers();
+};
+</script>
 </body>
 </html>
