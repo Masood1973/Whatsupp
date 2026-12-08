@@ -1299,7 +1299,7 @@ function loadStatus() {
         </div>
       `;
     }).join('');
-  });
+  }).catch(() => {});
 }
 
 function viewStatusItem(encoded) {
