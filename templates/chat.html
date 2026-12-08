@@ -3009,14 +3009,15 @@ window.back = function() {
     };
 
     // 4. Delete Click
-    document.getElementById('act-btn-del').onclick = function() {
+        document.getElementById('act-btn-del').onclick = function() {
       var ctx = window.activeMsgCtx;
-      if (!ctx || !ctx.id) return alert('Message ID nahi mili, page refresh kar ke dubara tap karein.');
+      var target = window.active || (typeof active !== 'undefined' ? active : '');
+      if (!ctx) return;
       if (!confirm('Kya aap yeh message delete karna chahte hain?')) return;
       fetch('/api/del_one', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ id: ctx.id })
+        body: JSON.stringify({ id: ctx.id || '', other: target, text: ctx.text || '' })
       }).then(function() {
         bar.style.display = 'none';
         lastM = -1;
@@ -3024,6 +3025,7 @@ window.back = function() {
         if (typeof toast === 'function') toast('🗑️ Message delete ho gaya!');
       });
     };
+
 
     // 5. Close Click
     document.getElementById('act-btn-close').onclick = function() {
