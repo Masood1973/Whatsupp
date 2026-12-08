@@ -445,6 +445,9 @@ def handle_communities():
                 return jsonify({"ok": 1})
             cur.execute("SELECT id, name, creator FROM communities ORDER BY id DESC")
             return jsonify([dict(r) for r in cur.fetchall()])
+@app.route("/ping")
+def ping():
+    return "OK", 200
 @app.route("/logout")
 def logout():
     session.clear()
