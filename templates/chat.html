@@ -1687,6 +1687,154 @@ loadMsgs = function() {
 setInterval(loadStatus, 4000);
 loadStatus();
 </script>
-<script src="https://google.com"></script>
+<script>
+// 1. Profile Edit & Save
+function openProfileEdit() {
+  let pm = document.getElementById('prof-modal');
+  if (pm) { pm.style.display = 'flex'; pm.style.zIndex = '10000'; }
+}
+
+function saveProfile() {
+  let name = document.getElementById('prof-name')?.value.trim() || '';
+  let bio = document.getElementById('prof-bio')?.value.trim() || '';
+  let phone = document.getElementById('prof-phone')?.value.trim() || '';
+  fetch('/api/profile', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ display_name: name, bio: bio, phone: phone })
+  }).then(() => {
+    if (bio && document.getElementById('set-bio-lbl')) document.getElementById('set-bio-lbl').innerText = bio;
+    document.getElementById('prof-modal').style.display = 'none';
+    if (typeof toast === 'function') toast('✅ Profile updated!');
+    if (typeof loadUsers === 'function') loadUsers();
+  }).catch(() => alert('Profile update error'));
+}
+
+// 2. Change Profile Photo (DP)
+function uploadDP(inp) {
+  let f = inp.files && inp.files[0];
+  if (!f) return;
+  let r = new FileReader();
+  r.onload = ev => {
+    let img = new Image();
+    img.onload = () => {
+      let c = document.createElement('canvas');
+      let scale = img.width > 300 ? (300 / img.width) : 1;
+      c.width = img.width * scale;
+      c.height = img.height * scale;
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      let dpData = c.toDataURL('image/jpeg', 0.8);
+      if (document.getElementById('set-dp')) document.getElementById('set-dp').src = dpData;
+      fetch('/api/profile', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ avatar: dpData })
+      }).then(() => { if (typeof toast === 'function') toast('✅ DP updated!'); });
+    };
+    img.src = ev.target.result;
+  };
+  r.readAsDataURL(f);
+}
+
+// 3. Account (Password Change & Delete Account)
+function changePass() {
+  let pw = document.getElementById('new-pw-inp')?.value.trim() || '';
+  if (pw.length < 4) return alert('Password kam az kam 4 characters ka likhein');
+  fetch('/api/account', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ action: 'password', password: pw })
+  }).then(r => r.json()).then(res => {
+    alert(res.msg || 'Password updated!');
+    document.getElementById('new-pw-inp').value = '';
+    document.getElementById('acc-modal').style.display = 'none';
+  });
+}
+
+function deleteAccount() {
+  if (!confirm('Kya aap waqai apna account hamesha ke liye delete karna chahte hain?')) return;
+  fetch('/api/account', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ action: 'delete' })
+  }).then(() => { window.location.href = '/'; });
+}
+
+// 4. Privacy (Blocked Users List & Unblock)
+function openPrivacy() {
+  let pm = document.getElementById('priv-modal');
+  if (pm) { pm.style.display = 'flex'; pm.style.zIndex = '10000'; }
+  let bl = document.getElementById('blocked-list');
+  if (!bl) return;
+  let list = Array.isArray(blocked) ? blocked : [];
+  if (list.length === 0) {
+    bl.innerHTML = '<div style="padding:12px;color:#667781;text-align:center;">Koi user blocked nahi hai.</div>';
+  } else {
+    bl.innerHTML = list.map(u => `
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:8px;border-bottom:1px solid #eee;">
+        <span>🚫 ${u}</span>
+        <button onclick="unblockUser('${u}')" style="background:#25D366;color:#fff;border:none;padding:4px 10px;border-radius:8px;cursor:pointer;">Unblock</button>
+      </div>`).join('');
+  }
+}
+
+function unblockUser(u) {
+  blocked = (blocked || []).filter(x => x !== u);
+  localStorage.setItem('blk_' + ME, JSON.stringify(blocked));
+  fetch('/api/block/' + encodeURIComponent(u), { method: 'POST' }).catch(() => {});
+  openPrivacy();
+  if (typeof toast === 'function') toast('✅ ' + u + ' unblocked');
+}
+
+// 5. Appearance (Theme Colors & Chat Wallpaper)
+function openAppearance() {
+  let choice = prompt(
+    '🎨 Theme Color ya Wallpaper chunein:\n' +
+    '1 = WhatsApp Green (#075E54)\n' +
+    '2 = Royal Blue (#1d4ed8)\n' +
+    '3 = Deep Purple (#7c3aed)\n' +
+    '4 = Rose Pink (#be185d)\n' +
+    '5 = Dark Slate (#1e293b)\n' +
+    'Ya koi bhi color code likhein:'
+  );
+  if (!choice) return;
+  const map = { '1': '#075E54', '2': '#1d4ed8', '3': '#7c3aed', '4': '#be185d', '5': '#1e293b' };
+  let col = map[choice.trim()] || choice.trim();
+  document.documentElement.style.setProperty('--pri', col);
+  localStorage.setItem('theme_pri_' + ME, col);
+  if (typeof toast === 'function') toast('🎨 Theme updated!');
+}
+
+// 6. Starred Messages
+function openStarred() {
+  let sb = document.getElementById('settings-box');
+  if (sb) sb.style.display = 'none';
+  if (typeof setFilter === 'function') setFilter('fav', null);
+  if (typeof toast === 'function') toast('⭐ Starred / Favourite chats');
+}
+
+// 7. App Language
+function setAppLang(code, label) {
+  let lbl = document.getElementById('cur-lang-lbl');
+  if (lbl) lbl.innerText = label;
+  let lm = document.getElementById('lang-modal');
+  if (lm) lm.style.display = 'none';
+  localStorage.setItem('app_lang_' + ME, label);
+  if (typeof toast === 'function') toast('🌐 App language: ' + label);
+}
+
+// Make sure Account & Language modals also open on top of Settings
+document.addEventListener('DOMContentLoaded', () => {
+  ['acc-modal', 'lang-modal', 'prof-modal', 'priv-modal'].forEach(id => {
+    let el = document.getElementById(id);
+    if (el) el.style.zIndex = '10000';
+  });
+  let savedCol = localStorage.getItem('theme_pri_' + ME);
+  if (savedCol) document.documentElement.style.setProperty('--pri', savedCol);
+  let savedLang = localStorage.getItem('app_lang_' + ME);
+  if (savedLang && document.getElementById('cur-lang-lbl')) document.getElementById('cur-lang-lbl').innerText = savedLang;
+});
+</script>
+
 </body>
 </html>
