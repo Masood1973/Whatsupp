@@ -2259,5 +2259,145 @@ setInterval(pinGroupsOnTop, 2500);
   setInterval(renderAllGroups, 2500);
 })();
 </script>
+<script>
+// Group Chat Send, Live Group Messages & Member Add Notification Fix
+(function() {
+  var meUser = (typeof ME !== 'undefined' && ME) ? ME : (document.querySelector('.logo')?.innerText.trim() || '');
+
+  // 1. Group Room kholne par active variable ko 100% sync rakhein
+  window.openGroupRoom = function(groupTitle) {
+    if (!groupTitle) return;
+    var roomName = groupTitle.startsWith('Comm: ') ? groupTitle : ('Comm: ' + groupTitle);
+    active = roomName;
+    window.active = roomName;
+    lastM = -1;
+    document.getElementById('ctitle').innerText = groupTitle;
+    document.getElementById('csub').innerHTML = 'Group Chat • <span onclick="window.addMemberToGroup(\'' + groupTitle.replace(/'/g, "\\'") + '\')" style="text-decoration:underline;cursor:pointer;font-weight:bold;">+ Add Member</span>';
+    var av = document.getElementById('chat-av');
+    if (av) av.innerHTML = '👥';
+    document.getElementById('chat-box').style.display = 'flex';
+    loadGroupOrDirectMsgs();
+  };
+
+  // 2. Member add karne par user ko personal notification + group mein system message bhejein
+  window.addMemberToGroup = function(groupTitle) {
+    var member = prompt('Group "' + groupTitle + '" mein kis username ko add karna hai?');
+    if (!member || !member.trim()) return;
+    var targetUser = member.trim();
+    var roomName = groupTitle.startsWith('Comm: ') ? groupTitle : ('Comm: ' + groupTitle);
+
+    fetch('/api/communities', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'add', name: groupTitle, member: targetUser })
+    }).then(function() {
+      // Added user ko personal chat mein notification bhejein
+      fetch('/api/messages/' + encodeURIComponent(targetUser), {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ type: 'text', text: '👥 @' + meUser + ' added you to group "' + groupTitle + '"' })
+      });
+      // Group chat ke andar bhi announcement bhejein
+      fetch('/api/messages/' + encodeURIComponent(roomName), {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ type: 'text', text: '👥 @' + meUser + ' added @' + targetUser })
+      }).then(function() {
+        lastM = -1;
+        loadGroupOrDirectMsgs();
+      });
+      alert('✅ @' + targetUser + ' ko "' + groupTitle + '" mein add kar diya gaya aur notification bhej di gayi!');
+    });
+  };
+
+  // 3. Universal Send (Direct Chat + Group Chat dono ke liye 100% working)
+  window.send = function() {
+    var inp = document.getElementById('minput');
+    var txt = inp ? inp.value.trim() : '';
+    var target = window.active || active;
+    if (!txt || !target) return;
+
+    var finalTxt = (typeof replyObj !== 'undefined' && replyObj)
+      ? ('╭ ↩ ' + replyObj.sender + ': ' + replyObj.text.slice(0, 30) + '\n' + txt)
+      : txt;
+
+    if (typeof cancelReply === 'function') cancelReply();
+    inp.value = '';
+    if (typeof toggleBtn === 'function') toggleBtn();
+
+    fetch('/api/messages/' + encodeURIComponent(target), {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ type: 'text', text: finalTxt })
+    }).then(function(r) {
+      if (!r.ok) {
+        alert('❌ Message send nahi hua (Error ' + r.status + ')');
+        return;
+      }
+      lastM = -1;
+      loadGroupOrDirectMsgs();
+    });
+  };
+
+  // 4. Universal Message Loader (Group messages mein @sender naam ke saath)
+  function loadGroupOrDirectMsgs() {
+    var target = window.active || active;
+    if (!target) return;
+    fetch('/api/messages/' + encodeURIComponent(target)).then(function(r) { return r.json(); }).then(function(rows) {
+      if (!Array.isArray(rows) || rows.length === lastM) return;
+      lastM = rows.length;
+      var box = document.getElementById('messages');
+      if (!box) return;
+      box.innerHTML = '';
+
+      var datePill = document.createElement('div');
+      datePill.innerText = target.startsWith('Comm: ') ? 'Group Conversation' : 'Today';
+      datePill.style.cssText = 'align-self:center;background:#fff;color:#54656f;font-size:12px;font-weight:600;padding:5px 12px;border-radius:10px;box-shadow:0 1px 2px rgba(0,0,0,0.08);margin:4px 0;';
+      box.appendChild(datePill);
+
+      rows.forEach(function(m) {
+        var isMe = m.sender === meUser;
+        var tStr = (m.created_at || '').slice(11, 16) || new Date().toTimeString().slice(0, 5);
+        var txt = m.text || '';
+        var d = document.createElement('div');
+        d.className = 'msg ' + (isMe ? 'me' : 'other');
+
+        var senderTag = (target.startsWith('Comm: ') && !isMe)
+          ? '<div style="font-size:11px;font-weight:700;color:#075E54;margin-bottom:2px;">@' + m.sender + '</div>'
+          : '';
+
+        var bodyHtml = '';
+        if (m.type === 'image' && m.file_data) {
+          bodyHtml = '<img src="' + m.file_data + '" style="max-width:220px;border-radius:8px;display:block">';
+        } else if (m.type === 'audio' && m.file_data) {
+          bodyHtml = '<audio controls src="' + m.file_data + '" style="max-width:220px"></audio>';
+        } else if (m.file_data) {
+          bodyHtml = '<a class="dl-btn" href="' + m.file_data + '" download="' + (m.file_name || 'file') + '">📎 ' + (m.file_name || 'Download File') + '</a>';
+        } else {
+          bodyHtml = '<span>' + txt + '</span>';
+        }
+
+        var tick = isMe ? '<span class="tick ' + (m.seen ? 'seen' : '') + '">✓✓</span>' : '';
+        d.innerHTML = senderTag + bodyHtml + ' <span style="font-size:10px;color:#667781;margin-left:6px;">' + tStr + '</span>' + tick;
+        box.appendChild(d);
+      });
+      box.scrollTop = box.scrollHeight;
+    }).catch(function() {});
+  }
+
+  window.loadMsgs = loadGroupOrDirectMsgs;
+
+  // Send button aur Enter key ko is universal send() se jorein
+  setInterval(function() {
+    var sb = document.getElementById('send-btn');
+    if (sb) sb.onclick = window.send;
+    var mi = document.getElementById('minput');
+    if (mi) {
+      mi.onkeydown = function(e) { if (e.key === 'Enter') { e.preventDefault(); window.send(); } };
+    }
+    if (window.active || active) loadGroupOrDirectMsgs();
+  }, 1500);
+})();
+</script>
 </body>
 </html>
