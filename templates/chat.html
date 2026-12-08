@@ -2848,5 +2848,72 @@ window.back = function() {
   setInterval(fixMobileActionBar, 400);
 })();
 </script>
+<script>
+// Instant 0ms Touch Handler for Every Message Bubble
+(function() {
+  var cachedRows = [];
+  var lastCacheTarget = '';
+
+  // Background mein messages cache rakhein taake touch par internet wait na karna pade
+  setInterval(function() {
+    var target = window.active || (typeof active !== 'undefined' ? active : '');
+    if (!target) return;
+    fetch('/api/messages/' + encodeURIComponent(target))
+      .then(function(r) { return r.json(); })
+      .then(function(rows) {
+        if (Array.isArray(rows)) {
+          cachedRows = rows;
+          lastCacheTarget = target;
+        }
+      })
+      .catch(function() {});
+  }, 1500);
+
+  // Touch / Click hote hi bina delay ke bar kholein
+  function handleMsgSelect(e) {
+    var msgEl = e.target.closest('#messages .msg');
+    if (!msgEl) return;
+    if (e.target.tagName === 'AUDIO' || e.target.tagName === 'A' || e.target.tagName === 'BUTTON') return;
+
+    var allMsgs = Array.from(document.querySelectorAll('#messages .msg'));
+    var idx = allMsgs.indexOf(msgEl);
+    var target = window.active || (typeof active !== 'undefined' ? active : '');
+    if (!target || idx < 0) return;
+
+    // Pehle se selected message ka highlight hatayein aur naye ko highlight karein
+    allMsgs.forEach(function(el) { el.style.outline = 'none'; });
+    msgEl.style.outline = '2px solid #25D366';
+
+    var m = (lastCacheTarget === target && cachedRows[idx]) ? cachedRows[idx] : {
+      id: msgEl.dataset.msgId || '',
+      sender: msgEl.classList.contains('me') ? (typeof ME !== 'undefined' ? ME : '') : target,
+      type: 'text',
+      text: msgEl.innerText.replace(/\d{2}:\d{2}.*$/, '').trim()
+    };
+
+    window.activeMsgCtx = {
+      id: m.id,
+      key: target + '_' + (m.id || idx),
+      sender: m.sender,
+      type: m.type || 'text',
+      text: m.text || '',
+      file_data: m.file_data || '',
+      file_name: m.file_name || '',
+      preview: m.text || 'Media'
+    };
+
+    var bar = document.getElementById('msg-act-bar');
+    if (bar) {
+      bar.style.display = 'flex';
+      bar.style.zIndex = '99999';
+    }
+  }
+
+  var msgContainer = document.getElementById('messages');
+  if (msgContainer) {
+    msgContainer.addEventListener('click', handleMsgSelect, true);
+  }
+})();
+</script>
 </body>
 </html>
