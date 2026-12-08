@@ -1008,9 +1008,6 @@ function postStatus() {
   let s = prompt('Status likhein:');
   if (s && s.trim()) fetch('/api/status', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text: s.trim() }) }).then(() => { loadStatus(); toast('Status posted!'); });
 }
-function loadStatus() {
-  fetch('/api/status').then(r => r.json()).then(list => {
-    let sb = document.getElementById('status-list'); if (!sb) return; sb.innerHTML = '';
     list.forEach(s => {
       let c = el('div', 'card', '<div><b>' + s.username + '</b><div>' + (s.text || '') + '</div></div>');
       if (s.media_data) { let im = el('img'); im.src = s.media_data; im.style.cssText = 'width:50px;height:50px;border-radius:8px;object-fit:cover'; c.appendChild(im); }
