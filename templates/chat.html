@@ -2427,5 +2427,88 @@ window.back = function() {
   if (typeof loadUsers === 'function') loadUsers();
 };
 </script>
-</body>
+<script>
+// Group Add Notification & Acceptance Card System
+(function() {
+  var meUser = (typeof ME !== 'undefined' && ME) ? ME : (document.querySelector('.logo')?.innerText.trim() || '');
+
+  window.addMemberToGroup = function(groupTitle) {
+    var member = prompt('Group "' + groupTitle + '" mein kis username ko add karna hai?');
+    if (!member || !member.trim()) return;
+    var targetUser = member.trim();
+    var roomName = groupTitle.startsWith('Comm: ') ? groupTitle : ('Comm: ' + groupTitle);
+
+    // 1. Database mein member add karein
+    fetch('/api/communities', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'add', name: groupTitle, member: targetUser })
+    });
+
+    // 2. Added user ko personal chat mein Group Invite bhejein
+    fetch('/api/messages/' + encodeURIComponent(targetUser), {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        type: 'text',
+        text: 'GROUP_INVITE::' + groupTitle + '::' + meUser
+      })
+    }).then(function(r) {
+      if (!r.ok) {
+        alert('❌ Notification nahi ja saki (Error ' + r.status + ')');
+        return;
+      }
+      // 3. Group room ke andar bhi system notice bhejein
+      fetch('/api/messages/' + encodeURIComponent(roomName), {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ type: 'text', text: '👥 @' + meUser + ' added @' + targetUser + ' to the group' })
+      }).then(function() {
+        lastM = -1;
+        if (typeof loadMsgs === 'function') loadMsgs();
+      });
+      alert('✅ @' + targetUser + ' ko Group Invite bhej diya gaya hai!');
+    });
+  };
+
+  // Invite Card ko beautiful Accept button ke saath render karein
+  window.acceptGroupInvite = function(groupTitle) {
+    var storeKey = 'wa_groups_' + meUser;
+    var list = JSON.parse(localStorage.getItem(storeKey) || '[]');
+    if (!list.includes(groupTitle)) {
+      list.unshift(groupTitle);
+      localStorage.setItem(storeKey, JSON.stringify(list));
+    }
+    var roomName = groupTitle.startsWith('Comm: ') ? groupTitle : ('Comm: ' + groupTitle);
+    fetch('/api/messages/' + encodeURIComponent(roomName), {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ type: 'text', text: '✅ @' + meUser + ' accepted invite and joined!' })
+    });
+    if (typeof window.openGroupRoom === 'function') window.openGroupRoom(groupTitle);
+  };
+
+  // Chat messages mein GROUP_INVITE ko interactive card mein badlein
+  setInterval(function() {
+    document.querySelectorAll('#messages .msg').forEach(function(el) {
+      var raw = el.innerText || '';
+      if (raw.includes('GROUP_INVITE::') && !el.dataset.inviteParsed) {
+        el.dataset.inviteParsed = '1';
+        var clean = raw.split('GROUP_INVITE::')[1] || '';
+        var parts = clean.split('::');
+        var gName = (parts[0] || 'Group').trim();
+        var inviter = (parts[1] || 'User').replace(/✓✓.*$/, '').trim();
+        el.innerHTML =
+          '<div style="background:#f0fdf4;border:1.5px solid #25D366;border-radius:12px;padding:12px;min-width:210px;">' +
+            '<div style="font-size:12px;color:#075E54;font-weight:700;">👥 GROUP INVITATION</div>' +
+            '<div style="font-size:15px;font-weight:700;color:#111b21;margin:4px 0;">' + gName + '</div>' +
+            '<div style="font-size:12px;color:#54656f;margin-bottom:10px;">@' + inviter + ' ne aap ko is group mein add kiya hai</div>' +
+            '<button onclick="window.acceptGroupInvite(\'' + gName.replace(/'/g, "\\'") + '\')" style="width:100%;background:#1daa61;color:#fff;border:none;padding:8px 12px;border-radius:20px;font-weight:700;cursor:pointer;">✅ Accept & Open Group</button>' +
+          '</div>';
+      }
+    });
+  }, 600);
+})();
+</script>
+body>
 </html>
