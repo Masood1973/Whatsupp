@@ -189,43 +189,52 @@ def del_contact(other):
             conn.commit()
     return jsonify({"ok": 1})
 @app.route("/api/messages/<other>", methods=["GET", "POST"])
-def msgs(other):
+def messages_api(other):
     if "user" not in session:
         return jsonify([])
     me = session["user"]
+    is_group = other.startswith("Comm: ")
+
     with get_db() as conn:
         with conn.cursor() as cur:
-            cur.execute("""
-                DELETE FROM messages WHERE created_at < NOW() - INTERVAL '24 hours'
-                AND EXISTS (
-                    SELECT 1 FROM disappearing d WHERE d.enabled = TRUE
-                    AND ((d.u1 = messages.sender AND d.u2 = messages.receiver) OR (d.u2 = messages.sender AND d.u1 = messages.receiver))
-                )
-            """)
-            conn.commit()
             if request.method == "POST":
-                cur.execute("SELECT 1 FROM blocked_users WHERE (blocker=%s AND blocked=%s) OR (blocker=%s AND blocked=%s)", (me, other, other, me))
-                if cur.fetchone():
-                    return jsonify({"error": "Blocked"}), 403
-                d = request.json
-                cur.execute("INSERT INTO messages (sender, receiver, text, msg_type, file_data, file_name, view_once) VALUES (%s,%s,%s,%s,%s,%s,%s)",
-                            (me, other, d.get("text", ""), d.get("type", "text"), d.get("file_data", ""), d.get("file_name", ""), bool(d.get("view_once", False))))
-                if not other.startswith("Comm: "):
+                d = request.json or {}
+                if not is_group:
+                    cur.execute("SELECT 1 FROM blocks WHERE (blocker=%s AND blocked=%s) OR (blocker=%s AND blocked=%s)", (me, other, other, me))
+                    if cur.fetchone():
+                        return jsonify({"error": "blocked"}), 403
                     cur.execute("INSERT INTO contacts (owner, contact) VALUES (%s, %s) ON CONFLICT DO NOTHING", (other, me))
+
+                cur.execute(
+                    """INSERT INTO messages (sender, receiver, msg_type, text, file_data, file_name, seen, created_at)
+                       VALUES (%s, %s, %s, %s, %s, %s, FALSE, NOW())""",
+                    (me, other, d.get("type", "text"), d.get("text", ""), d.get("file_data", ""), d.get("file_name", ""))
+                )
                 conn.commit()
                 return jsonify({"ok": 1})
-            cur.execute("UPDATE messages SET seen=TRUE WHERE sender=%s AND receiver=%s AND seen=FALSE", (other, me))
-            conn.commit()
-            if other.startswith("Comm: "):
-                cur.execute("SELECT id, sender, text, msg_type, file_data, file_name, seen, COALESCE(view_once, FALSE) AS view_once, COALESCE(starred, FALSE) AS starred FROM messages WHERE receiver=%s ORDER BY id ASC", (other,))
+
+            if is_group:
+                cur.execute(
+                    """SELECT id, sender, receiver, COALESCE(msg_type, 'text') AS type,
+                              COALESCE(text, '') AS text, COALESCE(file_data, '') AS file_data,
+                              COALESCE(file_name, '') AS file_name, seen, created_at::text AS created_at
+                       FROM messages WHERE receiver = %s ORDER BY id ASC LIMIT 200""",
+                    (other,)
+                )
             else:
-                cur.execute("SELECT id, sender, text, msg_type, file_data, file_name, seen, COALESCE(view_once, FALSE) AS view_once, COALESCE(starred, FALSE) AS starred FROM messages WHERE (sender=%s AND receiver=%s) OR (sender=%s AND receiver=%s) ORDER BY id ASC", (me, other, other, me))
-            rows = cur.fetchall()
-            for r in rows:
-                if r["view_once"] and r["sender"] != me:
-                    r["text"] = ""
-                    r["file_data"] = ""
-            return jsonify(rows)
+                cur.execute("UPDATE messages SET seen = TRUE WHERE sender = %s AND receiver = %s AND seen = FALSE", (other, me))
+                conn.commit()
+                cur.execute(
+                    """SELECT id, sender, receiver, COALESCE(msg_type, 'text') AS type,
+                              COALESCE(text, '') AS text, COALESCE(file_data, '') AS file_data,
+                              COALESCE(file_name, '') AS file_name, seen, created_at::text AS created_at
+                       FROM messages
+                       WHERE (sender = %s AND receiver = %s) OR (sender = %s AND receiver = %s)
+                       ORDER BY id ASC LIMIT 200""",
+                    (me, other, other, me)
+                )
+            return jsonify([dict(r) for r in cur.fetchall()])
+
 
 @app.route("/api/delete/<int:mid>", methods=["POST"])
 def del_single_msg(mid):
