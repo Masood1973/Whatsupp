@@ -1488,7 +1488,8 @@ function viewStatusItem(encoded) {
   } catch (e) {}
 }
 
-setTimeout(loadStatus, 1000);
+setInterval(loadStatus, 4000);
+loadStatus();
 </script>
 <script src="https://google.com"></script>
 </body>
