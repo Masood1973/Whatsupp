@@ -1972,6 +1972,22 @@ loadMsgs = function() {
 
 loadCommunities();
 setInterval(loadCommunities, 5000);
+// Back dabane par aur har refresh par Groups ko Chats list mein sab se upar rakhein
+const _origBack = back;
+back = function() {
+  _origBack();
+  setTimeout(loadCommunities, 150);
+};
+
+// Har 3 second mein bhi check karein ke Groups list mein visible rahein
+setInterval(() => {
+  let list = document.getElementById('user-list');
+  if (list && curFilter === 'all' && Array.isArray(savedGroupsList) && savedGroupsList.length > 0) {
+    if (!list.querySelector('.grp-card-item')) {
+      renderUsers();
+    }
+  }
+}, 1500);
 
 </script>
 </body>
