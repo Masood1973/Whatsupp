@@ -1067,6 +1067,7 @@ async function toggleRec() {
   }
 }
 
+let pendingIce = [];  
 async function setupMediaAndPeer(kind, isOffer) {
   try {
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
