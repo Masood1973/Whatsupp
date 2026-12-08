@@ -203,7 +203,9 @@ def messages_api(other):
                     cur.execute("SELECT 1 FROM blocks WHERE (blocker=%s AND blocked=%s) OR (blocker=%s AND blocked=%s)", (me, other, other, me))
                     if cur.fetchone():
                         return jsonify({"error": "blocked"}), 403
-                    cur.execute("INSERT INTO contacts (owner, contact) VALUES (%s, %s) ON CONFLICT DO NOTHING", (other, me))
+                    cur.execute("SELECT 1 FROM contacts WHERE owner=%s AND contact=%s", (other, me))
+                    if not cur.fetchone():
+                        cur.execute("INSERT INTO contacts (owner, contact) VALUES (%s, %s)", (other, me))
 
                 cur.execute(
                     """INSERT INTO messages (sender, receiver, msg_type, text, file_data, file_name, seen, created_at)
@@ -212,6 +214,7 @@ def messages_api(other):
                 )
                 conn.commit()
                 return jsonify({"ok": 1})
+       
 
             if is_group:
                 cur.execute(
