@@ -599,18 +599,7 @@ function loadUsers() {
     window._unreadMap = newMap;
     renderUsers();
     renderOnlinePeoples();
-    let cl = document.getElementById('call-list');
-    if (cl) {
-      cl.innerHTML = '';
-      usersData.forEach(u => {
-        let card = el('div', 'card');
-        card.innerHTML = '<div><b>' + (u.display_name || u.username) + '</b><div style="font-size:12px;color:#667781">@' + u.username + '</div></div>';
-        let icons = el('div', 'act-icons');
-        let ac = el('span', '', '📞'); ac.onclick = () => startCall(u.username, 'audio');
-        let vc = el('span', '', '📹'); vc.onclick = () => startCall(u.username, 'video');
-        icons.append(ac, vc); card.appendChild(icons); cl.appendChild(card);
-      });
-    }
+    if (typeof renderCallList === 'function') renderCallList();
   });
 }
 
