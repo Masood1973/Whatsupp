@@ -199,27 +199,28 @@ def messages_api(other):
         with conn.cursor() as cur:
     if request.method == "POST":
            d = request.json or {}
-            if not is_group:
-                try:
-                    cur.execute("SELECT 1 FROM blocks WHERE (blocker=%s AND blocked=%s) OR (blocker=%s AND blocked=%s)", (me, other, other, me))
-                    if cur.fetchone():
-                        return jsonify({"error": "blocked"}), 403
-                except Exception:
-                    conn.rollback()
-                try:
-                    cur.execute("SELECT 1 FROM contacts WHERE owner=%s AND contact=%s", (other, me))
-                    if not cur.fetchone():
-                        cur.execute("INSERT INTO contacts (owner, contact) VALUES (%s, %s)", (other, me))
-                except Exception:
-                    conn.rollback()
+           if not is_group:
+              try:
+                 cur.execute("SELECT 1 FROM blocks WHERE (blocker=%s AND blocked=%s) OR (blocker=%s AND blocked=%s)", (me, other, other, me))
+                 if cur.fetchone():
+                    return jsonify({"error": "blocked"}), 403
+              except Exception:
+                  conn.rollback()
+              try:
+                  cur.execute("SELECT 1 FROM contacts WHERE owner=%s AND contact=%s", (other, me))
+                  if not cur.fetchone():
+                      cur.execute("INSERT INTO contacts (owner, contact) VALUES (%s, %s)", (other, me))
+              except Exception:
+                  conn.rollback()
 
-            cur.execute(
-                """INSERT INTO messages (sender, receiver, msg_type, text, file_data, file_name, seen, created_at)
-                   VALUES (%s, %s, %s, %s, %s, %s, FALSE, NOW())""",
-                (me, other, d.get("type", "text"), d.get("text", ""), d.get("file_data", ""), d.get("file_name", ""))
-            )
-            conn.commit()
-            return jsonify({"ok": 1})
+          cur.execute(
+              """INSERT INTO messages (sender, receiver, msg_type, text, file_data, file_name, seen, created_at)
+                 VALUES (%s, %s, %s, %s, %s, %s, FALSE, NOW())""",
+              (me, other, d.get("type", "text"), d.get("text", ""), d.get("file_data", ""), d.get("file_name", ""))
+          )
+          conn.commit()
+          return jsonify({"ok": 1})
+
 
        
 
