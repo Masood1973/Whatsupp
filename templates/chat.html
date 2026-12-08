@@ -1008,7 +1008,7 @@ function postStatus() {
   let s = prompt('Status likhein:');
   if (s && s.trim()) fetch('/api/status', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text: s.trim() }) }).then(() => { loadStatus(); toast('Status posted!'); });
 }
-function loadStatus() {
+
   fetch('/api/status').then(r => r.json()).then(list => {
     let sb = document.getElementById('status-list'); if (!sb) return; sb.innerHTML = '';
   list.forEach(s => {
@@ -1288,7 +1288,7 @@ function loadStatus() {
         </div>
       `;
     }).join('');
-  }).catch(() => {});
+  });
 }
 
 function viewStatusItem(encoded) {
