@@ -3100,5 +3100,31 @@ setInterval(function() {
   }, 400);
 })();
 </script>
+<script>
+// Chat Top-Right 3-Dots (⋮) Menu Fix
+(function() {
+  window.toggleChatMore = function(e) {
+    if (e) e.stopPropagation();
+    var m = document.getElementById('chat-more-menu');
+    if (!m) return;
+    m.style.zIndex = '100000';
+    m.style.display = (m.style.display === 'block') ? 'none' : 'block';
+  };
+
+  // Direct event listener taake har click par menu 100% khule
+  document.addEventListener('click', function(e) {
+    var dots = e.target.closest('#chat-box [onclick*="toggleChatMore"]');
+    var menu = document.getElementById('chat-more-menu');
+    if (!menu) return;
+    if (dots) {
+      e.stopImmediatePropagation();
+      menu.style.zIndex = '100000';
+      menu.style.display = (menu.style.display === 'block') ? 'none' : 'block';
+    } else if (!e.target.closest('#chat-more-menu')) {
+      menu.style.display = 'none';
+    }
+  }, true);
+})();
+</script>
 </body>
 </html>
