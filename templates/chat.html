@@ -1890,29 +1890,32 @@ setTimeout(() => {
     mi.onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); send(); } };
   }
 }, 500);
-// 1. Real Multi-User Group Chat Room
+// Safe Real Multi-User Group Chat Room
 function openGroupRoom(groupTitle) {
+  if (!groupTitle) return;
   let roomName = groupTitle.startsWith('Comm: ') ? groupTitle : ('Comm: ' + groupTitle);
   active = roomName;
   lastM = -1;
   document.getElementById('ctitle').innerText = groupTitle;
-  document.getElementById('csub').innerText = 'Group Chat • Tap to send to all';
+  document.getElementById('csub').innerText = 'Group Chat • Sab members ke liye';
   let av = document.getElementById('chat-av');
   if (av) av.innerHTML = '👥';
   document.getElementById('chat-box').style.display = 'flex';
-  loadMsgs();
+  if (typeof loadMsgs === 'function') loadMsgs();
 }
 
-// Communities aur Groups ki list ko clickable banayein taake Real Group Chat khule
-loadCommunities = function() {
+function loadCommunities() {
   fetch('/api/communities').then(r => r.json()).then(rows => {
     document.querySelectorAll('#comm-list').forEach(list => {
-      if (!rows || rows.length === 0) {
-        list.innerHTML = '<div style="color:#667781;font-size:14px;">Abhi koi group ya community nahi hai.</div>';
+      if (!Array.isArray(rows) || rows.length === 0) {
+        list.innerHTML = '<div style="color:#667781;font-size:14px;padding:10px 0;">Abhi koi group ya community nahi hai.</div>';
         return;
       }
-      list.innerHTML = rows.map(c => `
-        <div onclick="openGroupRoom('${c.name.replace(/'/g, "\\'")}')" style="padding:12px;border:1px solid #e9edef;border-radius:12px;margin-bottom:8px;display:flex;align-items:center;justify-content:space-between;background:#fff;cursor:pointer;">
+      list.innerHTML = '';
+      rows.forEach(c => {
+        let card = document.createElement('div');
+        card.style.cssText = 'padding:12px;border:1px solid #e9edef;border-radius:12px;margin-bottom:8px;display:flex;align-items:center;justify-content:space-between;background:#fff;cursor:pointer;';
+        card.innerHTML = `
           <div style="display:flex;align-items:center;gap:12px;">
             <div style="width:44px;height:44px;border-radius:50%;background:#00a884;color:#fff;display:flex;align-items:center;justify-content:center;font-size:20px;">👥</div>
             <div>
@@ -1920,18 +1923,38 @@ loadCommunities = function() {
               <div style="font-size:12px;color:#00a884;">Tap to open Group Chat • By @${c.creator}</div>
             </div>
           </div>
-          <span style="color:#25D366;font-weight:bold;">💬</span>
-        </div>`).join('');
+          <span style="color:#25D366;font-weight:bold;font-size:18px;">💬</span>
+        `;
+        card.onclick = () => openGroupRoom(c.name);
+        list.appendChild(card);
+      });
     });
   }).catch(() => {});
-};
+}
 
-// Group messages mein bhejne wale ka naam (Sender Name) show karein
-const _groupWrapLoadMsgs = loadMsgs;
+// Group ya Community banate hi seedha Group Chat Room kholein
+function createCommunity() {
+  let name = prompt('Nayi Community ya Group ka naam likhein:');
+  if (!name || !name.trim()) return;
+  let cleanName = name.trim();
+  fetch('/api/communities', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ name: cleanName })
+  }).then(() => {
+    if (typeof toast === 'function') toast('✅ Group Room ban gaya!');
+    loadCommunities();
+    openGroupRoom(cleanName);
+  });
+}
+
+// Group messages mein bhejne wale ka naam (@username) dikhayein
+const _grpMsgsPrev = loadMsgs;
 loadMsgs = function() {
-  _groupWrapLoadMsgs();
+  _grpMsgsPrev();
   if (active && active.startsWith('Comm: ')) {
     fetch('/api/messages/' + encodeURIComponent(active)).then(r => r.json()).then(rows => {
+      if (!Array.isArray(rows)) return;
       let msgs = document.querySelectorAll('#messages .msg.other');
       let others = rows.filter(m => m.sender !== ME);
       msgs.forEach((el, i) => {
@@ -1946,6 +1969,9 @@ loadMsgs = function() {
     }).catch(() => {});
   }
 };
+
+loadCommunities();
+setInterval(loadCommunities, 5000);
 
 </script>
 </body>
