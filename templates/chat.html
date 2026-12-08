@@ -302,16 +302,12 @@ body.dark .reply-bar{background:#1f2c34;color:#e9edef}
     <!-- Messages Area -->
     <div id="messages" style="flex:1;padding:12px 12px 76px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;"></div>
 
-    <!-- Scroll to Bottom Floating Arrow -->
-    <button onclick="let m=document.getElementById('messages');m.scrollTop=m.scrollHeight;" style="position:fixed;right:16px;bottom:68px;width:34px;height:34px;border-radius:50%;background:#fff;border:1px solid #e9edef;box-shadow:0 2px 6px rgba(0,0,0,0.15);color:#54656f;font-size:16px;cursor:pointer;z-index:55;">⌄</button>
-
     <div id="reply-bar" class="reply-bar"><span id="reply-txt"></span><span onclick="cancelReply()" style="cursor:pointer;font-weight:bold;padding:0 6px">✕</span></div>
 
     <!-- WhatsApp Bottom Input Bar -->
     <div style="position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;padding:6px 8px;background:transparent;display:flex;gap:6px;align-items:center;z-index:60;">
       <input type="file" id="file-inp" style="display:none" onchange="sendFile(this)">
       <div style="flex:1;background:#fff;border-radius:26px;padding:4px 12px;display:flex;align-items:center;gap:8px;box-shadow:0 1px 3px rgba(0,0,0,0.12);">
-        <span onclick="insertEmoji()" style="font-size:20px;cursor:pointer;color:#54656f;">😊</span>
         <input type="text" id="minput" placeholder="Message" oninput="toggleBtn()" onkeydown="if(event.key==='Enter')send()" style="flex:1;border:none;outline:none;font-size:15px;padding:8px 0;background:transparent;color:#111b21;">
         <span onclick="document.getElementById('file-inp').click()" style="font-size:19px;cursor:pointer;color:#54656f;">📎</span>
         <span onclick="openCamera()" style="font-size:19px;cursor:pointer;color:#54656f;">📷</span>
