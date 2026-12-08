@@ -1247,10 +1247,8 @@ function uploadStatusFile(inp) {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        type: f.type.startsWith('video') ? 'video' : 'image',
-        file_data: ev.target.result,
-        content: ev.target.result,
-        text: ''
+        text: '',
+        media_data: ev.target.result
       })
     }).then(() => {
       toast('✅ Media status upload ho gaya!');
@@ -1270,18 +1268,21 @@ function loadStatus() {
       return;
     }
     box.innerHTML = rows.map(s => {
-      let media = s.file_data || s.content || '';
+      let media = s.media_data || s.file_data || '';
       let isImg = typeof media === 'string' && media.startsWith('data:image');
+      let isVid = typeof media === 'string' && media.startsWith('data:video');
       let preview = isImg
         ? `<img src="${media}" style="width:100%;height:100%;object-fit:cover;">`
-        : `<div style="font-size:11px;padding:4px;text-align:center;color:#fff;background:#00a884;width:100%;height:100%;display:flex;align-items:center;justify-content:center;">${(s.text || media || 'Status').slice(0, 18)}</div>`;
+        : (isVid
+          ? `<div style="font-size:16px;color:#fff;background:#111b21;width:100%;height:100%;display:flex;align-items:center;justify-content:center;">▶️</div>`
+          : `<div style="font-size:11px;padding:4px;text-align:center;color:#fff;background:#00a884;width:100%;height:100%;display:flex;align-items:center;justify-content:center;">${(s.text || 'Status').slice(0, 18)}</div>`);
       return `
         <div onclick="viewStatusItem('${encodeURIComponent(JSON.stringify(s))}')" style="display:flex;align-items:center;gap:14px;padding:10px 0;cursor:pointer;">
           <div style="width:54px;height:54px;border-radius:50%;padding:2px;border:2.5px solid #25D366;display:flex;align-items:center;justify-content:center;">
             <div style="width:46px;height:46px;border-radius:50%;overflow:hidden;">${preview}</div>
           </div>
           <div>
-            <div style="font-weight:600;font-size:15px;color:#111b21;">${s.display_name || s.username || 'User'}</div>
+            <div style="font-weight:600;font-size:15px;color:#111b21;">${s.username || 'User'}</div>
             <div style="font-size:12px;color:#667781;">Tap to view status</div>
           </div>
         </div>
@@ -1293,7 +1294,7 @@ function loadStatus() {
 function viewStatusItem(encoded) {
   try {
     let s = JSON.parse(decodeURIComponent(encoded));
-    let media = s.file_data || s.content || '';
+    let media = s.media_data || s.file_data || '';
     if (typeof media === 'string' && media.startsWith('data:image')) {
       let w = window.open('');
       w.document.write('<body style="margin:0;background:#000;display:flex;align-items:center;justify-content:center;"><img src="' + media + '" style="max-width:100%;max-height:100vh;"></body>');
@@ -1301,7 +1302,7 @@ function viewStatusItem(encoded) {
       let w = window.open('');
       w.document.write('<body style="margin:0;background:#000;display:flex;align-items:center;justify-content:center;"><video src="' + media + '" controls autoplay style="max-width:100%;max-height:100vh;"></video></body>');
     } else {
-      alert('📢 ' + (s.username || 'Status') + ':\n\n' + (s.text || media));
+      alert('📢 ' + (s.username || 'Status') + ':\n\n' + (s.text || 'Status'));
     }
   } catch (e) {}
 }
