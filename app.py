@@ -220,7 +220,34 @@ def messages_api(other):
                 )
                 conn.commit()
                 return jsonify({"ok": 1})
-     
+@app.route("/api/delete_msg/<int:msg_id>", methods=["POST"])
+def delete_single_msg(msg_id):
+    if "user" not in session:
+        return jsonify({"error": "unauthorized"}), 401
+    with get_db() as conn:
+        with conn.cursor() as cur:
+            cur.execute("DELETE FROM messages WHERE id = %s", (msg_id,))
+        conn.commit()
+    return jsonify({"ok": 1})
+
+
+@app.route("/api/clear/<path:other>", methods=["POST"])
+def clear_chat_api(other):
+    if "user" not in session:
+        return jsonify({"error": "unauthorized"}), 401
+    me = session["user"]
+    with get_db() as conn:
+        with conn.cursor() as cur:
+            if other.startswith("Comm: "):
+                cur.execute("DELETE FROM messages WHERE receiver = %s", (other,))
+            else:
+                cur.execute(
+                    "DELETE FROM messages WHERE (sender = %s AND receiver = %s) OR (sender = %s AND receiver = %s)",
+                    (me, other, other, me)
+                )
+        conn.commit()
+    return jsonify({"ok": 1})
+   
 
             if is_group:
                 cur.execute(
