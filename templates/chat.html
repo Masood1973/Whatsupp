@@ -1487,6 +1487,202 @@ function viewStatusItem(encoded) {
     }
   } catch (e) {}
 }
+let msgReactions = JSON.parse(localStorage.getItem('rx_' + ME) || '{}');
+let activeMsgCtx = null;
+
+// Floating Reaction & Action Bar (Long Press / Double Tap / Click on Message)
+(function initMsgActions() {
+  if (document.getElementById('msg-act-bar')) return;
+  let bar = document.createElement('div');
+  bar.id = 'msg-act-bar';
+  bar.style.cssText = 'display:none;position:fixed;bottom:74px;left:50%;transform:translateX(-50%);background:#fff;border-radius:28px;padding:8px 14px;box-shadow:0 4px 18px rgba(0,0,0,0.25);z-index:120;align-items:center;gap:10px;border:1px solid #e9edef;';
+  bar.innerHTML = `
+    <span onclick="reactMsg('❤️')" style="font-size:20px;cursor:pointer;">❤️</span>
+    <span onclick="reactMsg('👍')" style="font-size:20px;cursor:pointer;">👍</span>
+    <span onclick="reactMsg('😂')" style="font-size:20px;cursor:pointer;">😂</span>
+    <span onclick="reactMsg('😮')" style="font-size:20px;cursor:pointer;">😮</span>
+    <span onclick="reactMsg('😢')" style="font-size:20px;cursor:pointer;">😢</span>
+    <span onclick="reactMsg('🙏')" style="font-size:20px;cursor:pointer;">🙏</span>
+    <span style="width:1px;height:20px;background:#ddd;"></span>
+    <button onclick="triggerReply()" style="border:none;background:#e7fce3;color:#075E54;font-weight:bold;padding:5px 10px;border-radius:14px;font-size:12px;cursor:pointer;">↩ Reply</button>
+    <button onclick="triggerForward()" style="border:none;background:#f0f2f5;color:#111b21;font-weight:bold;padding:5px 10px;border-radius:14px;font-size:12px;cursor:pointer;">↪ Forward</button>
+    <span onclick="closeMsgBar()" style="font-size:14px;color:#8696a0;cursor:pointer;padding:0 4px;">✕</span>
+  `;
+  document.body.appendChild(bar);
+})();
+
+function openMsgBar(mObj) {
+  activeMsgCtx = mObj;
+  let bar = document.getElementById('msg-act-bar');
+  if (bar) bar.style.display = 'flex';
+}
+
+function closeMsgBar() {
+  let bar = document.getElementById('msg-act-bar');
+  if (bar) bar.style.display = 'none';
+}
+
+function reactMsg(emoji) {
+  if (!activeMsgCtx) return;
+  let key = activeMsgCtx.key;
+  msgReactions[key] = (msgReactions[key] === emoji) ? '' : emoji;
+  localStorage.setItem('rx_' + ME, JSON.stringify(msgReactions));
+  closeMsgBar();
+  lastM = -1;
+  loadMsgs();
+}
+
+function triggerReply() {
+  if (!activeMsgCtx) return;
+  replyObj = { sender: activeMsgCtx.sender, text: activeMsgCtx.preview };
+  let rb = document.getElementById('reply-bar');
+  let rt = document.getElementById('reply-txt');
+  if (rb && rt) {
+    rt.innerText = '↩ Replying to ' + replyObj.sender + ': ' + replyObj.text.slice(0, 35);
+    rb.style.display = 'flex';
+  }
+  closeMsgBar();
+  document.getElementById('minput')?.focus();
+}
+
+function cancelReply() {
+  replyObj = null;
+  let rb = document.getElementById('reply-bar');
+  if (rb) rb.style.display = 'none';
+}
+
+function triggerForward() {
+  if (!activeMsgCtx) return;
+  closeMsgBar();
+  let fm = document.getElementById('fwd-modal');
+  let fl = document.getElementById('fwd-list');
+  if (!fm || !fl) return;
+  fl.innerHTML = usersData.map(u => `
+    <div onclick="doForward('${u.username}')" style="padding:10px;border-bottom:1px solid #f0f2f5;cursor:pointer;display:flex;align-items:center;justify-content:space-between;">
+      <b>${u.display_name || u.username}</b>
+      <span style="color:#25D366;font-size:13px;font-weight:bold;">Send ➤</span>
+    </div>
+  `).join('');
+  fm.style.display = 'flex';
+}
+
+function doForward(targetUser) {
+  if (!activeMsgCtx) return;
+  document.getElementById('fwd-modal').style.display = 'none';
+  fetch('/api/messages/' + encodeURIComponent(targetUser), {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      type: activeMsgCtx.type || 'text',
+      text: activeMsgCtx.text ? ('↪ Forwarded: ' + activeMsgCtx.text) : '',
+      file_data: activeMsgCtx.file_data || '',
+      file_name: activeMsgCtx.file_name || ''
+    })
+  }).then(() => {
+    if (typeof toast === 'function') toast('↪ Forwarded to ' + targetUser);
+    if (active === targetUser) { lastM = -1; loadMsgs(); }
+  });
+}
+
+// Override send() to include Reply quote if active
+send = function() {
+  let inp = document.getElementById('minput');
+  let txt = inp.value.trim();
+  if (!txt || !active) return;
+  let finalTxt = replyObj ? (`╭ ↩ ${replyObj.sender}: ${replyObj.text.slice(0, 30)}\n${txt}`) : txt;
+  cancelReply();
+  inp.value = '';
+  toggleBtn();
+  fetch('/api/messages/' + encodeURIComponent(active), {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ type: 'text', text: finalTxt })
+  }).then(() => { lastM = -1; loadMsgs(); });
+};
+
+// Upgrade loadMsgs() with Swipe-to-Reply, Tap-to-React/Forward & Reaction Badges
+const _baseLoadMsgs = loadMsgs;
+loadMsgs = function() {
+  if (!active) return;
+  fetch('/api/messages/' + encodeURIComponent(active)).then(r => r.json()).then(rows => {
+    if (!Array.isArray(rows) || rows.length === lastM) return;
+    lastM = rows.length;
+    let box = document.getElementById('messages');
+    box.innerHTML = '';
+
+    let datePill = el('div', '', 'Today');
+    datePill.style.cssText = 'align-self:center;background:#fff;color:#54656f;font-size:12px;font-weight:600;padding:5px 12px;border-radius:10px;box-shadow:0 1px 2px rgba(0,0,0,0.08);margin:4px 0;';
+    box.appendChild(datePill);
+
+    rows.forEach((m, idx) => {
+      let isMe = m.sender === ME;
+      let tStr = (m.created_at || '').slice(11, 16) || new Date().toTimeString().slice(0, 5);
+      let txt = m.text || '';
+      let msgKey = active + '_' + (m.id || idx);
+      let rx = msgReactions[msgKey] || '';
+
+      let d = el('div', 'msg ' + (isMe ? 'me' : 'other'));
+      d.style.position = 'relative';
+      d.style.marginBottom = rx ? '12px' : '2px';
+      d.style.transition = 'transform 0.15s ease';
+
+      // Format Quoted Reply nicely if message starts with "╭ ↩"
+      let bodyHtml = '';
+      if (m.type === 'image' && m.file_data) {
+        bodyHtml = `<img src="${m.file_data}" style="max-width:220px;border-radius:8px;display:block">`;
+      } else if (m.type === 'audio' && m.file_data) {
+        bodyHtml = `<audio controls src="${m.file_data}" style="max-width:220px"></audio>`;
+      } else if (m.file_data) {
+        bodyHtml = `<a class="dl-btn" href="${m.file_data}" download="${m.file_name || 'file'}">📎 ${m.file_name || 'Download File'}</a>`;
+      } else if (txt.startsWith('╭ ↩ ')) {
+        let parts = txt.split('\n');
+        let quote = parts[0].replace('╭ ', '');
+        let actual = parts.slice(1).join('\n');
+        bodyHtml = `<div style="background:rgba(0,0,0,0.06);border-left:3px solid #25D366;padding:4px 8px;border-radius:6px;font-size:12px;color:#54656f;margin-bottom:4px;">${quote}</div><span>${actual}</span>`;
+      } else {
+        bodyHtml = `<span>${txt}</span>`;
+      }
+
+      let tick = isMe ? `<span class="tick ${m.seen ? 'seen' : ''}">✓✓</span>` : '';
+      let rxBadge = rx ? `<span style="position:absolute;bottom:-12px;${isMe ? 'right:8px' : 'left:8px'};background:#fff;border:1px solid #e9edef;border-radius:12px;padding:1px 6px;font-size:13px;box-shadow:0 1px 3px rgba(0,0,0,0.15);">${rx}</span>` : '';
+
+      d.innerHTML = `${bodyHtml} <span style="font-size:10px;color:#667781;margin-left:6px;">${tStr}</span>${tick}${rxBadge}`;
+
+      // Message context object
+      let ctx = {
+        key: msgKey,
+        sender: m.sender,
+        type: m.type || 'text',
+        text: txt,
+        file_data: m.file_data || '',
+        file_name: m.file_name || '',
+        preview: txt || (m.type === 'image' ? '📷 Photo' : (m.type === 'audio' ? '🎤 Voice note' : '📎 File'))
+      };
+
+      // Tap / Click to open Reaction, Reply & Forward bar
+      d.onclick = (e) => {
+        if (e.target.tagName === 'AUDIO' || e.target.tagName === 'A') return;
+        openMsgBar(ctx);
+      };
+
+      // Swipe Right on Mobile to Reply instantly
+      let startX = 0;
+      d.ontouchstart = (e) => { startX = e.touches[0].clientX; };
+      d.ontouchmove = (e) => {
+        let diff = e.touches[0].clientX - startX;
+        if (diff > 0 && diff < 75) d.style.transform = `translateX(${diff}px)`;
+      };
+      d.ontouchend = (e) => {
+        let diff = (e.changedTouches[0]?.clientX || 0) - startX;
+        d.style.transform = 'translateX(0px)';
+        if (diff > 50) { activeMsgCtx = ctx; triggerReply(); }
+      };
+
+      box.appendChild(d);
+    });
+    box.scrollTop = box.scrollHeight;
+  });
+};
 
 setInterval(loadStatus, 4000);
 loadStatus();
