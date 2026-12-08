@@ -2731,6 +2731,45 @@ window.back = function() {
     if (window.active || active) loadAllMessages();
   }, 1500);
 })();
+// Force Show 1️⃣ View Once Button + Delete Button Instantly
+(function forceShowControls() {
+  function applyControls() {
+    // 1. Force 1️⃣ View Once button visible inside input bar
+    var micBtn = document.getElementById('mic-btn');
+    var voBtn = document.getElementById('vo-btn');
+    if (micBtn && (!voBtn || voBtn.offsetParent === null)) {
+      if (voBtn) voBtn.remove();
+      var b = document.createElement('button');
+      b.id = 'vo-btn';
+      b.type = 'button';
+      b.innerText = '1️⃣';
+      b.style.cssText = 'width:38px;height:38px;border-radius:50%;border:1.5px solid #25D366;background:#fff;font-size:16px;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;z-index:70;';
+      micBtn.parentElement.insertBefore(b, micBtn);
+    }
+
+    // 2. Force 🗑️ Delete button visible in message tap bar
+    var bar = document.getElementById('msg-act-bar');
+    if (bar && !document.getElementById('bar-del-btn')) {
+      var db = document.createElement('button');
+      db.id = 'bar-del-btn';
+      db.type = 'button';
+      db.innerText = '🗑️ Delete';
+      db.style.cssText = 'border:none;background:#fee2e2;color:#dc2626;font-weight:bold;padding:6px 10px;border-radius:14px;font-size:12px;cursor:pointer;';
+      db.onclick = function() {
+        if (!activeMsgCtx || !activeMsgCtx.id) return alert('Message ID nahi mili, page refresh karein.');
+        if (!confirm('Yeh message delete karein?')) return;
+        fetch('/api/delete_msg/' + activeMsgCtx.id, { method: 'POST' }).then(function() {
+          if (typeof closeMsgBar === 'function') closeMsgBar();
+          lastM = -1;
+          if (typeof loadMsgs === 'function') loadMsgs();
+        });
+      };
+      bar.insertBefore(db, bar.lastElementChild);
+    }
+  }
+  applyControls();
+  setInterval(applyControls, 600);
+})();
 </script>
 </body>
 </html>
