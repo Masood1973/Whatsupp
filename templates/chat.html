@@ -2915,5 +2915,126 @@ window.back = function() {
   }
 })();
 </script>
+<script>
+// Action Bar ke Saare Buttons (Emojis, Reply, Forward, Delete, Close) ko 100% Active Karein
+(function() {
+  var meUser = (typeof ME !== 'undefined' && ME) ? ME : (document.querySelector('.logo')?.innerText.trim() || '');
+
+  function wireActionBar() {
+    var bar = document.getElementById('msg-act-bar');
+    if (!bar || bar.dataset.wired === '1') return;
+    bar.dataset.wired = '1';
+
+    bar.innerHTML =
+      '<div style="display:flex;gap:12px;width:100%;justify-content:center;padding-bottom:6px;border-bottom:1px solid #f0f2f5;">' +
+        '<span data-rx="❤️" style="font-size:21px;cursor:pointer;">❤️</span>' +
+        '<span data-rx="👍" style="font-size:21px;cursor:pointer;">👍</span>' +
+        '<span data-rx="😂" style="font-size:21px;cursor:pointer;">😂</span>' +
+        '<span data-rx="😮" style="font-size:21px;cursor:pointer;">😮</span>' +
+        '<span data-rx="😢" style="font-size:21px;cursor:pointer;">😢</span>' +
+        '<span data-rx="🙏" style="font-size:21px;cursor:pointer;">🙏</span>' +
+      '</div>' +
+      '<div style="display:flex;gap:8px;width:100%;justify-content:center;padding-top:6px;">' +
+        '<button type="button" id="act-btn-reply" style="border:none;background:#e7fce3;color:#075E54;font-weight:700;padding:6px 12px;border-radius:14px;font-size:12px;cursor:pointer;">↩ Reply</button>' +
+        '<button type="button" id="act-btn-fwd" style="border:none;background:#f0f2f5;color:#111b21;font-weight:700;padding:6px 12px;border-radius:14px;font-size:12px;cursor:pointer;">↪ Forward</button>' +
+        '<button type="button" id="act-btn-del" style="border:none;background:#fee2e2;color:#dc2626;font-weight:700;padding:6px 12px;border-radius:14px;font-size:12px;cursor:pointer;">🗑️ Delete</button>' +
+        '<button type="button" id="act-btn-close" style="border:none;background:#f0f2f5;color:#54656f;font-weight:700;padding:6px 10px;border-radius:14px;font-size:12px;cursor:pointer;">✕</button>' +
+      '</div>';
+
+    // 1. Emojis Click
+    bar.querySelectorAll('[data-rx]').forEach(function(sp) {
+      sp.onclick = function() {
+        var ctx = window.activeMsgCtx;
+        if (!ctx) return;
+        var rxStore = JSON.parse(localStorage.getItem('rx_' + meUser) || '{}');
+        var em = sp.getAttribute('data-rx');
+        rxStore[ctx.key] = (rxStore[ctx.key] === em) ? '' : em;
+        localStorage.setItem('rx_' + meUser, JSON.stringify(rxStore));
+        bar.style.display = 'none';
+        if (typeof toast === 'function') toast('Reacted ' + em);
+        lastM = -1;
+        if (typeof loadMsgs === 'function') loadMsgs();
+      };
+    });
+
+    // 2. Reply Click
+    document.getElementById('act-btn-reply').onclick = function() {
+      var ctx = window.activeMsgCtx;
+      if (!ctx) return;
+      window.replyObj = { sender: ctx.sender, text: ctx.preview || ctx.text || 'Message' };
+      if (typeof replyObj !== 'undefined') replyObj = window.replyObj;
+      var rb = document.getElementById('reply-bar');
+      var rt = document.getElementById('reply-txt');
+      if (rb && rt) {
+        rt.innerText = '↩ Replying to ' + window.replyObj.sender + ': ' + window.replyObj.text.slice(0, 30);
+        rb.style.display = 'flex';
+        rb.style.zIndex = '9999';
+      }
+      bar.style.display = 'none';
+      document.getElementById('minput')?.focus();
+    };
+
+    // 3. Forward Click
+    document.getElementById('act-btn-fwd').onclick = function() {
+      var ctx = window.activeMsgCtx;
+      if (!ctx) return;
+      bar.style.display = 'none';
+      var fm = document.getElementById('fwd-modal');
+      var fl = document.getElementById('fwd-list');
+      if (!fm || !fl) return;
+      var list = Array.isArray(usersData) ? usersData : [];
+      fl.innerHTML = list.map(function(u) {
+        return '<div data-fwd-to="' + u.username + '" style="padding:10px;border-bottom:1px solid #f0f2f5;cursor:pointer;display:flex;justify-content:space-between;"><b>' + (u.display_name || u.username) + '</b><span style="color:#25D366;font-weight:bold;">Send ➤</span></div>';
+      }).join('');
+      fl.querySelectorAll('[data-fwd-to]').forEach(function(row) {
+        row.onclick = function() {
+          var toUser = row.getAttribute('data-fwd-to');
+          fm.style.display = 'none';
+          fetch('/api/messages/' + encodeURIComponent(toUser), {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              type: ctx.type || 'text',
+              text: ctx.text ? ('↪ Forwarded: ' + ctx.text) : '',
+              file_data: ctx.file_data || '',
+              file_name: ctx.file_name || ''
+            })
+          }).then(function() {
+            if (typeof toast === 'function') toast('↪ Forwarded to ' + toUser);
+          });
+        };
+      });
+      fm.style.display = 'flex';
+      fm.style.zIndex = '100000';
+    };
+
+    // 4. Delete Click
+    document.getElementById('act-btn-del').onclick = function() {
+      var ctx = window.activeMsgCtx;
+      if (!ctx || !ctx.id) return alert('Message ID nahi mili, page refresh kar ke dubara tap karein.');
+      if (!confirm('Kya aap yeh message delete karna chahte hain?')) return;
+      fetch('/api/del_one', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id: ctx.id })
+      }).then(function() {
+        bar.style.display = 'none';
+        lastM = -1;
+        if (typeof loadMsgs === 'function') loadMsgs();
+        if (typeof toast === 'function') toast('🗑️ Message delete ho gaya!');
+      });
+    };
+
+    // 5. Close Click
+    document.getElementById('act-btn-close').onclick = function() {
+      bar.style.display = 'none';
+      document.querySelectorAll('#messages .msg').forEach(function(el) { el.style.outline = 'none'; });
+    };
+  }
+
+  wireActionBar();
+  setInterval(wireActionBar, 500);
+})();
+</script>
 </body>
 </html>
