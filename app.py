@@ -530,6 +530,30 @@ def clear_all_chat():
                 )
         conn.commit()
     return jsonify({"ok": 1})
+@app.route("/api/delete_group", methods=["POST"])
+def delete_group_api():
+    if "user" not in session:
+        return jsonify({"error": "unauthorized"}), 401
+    d = request.json or {}
+    gname = (d.get("name") or "").replace("Comm: ", "").strip()
+    if not gname:
+        return jsonify({"error": "missing"}), 400
+    with get_db() as conn:
+        with conn.cursor() as cur:
+            try:
+                cur.execute("DELETE FROM communities WHERE name = %s", (gname,))
+            except Exception:
+                conn.rollback()
+            try:
+                cur.execute("DELETE FROM comm_members WHERE comm_name = %s", (gname,))
+            except Exception:
+                conn.rollback()
+            try:
+                cur.execute("DELETE FROM messages WHERE receiver = %s", ("Comm: " + gname,))
+            except Exception:
+                conn.rollback()
+        conn.commit()
+    return jsonify({"ok": 1})
 
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=5000)
