@@ -485,14 +485,30 @@ def logout():
 def del_one_msg():
     if "user" not in session:
         return jsonify({"error": "unauthorized"}), 401
+    me = session["user"]
     d = request.json or {}
     mid = d.get("id")
-    if mid:
-        with get_db() as conn:
-            with conn.cursor() as cur:
+    other = d.get("other", "")
+    txt = d.get("text", "")
+
+    with get_db() as conn:
+        with conn.cursor() as cur:
+            if mid:
                 cur.execute("DELETE FROM messages WHERE id = %s", (int(mid),))
-            conn.commit()
+            elif other and txt:
+                if other.startswith("Comm: "):
+                    cur.execute(
+                        "DELETE FROM messages WHERE id IN (SELECT id FROM messages WHERE receiver = %s AND text = %s ORDER BY id DESC LIMIT 1)",
+                        (other, txt)
+                    )
+                else:
+                    cur.execute(
+                        "DELETE FROM messages WHERE id IN (SELECT id FROM messages WHERE ((sender = %s AND receiver = %s) OR (sender = %s AND receiver = %s)) AND text = %s ORDER BY id DESC LIMIT 1)",
+                        (me, other, other, me, txt)
+                    )
+        conn.commit()
     return jsonify({"ok": 1})
+
 
 @app.route("/api/clear_all", methods=["POST"])
 def clear_all_chat():
