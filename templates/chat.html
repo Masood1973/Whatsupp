@@ -3038,5 +3038,11 @@ window.back = function() {
   setInterval(wireActionBar, 500);
 })();
 </script>
+<script>
+setInterval(function() {
+  var extra = document.getElementById('bar-del-btn');
+  if (extra) extra.remove();
+}, 300);
+</script>
 </body>
 </html>
