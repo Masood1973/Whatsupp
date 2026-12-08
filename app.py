@@ -290,14 +290,16 @@ def status():
     me = session["user"]
     with get_db() as conn:
         with conn.cursor() as cur:
-            cur.execute("DELETE FROM statuses WHERE created_at < NOW() - INTERVAL '24 hours'")
+            cur.execute("DELETE FROM statuses WHERE created_at IS NOT NULL AND created_at < NOW() - INTERVAL '24 hours'")
             if request.method == "POST":
-                d = request.json
-                cur.execute("INSERT INTO statuses (username, text, media_data) VALUES (%s, %s, %s)",
-                            (me, d.get("text", ""), d.get("media_data", "")))
+                d = request.json or {}
+                cur.execute(
+                    "INSERT INTO statuses (username, text, media_data, created_at) VALUES (%s, %s, %s, NOW())",
+                    (me, d.get("text", ""), d.get("media_data", ""))
+                )
             conn.commit()
-            cur.execute("SELECT username, text, COALESCE(media_data, '') AS media_data FROM statuses ORDER BY id DESC LIMIT 30")
-            return jsonify(cur.fetchall())
+            cur.execute("SELECT username, COALESCE(text, '') AS text, COALESCE(media_data, '') AS media_data FROM statuses ORDER BY id DESC LIMIT 30")
+            return jsonify([dict(r) for r in cur.fetchall()])
 
 @app.route("/api/communities", methods=["GET", "POST"])
 def communities_api():
