@@ -481,22 +481,28 @@ def handle_communities():
 def logout():
     session.clear()
     return redirect("/")
-@app.route("/api/delete_msg/<int:msg_id>", methods=["POST"])
-def delete_single_msg(msg_id):
+@app.route("/api/del_one", methods=["POST"])
+def del_one_msg():
     if "user" not in session:
         return jsonify({"error": "unauthorized"}), 401
-    with get_db() as conn:
-        with conn.cursor() as cur:
-            cur.execute("DELETE FROM messages WHERE id = %s", (msg_id,))
-        conn.commit()
+    d = request.json or {}
+    mid = d.get("id")
+    if mid:
+        with get_db() as conn:
+            with conn.cursor() as cur:
+                cur.execute("DELETE FROM messages WHERE id = %s", (int(mid),))
+            conn.commit()
     return jsonify({"ok": 1})
 
-
-@app.route("/api/clear/<path:other>", methods=["POST"])
-def clear_chat_api(other):
+@app.route("/api/clear_all", methods=["POST"])
+def clear_all_chat():
     if "user" not in session:
         return jsonify({"error": "unauthorized"}), 401
     me = session["user"]
+    d = request.json or {}
+    other = d.get("other", "")
+    if not other:
+        return jsonify({"error": "missing"}), 400
     with get_db() as conn:
         with conn.cursor() as cur:
             if other.startswith("Comm: "):
