@@ -2009,6 +2009,8 @@ setTimeout(pinGroupsOnTop, 600);
 setInterval(pinGroupsOnTop, 3000);
 // Backend-Matched Real Group Chat & Member Add System
 let localGroups = JSON.parse(localStorage.getItem('my_groups_' + ME) || '["Apna Ghar"]');
+// Pure Database-Synced Groups (Har user ko apne banaye hue aur added groups dikhenge)
+let localGroups = JSON.parse(localStorage.getItem('my_groups_' + ME) || '[]');
 
 function saveLocalGroup(name) {
   if (!name) return;
@@ -2018,25 +2020,47 @@ function saveLocalGroup(name) {
   }
 }
 
-createCommunity = function() {
-  let name = prompt('Nayi Community ya Group ka naam likhein:');
+function createGroupFlow(isGroupMode) {
+  let name = prompt(isGroupMode ? 'Naye Group ka naam likhein:' : 'Nayi Community ka naam likhein:');
   if (!name || !name.trim()) return;
   let cleanName = name.trim();
   saveLocalGroup(cleanName);
 
-  // Backend ko exact action: "create" bhejein
+  // Server par action: "create" bhejein
   fetch('/api/communities', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ action: 'create', name: cleanName })
-  }).finally(() => {
-    if (typeof toast === 'function') toast('✅ Group "' + cleanName + '" ban gaya!');
+  }).then(() => {
+    // Agar members likhe hain toh unhein bhi add karein
+    let mems = prompt('Members ke usernames add karein (comma se alag karein, ya khali chhor kar OK dabayein):');
+    if (mems && mems.trim()) {
+      mems.split(',').map(s => s.trim()).filter(Boolean).forEach(m => {
+        fetch('/api/communities', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'add', name: cleanName, member: m })
+        });
+      });
+    }
+    if (typeof toast === 'function') toast('✅ "' + cleanName + '" ban gaya!');
     pinGroupsOnTop();
     openGroupRoom(cleanName);
   });
+}
+
+createCommunity = () => createGroupFlow(false);
+
+// Side menu ke "New group" aur "New community" ko bhi isi flow se jorein
+const _prevMenuAction = menuAction;
+menuAction = function(act) {
+  let m = document.getElementById('top-menu');
+  if (m) m.style.display = 'none';
+  if (act === 'New group') return createGroupFlow(true);
+  if (act === 'New community') return createGroupFlow(false);
+  _prevMenuAction(act);
 };
 
-// Group mein naya member add karne ka function
 function addMemberToGroup(groupTitle) {
   let member = prompt('Group "' + groupTitle + '" mein kis username ko add karna hai?');
   if (!member || !member.trim()) return;
@@ -2049,7 +2073,6 @@ function addMemberToGroup(groupTitle) {
   });
 }
 
-// Group Chat Room kholein (Header par +Add member button ke saath)
 openGroupRoom = function(groupTitle) {
   if (!groupTitle) return;
   let roomName = groupTitle.startsWith('Comm: ') ? groupTitle : ('Comm: ' + groupTitle);
@@ -2063,13 +2086,15 @@ openGroupRoom = function(groupTitle) {
   if (typeof loadMsgs === 'function') loadMsgs();
 };
 
-// Main Chats list aur Communities tab mein saare Groups ko sab se upar pin karein
 function pinGroupsOnTop() {
   fetch('/api/communities').then(r => r.ok ? r.json() : []).then(rows => {
-    let allNames = [...localGroups];
+    let allNames = [];
+    // Server se is user ke apne aur added groups layein
     if (Array.isArray(rows)) {
       rows.forEach(c => { if (c.name && !allNames.includes(c.name)) allNames.push(c.name); });
     }
+    // Agar server par abhi sync ho raha ho toh is user ke localGroups bhi dikhayein
+    localGroups.forEach(g => { if (g && !allNames.includes(g)) allNames.push(g); });
 
     // 1. Main Chats ("All") list ke top par lagayein
     let list = document.getElementById('user-list');
