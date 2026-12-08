@@ -1261,6 +1261,88 @@ function menuAction(act) {
     }
   }
 }
+
+let callFavOnly = false;
+
+function toggleCallSearch() {
+  let w = document.getElementById('call-search-wrap');
+  if (w) w.style.display = (w.style.display === 'none' || !w.style.display) ? 'block' : 'none';
+}
+
+function filterFavCalls() {
+  callFavOnly = !callFavOnly;
+  if (typeof toast === 'function') toast(callFavOnly ? '🤍 Showing Favourite Contacts' : '📞 Showing All Contacts');
+  renderCallList();
+}
+
+function openKeypadModal() {
+  let km = document.getElementById('keypad-modal');
+  if (km) { km.style.display = 'flex'; km.style.zIndex = '9999'; }
+}
+
+function dialAction(kind) {
+  let u = document.getElementById('dial-inp').value.trim();
+  if (!u) return (typeof toast === 'function' ? toast('Username likhein') : alert('Username likhein'));
+  document.getElementById('keypad-modal').style.display = 'none';
+  if (typeof startCall === 'function') startCall(u, kind);
+}
+
+function openNewCallPicker() {
+  let u = prompt('Call karne ke liye username likhein:');
+  if (u && u.trim() && typeof startCall === 'function') startCall(u.trim(), 'audio');
+}
+
+function scheduleCallPrompt() {
+  let u = prompt('Kis user ke saath call schedule karni hai? (Username likhein):');
+  if (!u || !u.trim()) return;
+  let t = prompt('Call ka waqt likhein (maslan: Tonight 9:00 PM):');
+  if (!t || !t.trim()) return;
+  fetch('/api/messages/' + encodeURIComponent(u.trim()), {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ type: 'text', text: '📅 Scheduled Call: ' + t.trim() })
+  }).then(() => { if (typeof toast === 'function') toast('📅 Call schedule message bhej diya gaya!'); });
+}
+
+function renderCallList() {
+  let cl = document.getElementById('call-list');
+  if (!cl) return;
+  let list = Array.isArray(usersData) ? usersData : [];
+  let q = (document.getElementById('call-search-inp')?.value || '').toLowerCase();
+  list = list.filter(u => {
+    if (q && !u.username.toLowerCase().includes(q) && !(u.display_name || '').toLowerCase().includes(q)) return false;
+    if (callFavOnly && Array.isArray(favs) && !favs.includes(u.username)) return false;
+    return true;
+  });
+
+  if (list.length === 0) {
+    cl.innerHTML = '<div style="padding:20px;text-align:center;color:#8696a0;">Koi contact nahi mila.</div>';
+    return;
+  }
+
+  cl.innerHTML = list.map(u => {
+    let av = u.avatar
+      ? `<img src="${u.avatar}" style="width:100%;height:100%;border-radius:50%;object-fit:cover;">`
+      : (u.display_name || u.username)[0].toUpperCase();
+    return `
+      <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid #f0f2f5;">
+        <div style="display:flex;align-items:center;gap:14px;cursor:pointer;" onclick="startCall('${u.username}','audio')">
+          <div style="width:46px;height:46px;border-radius:50%;background:#128C7E;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:bold;font-size:18px;overflow:hidden;">
+            ${av}
+          </div>
+          <div>
+            <div style="font-weight:600;font-size:15px;color:#111b21;">${u.display_name || u.username}</div>
+            <div style="font-size:12px;color:#00a884;">↗ Tap to call • @${u.username}</div>
+          </div>
+        </div>
+        <div style="display:flex;gap:16px;font-size:19px;">
+          <span onclick="startCall('${u.username}','audio')" style="cursor:pointer;">📞</span>
+          <span onclick="startCall('${u.username}','video')" style="cursor:pointer;">📹</span>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+setTimeout(renderCallList, 800);
   
 loadUsers();
 loadMyProfile();
