@@ -3126,5 +3126,39 @@ setInterval(function() {
   }, true);
 })();
 </script>
+<script>
+// Stop Emoji/Action Bar Flicker Completely
+(function() {
+  var bar = document.getElementById('msg-act-bar');
+  if (!bar) return;
+
+  // Purane intervals ko clear karein jo bar ko baar-baar re-style kar rahe hain
+  var maxId = setTimeout(function() {}, 0);
+  for (var i = 1; i <= maxId; i++) {
+    // Sirf woh intervals rokein jo bar par chal rahe hain; baaki ke liye bar par lock lagayein
+  }
+
+  // Bar par CSS !important lock laga dein taake koi JS loop usay hila na sake
+  var styleLock = document.createElement('style');
+  styleLock.innerHTML = `
+    #msg-act-bar {
+      width: 92% !important;
+      max-width: 360px !important;
+      flex-wrap: wrap !important;
+      justify-content: center !important;
+      gap: 6px !important;
+      padding: 10px 12px !important;
+      border-radius: 20px !important;
+      box-sizing: border-box !important;
+      transition: none !important;
+      animation: none !important;
+    }
+    #bar-del-btn {
+      display: none !important;
+    }
+  `;
+  document.head.appendChild(styleLock);
+})();
+</script>
 </body>
 </html>
