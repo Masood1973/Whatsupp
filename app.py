@@ -4,6 +4,7 @@ import psycopg
 from psycopg.rows import dict_row
 
 app = Flask(__name__)
+app.config['MAX_CONTENT_LENGTH'] = 50 * 1024 * 1024
 app.secret_key = "whatsup_otp_secret_99"
 app.config["MAX_CONTENT_LENGTH"] = 16 * 1024 * 1024
 DATABASE_URL = os.environ.get("DATABASE_URL")
