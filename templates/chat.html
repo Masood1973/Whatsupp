@@ -3250,5 +3250,47 @@ setInterval(function() {
   checkContactRequests();
 })();
 </script>
+<script>
+// 1. Contact Star (Favourite) Fix & 2. Settings Profile Modal Z-Index Fix
+(function() {
+  var meUser = (typeof ME !== 'undefined' && ME) ? ME : (document.querySelector('.logo')?.innerText.trim() || '');
+  var favKey = 'fav_' + meUser;
+  window.favs = JSON.parse(localStorage.getItem(favKey) || '[]');
+
+  // Star (Favourite) toggle function ko directly working banayein
+  window.toggleFav = function(e, u) {
+    if (e) e.stopPropagation();
+    if (!u) return;
+    if (!Array.isArray(window.favs)) window.favs = [];
+
+    var idx = window.favs.indexOf(u);
+    if (idx > -1) {
+      window.favs.splice(idx, 1);
+      if (typeof toast === 'function') toast('☆ Removed from Favourites');
+    } else {
+      window.favs.push(u);
+      if (typeof toast === 'function') toast('⭐ Added to Favourites');
+    }
+    if (typeof favs !== 'undefined') favs = window.favs;
+    localStorage.setItem(favKey, JSON.stringify(window.favs));
+
+    // Agar Favourite tab khula ho toh foran list refresh karein
+    if (typeof lastListHash !== 'undefined') lastListHash = '';
+    if (typeof renderUsers === 'function') renderUsers();
+  };
+
+  // Settings screen ka z-index kam rakhein aur Profile/Account/Privacy modals ko sab se upar layein
+  var fixZStyle = document.createElement('style');
+  fixZStyle.innerHTML = `
+    #settings-box {
+      z-index: 80 !important;
+    }
+    #prof-modal, #acc-modal, #priv-modal, #lang-modal, #cam-modal, #vo-modal {
+      z-index: 999999 !important;
+    }
+  `;
+  document.head.appendChild(fixZStyle);
+})();
+</script>
 </body>
 </html>
