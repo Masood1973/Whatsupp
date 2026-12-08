@@ -2771,5 +2771,54 @@ window.back = function() {
   setInterval(applyControls, 600);
 })();
 </script>
+<script>
+// 100% Zero-Flicker Engine (Sirf tab update kare jab asli change aaye)
+(function() {
+  var lastMsgHash = '';
+  var lastListHash = '';
+
+  // 1. Messages Box ko flicker hone se bachayein (Smart Fingerprint Check)
+  var origLoadMsgs = window.loadMsgs;
+  window.loadMsgs = function() {
+    var target = window.active || (typeof active !== 'undefined' ? active : '');
+    if (!target) return;
+    fetch('/api/messages/' + encodeURIComponent(target))
+      .then(function(r) { return r.json(); })
+      .then(function(rows) {
+        if (!Array.isArray(rows)) return;
+        // Fingerprint banayein: total count + aakhri message ID + seen status
+        var lastItem = rows[rows.length - 1] || {};
+        var newHash = target + '|' + rows.length + '|' + (lastItem.id || 0) + '|' + (lastItem.seen ? '1' : '0');
+        if (newHash === lastMsgHash) return; // Koi change nahi hua toh screen ko bilkul na chherein!
+        lastMsgHash = newHash;
+        lastM = -1;
+        if (typeof origLoadMsgs === 'function') origLoadMsgs();
+      })
+      .catch(function() {});
+  };
+
+  // Chat open ya back karne par hash reset karein
+  var origOpenChat = window.openChat;
+  window.openChat = function(u) {
+    lastMsgHash = '';
+    if (typeof origOpenChat === 'function') origOpenChat(u);
+  };
+  var origOpenGroup = window.openGroupRoom;
+  window.openGroupRoom = function(g) {
+    lastMsgHash = '';
+    if (typeof origOpenGroup === 'function') origOpenGroup(g);
+  };
+
+  // 2. All Chats List ko baar-baar re-render (fluctuate) hone se rokein
+  var origRenderUsers = window.renderUsers;
+  window.renderUsers = function() {
+    var q = (document.getElementById('search-inp')?.value || '');
+    var hash = JSON.stringify(usersData || []) + '|' + (typeof curFilter !== 'undefined' ? curFilter : '') + '|' + q;
+    if (hash === lastListHash && document.querySelectorAll('#user-list .card').length > 0) return;
+    lastListHash = hash;
+    if (typeof origRenderUsers === 'function') origRenderUsers();
+  };
+})();
+</script>
 </body>
 </html>
