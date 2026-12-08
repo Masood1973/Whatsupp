@@ -1978,16 +1978,28 @@ back = function() {
   _origBack();
   setTimeout(loadCommunities, 150);
 };
-
-// Har 3 second mein bhi check karein ke Groups list mein visible rahein
 setInterval(() => {
   let list = document.getElementById('user-list');
-  if (list && curFilter === 'all' && Array.isArray(savedGroupsList) && savedGroupsList.length > 0) {
-    if (!list.querySelector('.grp-card-item')) {
-      renderUsers();
-    }
-  }
-}, 1500);
+  if (!list || curFilter !== 'all' || !Array.isArray(savedGroupsList) || savedGroupsList.length === 0) return;
+  if (list.querySelector('.grp-pinned')) return;
+  [...savedGroupsList].reverse().forEach(c => {
+    let card = document.createElement('div');
+    card.className = 'card grp-pinned';
+    card.style.borderLeft = '4px solid #25D366';
+    card.innerHTML = `
+      <div style="display:flex;align-items:center;flex:1;">
+        <div class="av-wrap"><div class="avatar" style="background:#00a884;">👥</div></div>
+        <div>
+          <div style="font-weight:700;font-size:15px;color:#111b21;">${c.name} <span style="font-size:10px;background:#e7fce3;color:#075E54;padding:2px 6px;border-radius:8px;margin-left:4px;">GROUP</span></div>
+          <div style="font-size:12px;color:#00a884;">Tap to open Group Chat</div>
+        </div>
+      </div>
+      <div class="act-icons"><span style="font-size:16px;">💬</span></div>
+    `;
+    card.onclick = () => openGroupRoom(c.name);
+    list.insertBefore(card, list.firstChild);
+  });
+}, 800);
 
 </script>
 </body>
