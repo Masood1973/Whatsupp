@@ -1209,11 +1209,14 @@ function menuAction(act) {
     toast('⭐ Starred / Favourite chats');
   }
   else if (act === 'Settings') {
-    let sm = document.getElementById('settings-modal') || document.getElementById('profile-modal');
-    if (sm) sm.style.display = 'flex';
-    else toast('⚙️ Settings');
+    let sb = document.getElementById('settings-box');
+    if (sb) {
+      sb.style.display = 'flex';
+      sb.style.zIndex = '9999';
+    } else {
+      alert('settings-box HTML missing hai!');
+    }
   }
-}
   
 loadUsers();
 loadMyProfile();
