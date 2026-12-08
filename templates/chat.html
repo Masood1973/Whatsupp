@@ -1135,88 +1135,56 @@ function pollCall() {
 }
 
 function menuAction(act) {
-  document.querySelectorAll('.menu, .dropdown, .side-menu, #side-menu, #menu-drop').forEach(m => {
-    if (m.style.display === 'block' || m.style.display === 'flex') m.style.display = 'none';
-  });
+  let m = document.getElementById('top-menu');
+  if (m) m.style.display = 'none';
 
   if (act === 'New group') {
     let gName = prompt('Naye Group ka naam likhein:');
     if (!gName || !gName.trim()) return;
-    let members = prompt('Group members ke usernames likhein (comma se alag karein, maslan: ali, sara):');
+    let members = prompt('Members usernames (comma se alag karein):');
     fetch('/api/communities', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ name: '👥 Group: ' + gName.trim() + (members ? ' (' + members.trim() + ')' : '') })
-    }).then(() => {
-      toast('✅ Group "' + gName.trim() + '" ban gaya!');
-      setFilter('comm', null);
-    });
-  }
-  else if (act === 'New community') {
+    }).then(() => { toast('✅ Group ban gaya!'); setFilter('comm', null); });
+  } else if (act === 'New community') {
     createCommunity();
-  }
-  else if (act === 'Broadcast lists') {
-    let targets = prompt('Broadcast ke liye usernames likhein (comma se alag karein, maslan: ali, ahmed):');
+  } else if (act === 'Broadcast lists') {
+    let targets = prompt('Usernames (comma se alag karein):');
     if (!targets || !targets.trim()) return;
-    let msg = prompt('Broadcast message likhein:');
+    let msg = prompt('Broadcast message:');
     if (!msg || !msg.trim()) return;
     let list = targets.split(',').map(s => s.trim()).filter(Boolean);
-    Promise.all(list.map(u =>
-      fetch('/api/messages/' + encodeURIComponent(u), {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ type: 'text', text: '📢 ' + msg.trim() })
-      })
-    )).then(() => {
-      toast('📢 Broadcast ' + list.length + ' logon ko bhej diya gaya!');
-      if (typeof loadMsgs === 'function') loadMsgs();
-    });
-  }
-  else if (act === 'Linked devices') {
-    let ua = navigator.userAgent;
-    let dev = /Android/i.test(ua) ? 'Android Phone' : (/iPhone|iPad/i.test(ua) ? 'iPhone / iPad' : 'Desktop / Laptop Browser');
-    alert('💻 Linked Devices\n\n• Active Session: ' + dev + '\n• Status: Online & Encrypted\n• Naya device link karne ke liye doosre browser mein apna username aur password login karein.');
-  }
-  else if (act === 'Read all') {
-    let list = Array.isArray(usersData) ? usersData : [];
-    let unreadUsers = list.filter(u => Number(u.unread || 0) > 0);
+    Promise.all(list.map(u => fetch('/api/messages/' + encodeURIComponent(u), {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ type: 'text', text: '📢 ' + msg.trim() })
+    }))).then(() => toast('📢 Broadcast bhej diya gaya!'));
+  } else if (act === 'Linked devices') {
+    alert('💻 Linked Devices\n\n• Active Session: Current Browser\n• Status: Online & Encrypted');
+  } else if (act === 'Read all') {
+    let unreadUsers = usersData.filter(u => Number(u.unread || 0) > 0);
     if (unreadUsers.length === 0) return toast('Saare messages pehle se read hain ✅');
-    Promise.all(unreadUsers.map(u =>
-      fetch('/api/messages/' + encodeURIComponent(u.username)).then(r => r.json())
-    )).then(() => {
-      toast('✅ Saare messages Read mark ho gaye!');
-      if (typeof loadUsers === 'function') loadUsers();
-    });
-  }
-  else if (act === 'Events') {
-    let title = prompt('Naya Event banayein (Title aur Date likhein, maslan: Family Dinner - Friday 8 PM)\nYa khali chhor kar OK dabayein Events dekhne ke liye:');
+    Promise.all(unreadUsers.map(u => fetch('/api/messages/' + encodeURIComponent(u.username))))
+      .then(() => { toast('✅ Saare messages Read mark ho gaye!'); loadUsers(); });
+  } else if (act === 'Events') {
+    let title = prompt('Event Title & Date likhein:');
     if (title && title.trim()) {
       fetch('/api/communities', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ name: '📅 Event: ' + title.trim() })
-      }).then(() => {
-        toast('📅 Event save ho gaya!');
-        setFilter('comm', null);
-      });
+      }).then(() => { toast('📅 Event save ho gaya!'); setFilter('comm', null); });
     } else {
       setFilter('comm', null);
-      toast('📅 Events aur Communities list khul gayi');
     }
-  }
-  else if (act === 'Starred') {
+  } else if (act === 'Starred') {
     setFilter('fav', null);
-    toast('⭐ Starred / Favourite chats');
-  }
-  else if (act === 'Settings') {
+  } else if (act === 'Settings') {
     let sb = document.getElementById('settings-box');
     if (sb) {
       sb.style.display = 'flex';
       sb.style.zIndex = '9999';
-    } else {
-      alert('settings-box HTML missing hai!');
     }
   }
+}
   
 loadUsers();
 loadMyProfile();
