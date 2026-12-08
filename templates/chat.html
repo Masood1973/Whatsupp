@@ -2128,5 +2128,136 @@ setTimeout(pinGroupsOnTop, 400);
 setInterval(pinGroupsOnTop, 2500);
 
 </script>
+<script>
+(function() {
+  var meUser = (typeof ME !== 'undefined' && ME) ? ME : (document.querySelector('.logo')?.innerText.trim() || '');
+  var storeKey = 'wa_groups_' + meUser;
+  var myGroups = JSON.parse(localStorage.getItem(storeKey) || '[]');
+
+  function saveLocal(gName) {
+    if (!gName) return;
+    if (!myGroups.includes(gName)) {
+      myGroups.unshift(gName);
+      localStorage.setItem(storeKey, JSON.stringify(myGroups));
+    }
+  }
+
+  window.openGroupRoom = function(groupTitle) {
+    if (!groupTitle) return;
+    var roomName = groupTitle.startsWith('Comm: ') ? groupTitle : ('Comm: ' + groupTitle);
+    window.active = roomName;
+    if (typeof active !== 'undefined') active = roomName;
+    if (typeof lastM !== 'undefined') lastM = -1;
+    document.getElementById('ctitle').innerText = groupTitle;
+    document.getElementById('csub').innerHTML = 'Group Chat • <span onclick="window.addMemberToGroup(\'' + groupTitle.replace(/'/g, "\\'") + '\')" style="text-decoration:underline;cursor:pointer;font-weight:bold;">+ Add Member</span>';
+    var av = document.getElementById('chat-av');
+    if (av) av.innerHTML = '👥';
+    document.getElementById('chat-box').style.display = 'flex';
+    if (typeof loadMsgs === 'function') loadMsgs();
+  };
+
+  window.addMemberToGroup = function(groupTitle) {
+    var member = prompt('Group "' + groupTitle + '" mein kis username ko add karna hai?');
+    if (!member || !member.trim()) return;
+    fetch('/api/communities', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'add', name: groupTitle, member: member.trim() })
+    }).then(function() {
+      alert('✅ @' + member.trim() + ' ko "' + groupTitle + '" mein add kar diya gaya!');
+    });
+  };
+
+  window.createGroupNow = function(isGroup) {
+    var name = prompt(isGroup ? 'Naye Group ka naam likhein:' : 'Nayi Community ka naam likhein:');
+    if (!name || !name.trim()) return;
+    var cleanName = name.trim();
+    saveLocal(cleanName);
+
+    fetch('/api/communities', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'create', name: cleanName })
+    }).then(function() {
+      var mems = prompt('Members ke usernames add karein (comma se alag karein, ya khali chhor kar OK dabayein):');
+      if (mems && mems.trim()) {
+        mems.split(',').map(function(s) { return s.trim(); }).filter(Boolean).forEach(function(m) {
+          fetch('/api/communities', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ action: 'add', name: cleanName, member: m })
+          });
+        });
+      }
+      renderAllGroups();
+      window.openGroupRoom(cleanName);
+    });
+  };
+
+  window.createCommunity = function() { window.createGroupNow(false); };
+
+  // Side menu ke New group / New community ko bhi directly connect karein
+  document.addEventListener('click', function(e) {
+    var item = e.target.closest('.menu-item');
+    if (!item) return;
+    var txt = item.innerText.trim();
+    if (txt === 'New group') {
+      e.stopImmediatePropagation();
+      document.getElementById('top-menu').style.display = 'none';
+      window.createGroupNow(true);
+    } else if (txt === 'New community') {
+      e.stopImmediatePropagation();
+      document.getElementById('top-menu').style.display = 'none';
+      window.createGroupNow(false);
+    }
+  }, true);
+
+  function renderAllGroups() {
+    fetch('/api/communities').then(function(r) { return r.ok ? r.json() : []; }).then(function(rows) {
+      var combined = [];
+      if (Array.isArray(rows)) {
+        rows.forEach(function(c) {
+          if (c.name && !combined.includes(c.name)) {
+            combined.push(c.name);
+            saveLocal(c.name);
+          }
+        });
+      }
+      myGroups.forEach(function(g) { if (g && !combined.includes(g)) combined.push(g); });
+
+      // 1. Main Chats list ke sab se upar dikhayein
+      var list = document.getElementById('user-list');
+      if (list && list.style.display !== 'none') {
+        list.querySelectorAll('.grp-pinned').forEach(function(el) { el.remove(); });
+        combined.slice().reverse().forEach(function(gName) {
+          var card = document.createElement('div');
+          card.className = 'card grp-pinned';
+          card.style.cssText = 'border-left:4px solid #25D366;background:#f7fff9;';
+          card.innerHTML = '<div style="display:flex;align-items:center;flex:1;"><div class="av-wrap"><div class="avatar" style="background:#00a884;">👥</div></div><div><div style="font-weight:700;font-size:15px;color:#111b21;">' + gName + ' <span style="font-size:10px;background:#dcfce7;color:#15803d;padding:2px 6px;border-radius:8px;margin-left:4px;">GROUP</span></div><div style="font-size:12px;color:#00a884;">Tap to open Group Chat</div></div></div><div class="act-icons"><span style="font-size:18px;">💬</span></div>';
+          card.onclick = function() { window.openGroupRoom(gName); };
+          list.insertBefore(card, list.firstChild);
+        });
+      }
+
+      // 2. Communities tab mein bhi dikhayein
+      var hero = document.getElementById('comm-hero');
+      if (hero) hero.style.display = combined.length > 0 ? 'none' : 'block';
+      document.querySelectorAll('#comm-list').forEach(function(cBox) {
+        cBox.innerHTML = '';
+        combined.forEach(function(gName) {
+          var cCard = document.createElement('div');
+          cCard.style.cssText = 'padding:12px;border:1px solid #e9edef;border-radius:12px;margin-bottom:8px;display:flex;align-items:center;justify-content:space-between;background:#fff;cursor:pointer;';
+          cCard.innerHTML = '<div style="display:flex;align-items:center;gap:12px;"><div style="width:44px;height:44px;border-radius:50%;background:#00a884;color:#fff;display:flex;align-items:center;justify-content:center;font-size:20px;">👥</div><div><div style="font-weight:700;color:#111b21;">' + gName + '</div><div style="font-size:12px;color:#00a884;">Tap to open Group Chat</div></div></div><span style="color:#25D366;font-weight:bold;font-size:18px;">💬</span>';
+          cCard.onclick = function() { window.openGroupRoom(gName); };
+          cBox.appendChild(cCard);
+        });
+      });
+    }).catch(function() {});
+  }
+
+  setTimeout(renderAllGroups, 500);
+  setInterval(renderAllGroups, 2500);
+})();
+</script>
 </body>
 </html>
