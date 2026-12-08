@@ -269,32 +269,55 @@ body.dark .reply-bar{background:#1f2c34;color:#e9edef}
       <div class="nav-btn" onclick="switchTab('calls',this)"><div class="nav-ic">📞</div><span>Calls</span></div>
     </div>
   </div>
-  <div id="chat-box">
-    <div class="header">
-      <div style="display:flex;align-items:center;gap:10px">
-        <span onclick="back()" style="font-size:22px;cursor:pointer">←</span>
-        <strong id="ctitle">Chat</strong>
+    <div id="chat-box" style="display:none;flex-direction:column;position:fixed;top:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;height:100%;background:#efeae2;background-image:radial-gradient(#d5cec3 1px, transparent 1px);background-size:18px 18px;z-index:50">
+    <!-- White WhatsApp Chat Header -->
+    <div style="height:58px;padding:0 12px;background:#fff;color:#111b21;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #e9edef;flex-shrink:0;">
+      <div style="display:flex;align-items:center;gap:8px;overflow:hidden;">
+        <span onclick="back()" style="font-size:22px;cursor:pointer;padding:4px;">←</span>
+        <div id="chat-av" style="width:38px;height:38px;border-radius:50%;background:#128C7E;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:bold;font-size:16px;overflow:hidden;flex-shrink:0;">U</div>
+        <div style="overflow:hidden;">
+          <div id="ctitle" style="font-weight:700;font-size:16px;color:#111b21;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Chat</div>
+          <div id="csub" style="font-size:11px;color:#00a884;">online</div>
+        </div>
       </div>
-      <div class="top-icons">
-        <span id="add-mem-btn" onclick="addMember()" style="display:none;font-size:13px;background:#25D366;padding:3px 8px;border-radius:10px">+Add</span>
-        <span onclick="toggleChatSearch()">🔍</span>
-        <span id="dis-btn" onclick="toggleDisappear()" title="24h Disappearing" style="opacity:0.6">⏱️</span>
-        <span id="blk-btn" onclick="toggleBlock()" title="Block/Unblock" style="opacity:0.6">🚫</span>
-        <span onclick="startCall(active,'audio')">📞</span>
-        <span onclick="startCall(active,'video')">📹</span>
-        <span onclick="clearChat()">🗑️</span>
+      <div style="display:flex;align-items:center;gap:16px;font-size:20px;color:#111b21;">
+        <span onclick="startCall(active,'video')" style="cursor:pointer;">📹</span>
+        <span onclick="startCall(active,'audio')" style="cursor:pointer;">📞</span>
+        <span onclick="toggleChatMore(event)" style="cursor:pointer;padding:0 4px;">⋮</span>
       </div>
     </div>
-    <div id="chat-search-bar" style="display:none;padding:6px 10px;background:#f0f2f5"><input id="chat-q" oninput="lastM=-1;loadMsgs()" placeholder="Search in chat..." style="width:100%;padding:7px 12px;border-radius:16px;border:none;outline:none"></div>
-    <div id="messages"></div>
+
+    <!-- Chat 3-Dots Dropdown -->
+    <div id="chat-more-menu" class="menu-drop" style="top:54px;right:12px;">
+      <div class="menu-item" onclick="toggleChatSearch();document.getElementById('chat-more-menu').style.display='none'">🔍 Search</div>
+      <div class="menu-item" onclick="toggleDisappear();document.getElementById('chat-more-menu').style.display='none'">⏱️ Disappearing messages</div>
+      <div class="menu-item" onclick="toggleBlock();document.getElementById('chat-more-menu').style.display='none'">🚫 Block / Unblock</div>
+      <div class="menu-item" onclick="clearChat();document.getElementById('chat-more-menu').style.display='none'" style="color:#ef4444;">🗑️ Clear chat</div>
+    </div>
+
+    <div id="chat-search-bar" style="display:none;padding:6px 10px;background:#f0f2f5">
+      <input id="chat-q" oninput="lastM=-1;loadMsgs()" placeholder="Search in chat..." style="width:100%;padding:7px 12px;border-radius:16px;border:none;outline:none">
+    </div>
+
+    <!-- Messages Area -->
+    <div id="messages" style="flex:1;padding:12px 12px 76px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;"></div>
+
+    <!-- Scroll to Bottom Floating Arrow -->
+    <button onclick="let m=document.getElementById('messages');m.scrollTop=m.scrollHeight;" style="position:fixed;right:16px;bottom:68px;width:34px;height:34px;border-radius:50%;background:#fff;border:1px solid #e9edef;box-shadow:0 2px 6px rgba(0,0,0,0.15);color:#54656f;font-size:16px;cursor:pointer;z-index:55;">⌄</button>
+
     <div id="reply-bar" class="reply-bar"><span id="reply-txt"></span><span onclick="cancelReply()" style="cursor:pointer;font-weight:bold;padding:0 6px">✕</span></div>
-    <div class="inp">
+
+    <!-- WhatsApp Bottom Input Bar -->
+    <div style="position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;padding:6px 8px;background:transparent;display:flex;gap:6px;align-items:center;z-index:60;">
       <input type="file" id="file-inp" style="display:none" onchange="sendFile(this)">
-      <button class="cbtn" style="background:#54656f" onclick="document.getElementById('file-inp').click()">📎</button>
-      <input type="text" id="minput" placeholder="Message" oninput="toggleBtn()">
-      <button id="vo-btn" class="cbtn" style="background:#54656f;font-weight:bold;opacity:0.6" onclick="toggleVO()" title="View Once">1️⃣</button>
-      <button id="mic-btn" class="cbtn" onclick="toggleRec()">🎤</button>
-      <button id="send-btn" class="cbtn" style="display:none" onclick="send()">➤</button>
+      <div style="flex:1;background:#fff;border-radius:26px;padding:4px 12px;display:flex;align-items:center;gap:8px;box-shadow:0 1px 3px rgba(0,0,0,0.12);">
+        <span onclick="insertEmoji()" style="font-size:20px;cursor:pointer;color:#54656f;">😊</span>
+        <input type="text" id="minput" placeholder="Message" oninput="toggleBtn()" onkeydown="if(event.key==='Enter')send()" style="flex:1;border:none;outline:none;font-size:15px;padding:8px 0;background:transparent;color:#111b21;">
+        <span onclick="document.getElementById('file-inp').click()" style="font-size:19px;cursor:pointer;color:#54656f;">📎</span>
+        <span onclick="openCamera()" style="font-size:19px;cursor:pointer;color:#54656f;">📷</span>
+      </div>
+      <button id="mic-btn" onclick="toggleRec()" style="width:46px;height:46px;border-radius:50%;border:none;background:#1daa61;color:#fff;font-size:20px;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 2px 5px rgba(0,0,0,0.2);flex-shrink:0;">🎤</button>
+      <button id="send-btn" onclick="send()" style="width:46px;height:46px;border-radius:50%;border:none;background:#1daa61;color:#fff;font-size:19px;display:none;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 2px 5px rgba(0,0,0,0.2);flex-shrink:0;">➤</button>
     </div>
   </div>
 </div>
