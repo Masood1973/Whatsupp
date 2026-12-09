@@ -3516,11 +3516,35 @@ applyChatWallpaper();
 </script>
 <script>
 (function() {
-  const origSwitchTab = window.switchTab;
   window.switchTab = function(tab, btn) {
-    if (typeof origSwitchTab === 'function') origSwitchTab(tab, btn);
     window._curTab = tab;
 
+    // 1. Saare tabs ko pehle bilkul band karein taake half-page overlap na ho
+    ['chats', 'updates', 'communities', 'calls'].forEach(t => {
+      let sec = document.getElementById('tab-' + t);
+      if (sec) sec.style.setProperty('display', 'none', 'important');
+    });
+
+    // 2. Sirf selected tab ko poori height mein kholein
+    let activeSec = document.getElementById('tab-' + tab);
+    if (activeSec) {
+      activeSec.style.setProperty('display', (tab === 'chats') ? 'flex' : 'block', 'important');
+      activeSec.style.height = 'calc(100dvh - 120px)';
+      activeSec.style.overflowY = 'auto';
+    }
+
+    // 3. Bottom nav active highlight
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+    if (btn) btn.classList.add('active');
+
+    // 4. Duplicate andar wale headers ko chhupayein
+    document.querySelectorAll('#tab-updates > div:first-child, #tab-communities > div:first-child, #tab-calls > div:first-child').forEach(el => {
+      if (el.innerText && (el.innerText.trim().startsWith('Status') || el.innerText.trim().startsWith('Communities') || el.innerText.trim().startsWith('Calls')) && el.innerText.length < 30) {
+        el.style.display = 'none';
+      }
+    });
+
+    // 5. Top main header ko tab ke mutabiq set karein
     let hdr = document.querySelector('#home .header');
     let logo = document.querySelector('#home .logo');
     let icons = document.querySelectorAll('#home .top-icons > span');
@@ -3546,6 +3570,9 @@ applyChatWallpaper();
         icons[2].style.color = '#ffffff';
       }
     }
+
+    if (tab === 'updates' && typeof loadStatus === 'function') loadStatus();
+    if (tab === 'communities' && typeof loadComms === 'function') loadComms();
   };
 
   window.toggleMenu = function(e) {
