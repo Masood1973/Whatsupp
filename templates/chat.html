@@ -3736,5 +3736,21 @@ applyChatWallpaper();
   setInterval(keepCommCard, 500);
 })();
 </script>
+<script>
+(function() {
+  function hideDuplicateDots() {
+    ['tab-updates', 'tab-communities', 'tab-calls'].forEach(id => {
+      let tab = document.getElementById(id);
+      if (!tab) return;
+      let firstBar = tab.firstElementChild;
+      if (firstBar && firstBar.innerText && firstBar.innerText.includes('⋮')) {
+        firstBar.style.display = 'none';
+      }
+    });
+  }
+  hideDuplicateDots();
+  setInterval(hideDuplicateDots, 400);
+})();
+</script>
 </body>
 </html>
