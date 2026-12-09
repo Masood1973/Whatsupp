@@ -3524,7 +3524,12 @@ applyChatWallpaper();
       let sec = document.getElementById('tab-' + t);
       if (sec) sec.style.setProperty('display', 'none', 'important');
     });
-    let hero = document.getElementById('comm-hero');
+        document.querySelectorAll('#home > div, .app-wrap > div').forEach(box => {
+      if (box.id !== 'home' && box.id !== 'chat-box' && box.innerText && box.innerText.includes('Stay connected with a community')) {
+        box.style.setProperty('display', (tab === 'communities') ? 'block' : 'none', 'important');
+      }
+    });
+
     if (hero) hero.style.setProperty('display', (tab === 'communities') ? 'block' : 'none', 'important');
 
     // 2. Sirf selected tab ko poori height mein kholein
