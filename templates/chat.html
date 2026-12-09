@@ -3518,43 +3518,46 @@ applyChatWallpaper();
     box.appendChild(tile);
   });
 })();
+</script>
+<style>
+#home, .list-area { touch-action: pan-y !important; }
+</style>
 <script>
 (function() {
-  let sx = 0, sy = 0;
-  const homeEl = document.getElementById('home');
-  if (!homeEl) return;
+  let sx = 0, sy = 0, isSwiping = false;
+  const tabs = ['chats', 'updates', 'communities', 'calls'];
 
-  homeEl.addEventListener('touchstart', function(e) {
-    if (e.touches && e.touches.length === 1) {
-      sx = e.touches[0].clientX;
-      sy = e.touches[0].clientY;
-    }
+  document.addEventListener('touchstart', function(e) {
+    if (e.touches.length !== 1) return;
+    let t = e.touches[0];
+    if (t.clientX < 25 || t.clientX > window.innerWidth - 25) return;
+    if (e.target.closest('.chips') || e.target.closest('.modal')) return;
+    sx = t.clientX;
+    sy = t.clientY;
+    isSwiping = true;
   }, { passive: true });
 
-  homeEl.addEventListener('touchend', function(e) {
-    if (!e.changedTouches || !e.changedTouches.length) return;
-    let dx = e.changedTouches[0].clientX - sx;
-    let dy = e.changedTouches[0].clientY - sy;
-
-    // Sirf horizontal swipe pakrein (taake vertical scroll kharab na ho)
-    if (Math.abs(dx) < 65 || Math.abs(dx) < Math.abs(dy) * 1.4) return;
+  document.addEventListener('touchend', function(e) {
+    if (!isSwiping || !e.changedTouches.length) return;
+    isSwiping = false;
     if (typeof active !== 'undefined' && active) return;
 
-    const tabs = ['chats', 'updates', 'communities', 'calls'];
-    let cur = window._curTab || 'chats';
-    let idx = tabs.indexOf(cur);
-    if (idx === -1) idx = 0;
+    let dx = e.changedTouches[0].clientX - sx;
+    let dy = e.changedTouches[0].clientY - sy;
+    if (Math.abs(dx) < 50 || Math.abs(dx) < Math.abs(dy) * 1.2) return;
 
-    let nextIdx = (dx < 0) ? Math.min(tabs.length - 1, idx + 1) : Math.max(0, idx - 1);
-    if (nextIdx !== idx) {
+    let curIdx = 0;
+    document.querySelectorAll('.nav-btn').forEach((b, i) => {
+      if (b.classList.contains('active')) curIdx = i;
+    });
+
+    let nextIdx = (dx < 0) ? Math.min(tabs.length - 1, curIdx + 1) : Math.max(0, curIdx - 1);
+    if (nextIdx !== curIdx) {
       let navBtns = document.querySelectorAll('.nav-btn');
-      if (typeof window.switchTab === 'function') {
-        window.switchTab(tabs[nextIdx], navBtns[nextIdx]);
-      }
+      if (navBtns[nextIdx]) navBtns[nextIdx].click();
     }
   }, { passive: true });
 })();
-</script>
 </script>
 </body>
 </html>
