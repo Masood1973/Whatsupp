@@ -3524,6 +3524,8 @@ applyChatWallpaper();
       let sec = document.getElementById('tab-' + t);
       if (sec) sec.style.setProperty('display', 'none', 'important');
     });
+    let hero = document.getElementById('comm-hero');
+    if (hero) hero.style.setProperty('display', (tab === 'communities') ? 'block' : 'none', 'important');
 
     // 2. Sirf selected tab ko poori height mein kholein
     let activeSec = document.getElementById('tab-' + tab);
@@ -3605,7 +3607,7 @@ applyChatWallpaper();
     m.style.display = (m.style.display === 'block') ? 'none' : 'block';
   };
 
-  window.createCommEvent = function() {
+    window.createCommEvent = function() {
     let m = document.getElementById('top-menu');
     if (m) m.style.display = 'none';
     let ev = prompt('Community Event ka naam aur waqt likhein:');
@@ -3619,6 +3621,11 @@ applyChatWallpaper();
       if (typeof toast === 'function') toast('Event scheduled: ' + ev.trim());
     });
   };
+
+  setTimeout(() => {
+    let firstBtn = document.querySelector('.nav-btn');
+    window.switchTab('chats', firstBtn);
+  }, 50);
 })();
 </script>
 </body>
