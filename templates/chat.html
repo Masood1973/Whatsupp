@@ -104,14 +104,19 @@ body.dark .reply-bar{background:#1f2c34;color:#e9edef}
 
       <!-- Communities Panel -->
       <div id="panel-comm" class="list-area" style="display:none;padding:14px;">
-        <div id="comm-list"></div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+          <strong style="font-size:15px;">Communities</strong>
+          <button onclick="createCommunity()" style="background:#00a884;color:#fff;border:none;padding:6px 12px;border-radius:16px;font-size:13px;cursor:pointer;">+ New Community</button>
+        </div>
+        <div id="comm-list" style="color:#667781;font-size:14px;">Apni community banayein ya shamil hon.</div>
       </div>
 
       <!-- Online Peoples Panel -->
       <div id="panel-online" class="list-area" style="display:none;padding:10px;">
         <div style="font-size:13px;color:#00a884;font-weight:600;padding:4px 8px 10px;">🟢 Abhi Online Log</div>
         <div id="online-list"></div>
-     
+      </div>
+
       <button class="fab" onclick="document.getElementById('modal').style.display='flex'">+</button>
     </div>
 
@@ -164,7 +169,7 @@ body.dark .reply-bar{background:#1f2c34;color:#e9edef}
       <div style="display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid #f0f2f5;">
         <span style="font-size:21px;font-weight:700;color:#111b21;">Communities</span>
         <span onclick="toggleMenu(event)" style="font-size:20px;padding:0 6px;cursor:pointer;color:#111b21;">⋮</span>
-
+      </div>
 
       <!-- WhatsApp Style Hero Section -->
       <div id="comm-hero" style="padding:28px 24px 16px;text-align:center;">
@@ -177,7 +182,8 @@ body.dark .reply-bar{background:#1f2c34;color:#e9edef}
         </div>
 
         <h2 style="margin:0 0 10px;font-size:21px;font-weight:700;color:#111b21;">Stay connected with a community</h2>
-        '<p style="margin:0 0 24px;font-size:13.5px;color:#54656f;line-height:1.45">Communities bring members together in topic-based groups, and make it easy to get admin announcements. Any community you are added to will appear here.</p>' +
+        <p style="margin:0 0 24px;font-size:14px;line-height:1.5;color:#54656f;">
+          Communities bring members together in topic-based groups, and make it easy to get admin announcements. Any community you're added to will appear here.
         </p>
 
         <button onclick="createCommunity()" style="width:100%;max-width:320px;background:#1daa61;color:#fff;border:none;padding:13px 20px;border-radius:24px;font-size:15px;font-weight:600;cursor:pointer;box-shadow:0 2px 6px rgba(29,170,97,0.25);">
@@ -620,27 +626,18 @@ function loadCommunities() {
     let list = document.getElementById('comm-list');
     if (!list) return;
     if (!rows || rows.length === 0) {
-      list.innerHTML =
-        '<div style="text-align:center;padding:28px 20px;max-width:340px;margin:10px auto">' +
-          '<div style="width:118px;height:118px;margin:0 auto 22px;border:3px solid #111b21;border-radius:26px;background:#e7fce8;padding:10px;display:grid;grid-template-columns:1fr 1fr;gap:8px">' +
-            '<div style="background:#ffffff;border:2px solid #111b21;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:22px">👥</div>' +
-            '<div style="background:#00a884;border:2px solid #111b21;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:20px">✏️</div>' +
-            '<div style="background:#6ee7b7;border:2px solid #111b21;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:22px">🍏</div>' +
-            '<div style="background:#0f766e;border:2px solid #111b21;border-radius:14px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:bold;font-size:15px;line-height:1.1">+ −<br>= ×</div>' +
-          '</div>' +
-          '<h2 style="margin:0 0 10px;font-size:21px;color:#111b21;font-weight:700">Stay connected with a community</h2>' +
-          '<p style="margin:0 0 24px;font-size:13.5px;color:#54656f;line-height:1.45">Communities bring members together in topic-based groups, and make it easy to get admin announcements. Any community you\'re added to will appear here.</p>' +
-          '<button onclick="createCommunity()" style="width:100%;padding:13px 20px;border:none;border-radius:26px;background:#00a884;color:#fff;font-size:15px;font-weight:600;cursor:pointer">Start your community</button>' +
-          '<div style="margin-top:16px;font-size:12.5px;color:#54656f">Tap <span style="background:#54656f;color:#fff;padding:1px 6px;border-radius:5px;font-weight:bold">+</span> on the Chats tab to create a new community.</div>' +
-        '</div>';
+      list.innerHTML = '<div style="color:#667781;font-size:14px;">Abhi koi community nahi hai. "+ New Community" par click kar ke banayein.</div>';
       return;
     }
-    list.innerHTML = rows.map(c =>
-      '<div onclick="openChat(\'Comm: ' + c.name + '\')" style="padding:12px;border:1px solid #e9edef;border-radius:10px;margin-bottom:8px;display:flex;align-items:center;gap:10px;cursor:pointer">' +
-        '<div style="width:40px;height:40px;border-radius:10px;background:#00a884;color:#fff;display:flex;align-items:center;justify-content:center;font-size:18px">👥</div>' +
-        '<div><div style="font-weight:600;color:#111b21">' + c.name + '</div><div style="font-size:12px;color:#667781">Created by @' + (c.creator || c.owner || '') + '</div></div>' +
-      '</div>'
-    ).join('');
+    list.innerHTML = rows.map(c => `
+      <div style="padding:12px;border:1px solid #e9edef;border-radius:10px;margin-bottom:8px;display:flex;align-items:center;gap:10px;">
+        <div style="width:40px;height:40px;border-radius:10px;background:#00a884;color:#fff;display:flex;align-items:center;justify-content:center;font-size:18px;">👥</div>
+        <div>
+          <div style="font-weight:600;color:#111b21;">${c.name}</div>
+          <div style="font-size:12px;color:#667781;">Created by @${c.creator}</div>
+        </div>
+      </div>
+    `).join('');
   });
 }
 
@@ -3702,37 +3699,5 @@ applyChatWallpaper();
   };
 })();
 </script>
-<script>
-(function() {
-  const FLAG_MAP = {
-    'en':'us','ur':'pk','ar':'qa','hi':'in','bn':'bd','pa':'in','es':'es','fr':'fr',
-    'de':'de','it':'it','pt':'br','ru':'ru','tr':'tr','fa':'ir','ps':'af','zh-CN':'cn',
-    'ja':'jp','ko':'kr','id':'id','ms':'my','tl':'ph','th':'th','vi':'vn','ta':'lk',
-    'ml':'in','nl':'nl','pl':'pl','uk':'ua','sv':'se','el':'gr','sw':'ke','am':'et'
-  };
-  document.querySelectorAll('#lang-modal .menu-item').forEach(item => {
-    let oc = item.getAttribute('onclick') || '';
-    let m = oc.match(/setAppLang\('([^']+)'/);
-    let img = item.querySelector('img');
-    if (m && img && FLAG_MAP[m[1]]) {
-      img.src = Array.of('https:/', 'flagcdn.com', '24x18', FLAG_MAP[m[1]] + '.png').join('/');
-    }
-  });
-})();
-</script>
-<style>
-.bottom-nav, .nav {
-  position: fixed !important;
-  bottom: 0 !important;
-  left: 50% !important;
-  transform: translateX(-50%) !important;
-  width: 100% !important;
-  max-width: 480px !important;
-  display: flex !important;
-  z-index: 80 !important;
-  background: #ffffff !important;
-  border-top: 1px solid #e9edef !important;
-}
-</style>
 </body>
 </html>
