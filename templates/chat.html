@@ -288,23 +288,27 @@ body.dark .reply-bar{background:#1f2c34;color:#e9edef}
     </div>
 
     <!-- Chat 3-Dots Dropdown -->
-    <div id="chat-more-menu" class="menu-drop" style="top:54px;right:12px;">
-      <div class="menu-item" onclick="chatMenuAct('group')">👥 New group</div>
-      <div class="menu-item" onclick="chatMenuAct('contact')">🪪 View contact</div>
-      <div class="menu-item" onclick="chatMenuAct('search')">🔍 Search</div>
-      <div class="menu-item" onclick="chatMenuAct('media')">🖼️ Media, links and docs</div>
-      <div class="menu-item" onclick="chatMenuAct('mute')">🔕 Mute notifications</div>
-      <div class="menu-item" onclick="chatMenuAct('disappear')">⏱️ Disappearing messages</div>
-      <div class="menu-item" onclick="chatMenuAct('theme')">🎨 Chat theme</div>
-      <div class="menu-item" style="border-top:1px solid #eee;font-weight:600" onclick="chatMenuAct('more')">More ▸</div>
-      <div id="chat-more-sub" style="display:none;background:#f8fafc;border-top:1px solid #eee">
-        <div class="menu-item" style="color:#ef4444" onclick="chatMenuAct('report')">⚠️ Report</div>
-        <div class="menu-item" style="color:#ef4444" onclick="chatMenuAct('block')">🚫 Block / Unblock</div>
-        <div class="menu-item" onclick="chatMenuAct('clear')">🗑️ Clear chat</div>
-        <div class="menu-item" onclick="chatMenuAct('export')">📤 Export chat</div>
-        <div class="menu-item" onclick="chatMenuAct('shortcut')">📲 Add shortcut</div>
-        <div class="menu-item" onclick="chatMenuAct('addlist')">⭐ Add to list</div>     
-    </div>
+    <div id="chat-menu" class="menu-drop" style="width:230px;top:52px;right:10px">
+        <div id="chat-main-sub">
+          <div class="menu-item" onclick="chatMenuAct('group')">👥 New group</div>
+          <div class="menu-item" onclick="chatMenuAct('contact')">🪪 View contact</div>
+          <div class="menu-item" onclick="chatMenuAct('search')">🔍 Search</div>
+          <div class="menu-item" onclick="chatMenuAct('media')">🖼️ Media, links and docs</div>
+          <div class="menu-item" onclick="chatMenuAct('mute')">🔕 Mute notifications</div>
+          <div class="menu-item" onclick="chatMenuAct('disappear')">⏱️ Disappearing messages</div>
+          <div class="menu-item" onclick="chatMenuAct('theme')">🎨 Chat theme</div>
+          <div class="menu-item" style="border-top:1px solid #eee;font-weight:600" onclick="chatMenuAct('more')">More ▸</div>
+        </div>
+        <div id="chat-more-sub" style="display:none">
+          <div class="menu-item" style="color:#54656f;border-bottom:1px solid #eee;font-weight:600" onclick="chatMenuAct('back')">← Back</div>
+          <div class="menu-item" style="color:#ef4444" onclick="chatMenuAct('report')">⚠️ Report</div>
+          <div class="menu-item" style="color:#ef4444" onclick="chatMenuAct('block')">🚫 Block / Unblock</div>
+          <div class="menu-item" onclick="chatMenuAct('clear')">🗑️ Clear chat</div>
+          <div class="menu-item" onclick="chatMenuAct('export')">📤 Export chat</div>
+          <div class="menu-item" onclick="chatMenuAct('shortcut')">📲 Add shortcut</div>
+          <div class="menu-item" onclick="chatMenuAct('addlist')">⭐ Add to list</div>
+        </div>
+      </div>
 
     <div id="chat-search-bar" style="display:none;padding:6px 10px;background:#f0f2f5">
       <input id="chat-q" oninput="lastM=-1;loadMsgs()" placeholder="Search in chat..." style="width:100%;padding:7px 12px;border-radius:16px;border:none;outline:none">
@@ -3391,8 +3395,10 @@ setInterval(function() {
 window.toggleChatMenu = function(e) {
   e.stopPropagation();
   let cm = document.getElementById('chat-menu');
-  let sub = document.getElementById('chat-more-sub');
-  if (sub) sub.style.display = 'none';
+  let mainSub = document.getElementById('chat-main-sub');
+  let moreSub = document.getElementById('chat-more-sub');
+  if (mainSub) mainSub.style.display = 'block';
+  if (moreSub) moreSub.style.display = 'none';
   if (cm) cm.style.display = (cm.style.display === 'block') ? 'none' : 'block';
 };
 
@@ -3400,12 +3406,16 @@ document.addEventListener('click', function(e) {
   let cm = document.getElementById('chat-menu');
   if (cm && !e.target.closest('#chat-menu') && !e.target.closest('.top-icons')) cm.style.display = 'none';
 });
-
 window.chatMenuAct = function(act) {
   let cm = document.getElementById('chat-menu');
   if (act === 'more') {
-    let sub = document.getElementById('chat-more-sub');
-    if (sub) sub.style.display = (sub.style.display === 'block') ? 'none' : 'block';
+    document.getElementById('chat-main-sub').style.display = 'none';
+    document.getElementById('chat-more-sub').style.display = 'block';
+    return;
+  }
+  if (act === 'back') {
+    document.getElementById('chat-more-sub').style.display = 'none';
+    document.getElementById('chat-main-sub').style.display = 'block';
     return;
   }
   if (cm) cm.style.display = 'none';
