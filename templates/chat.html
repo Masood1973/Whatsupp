@@ -368,8 +368,10 @@ body.dark .reply-bar{background:#1f2c34;color:#e9edef}
 <div id="vo-modal" class="modal"><div class="mbox"><h3>1️⃣ View Once</h3><div id="vo-content" style="margin:12px 0;max-height:300px;overflow:auto"></div><button onclick="document.getElementById('vo-modal').style.display='none';document.getElementById('vo-content').innerHTML=''" style="background:#ef4444;color:#fff;border:none;padding:8px 18px;border-radius:8px;font-weight:bold">Close & Destroy</button></div></div>
 <div id="cam-modal" class="modal"><div class="mbox"><h3>Camera Photo</h3><img id="cam-preview" style="max-width:100%;max-height:240px;border-radius:8px"><div style="display:flex;gap:8px;justify-content:flex-end;margin-top:10px"><button onclick="document.getElementById('cam-modal').style.display='none'" style="padding:8px 14px;border:none;border-radius:8px">Cancel</button><button onclick="sendCamPhoto()" style="background:#25D366;color:#fff;border:none;padding:8px 16px;border-radius:8px">Send</button></div></div></div>
 
-<div id="lang-modal" class="modal">
-    <div style="max-height:260px;overflow-y:auto">
+<div id="lang-modal" class="modal" style="z-index:999">
+  <div class="mbox" style="text-align:left;width:90%;max-width:360px;background:#fff;border-radius:16px;padding:18px;box-shadow:0 8px 30px rgba(0,0,0,0.25)">
+    <h3 style="margin:0 0 10px;text-align:center;color:#111b21">🌐 App Language</h3>
+    <div style="max-height:260px;overflow-y:auto;border:1px solid #f0f2f5;border-radius:10px">
       <div class="menu-item" style="display:flex;align-items:center;gap:10px" onclick="setAppLang('en','English')"><img src="https://flagcdn.com" width="22" height="16"> English</div>
       <div class="menu-item" style="display:flex;align-items:center;gap:10px" onclick="setAppLang('ur','اردو (Urdu)')"><img src="https://flagcdn.com" width="22" height="16"> اردو (Urdu)</div>
       <div class="menu-item" style="display:flex;align-items:center;gap:10px" onclick="setAppLang('ar','العربية (Arabic)')"><img src="https://flagcdn.com" width="22" height="16"> العربية (Arabic)</div>
@@ -403,11 +405,11 @@ body.dark .reply-bar{background:#1f2c34;color:#e9edef}
       <div class="menu-item" style="display:flex;align-items:center;gap:10px" onclick="setAppLang('sw','Kiswahili (Swahili)')"><img src="https://flagcdn.com" width="22" height="16"> Kiswahili (Swahili)</div>
       <div class="menu-item" style="display:flex;align-items:center;gap:10px" onclick="setAppLang('am','አማርኛ (Amharic)')"><img src="https://flagcdn.com" width="22" height="16"> አማርኛ (Amharic)</div>
     </div>
-
     <div id="google_translate_element" style="margin-top:8px;text-align:center"></div>
-    <button onclick="document.getElementById('lang-modal').style.display='none'" style="width:100%;margin-top:10px;padding:9px;border:none;border-radius:8px;background:#075E54;color:#fff;font-weight:bold">Close</button>
+    <button onclick="document.getElementById('lang-modal').style.display='none'" style="width:100%;margin-top:10px;padding:10px;border:none;border-radius:10px;background:#075E54;color:#fff;font-weight:bold;cursor:pointer">Close</button>
   </div>
 </div>
+
 
 <div id="prof-modal" class="modal">
   <div class="mbox" style="text-align:left">
