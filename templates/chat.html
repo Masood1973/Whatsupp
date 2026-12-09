@@ -417,8 +417,9 @@ body.dark .reply-bar{background:#1f2c34;color:#e9edef}
 <div id="app-modal" class="modal">
   <div class="mbox" style="text-align:left;max-height:85vh;overflow-y:auto">
     <h3 style="margin-top:0;text-align:center">🎨 Appearance</h3>
-    <b>1. Custom Chat Wallpaper:</b>
-    <div style="display:flex;gap:8px;margin:8px 0 14px">
+    <b>1. Chat Box Wallpapers (Doodles & Gradients):</b>
+    <div id="wp-presets" style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:8px 0"></div>
+    <div style="display:flex;gap:8px;margin:6px 0 14px">
       <input type="file" id="wp-inp" accept="image/*" style="display:none" onchange="setWallpaperFile(this)">
       <button onclick="document.getElementById('wp-inp').click()" style="flex:1;padding:8px;border:none;border-radius:8px;background:#128C7E;color:#fff;font-weight:bold">🖼️ Gallery Photo</button>
       <button onclick="clearWallpaper()" style="padding:8px 12px;border:none;border-radius:8px;background:#ef4444;color:#fff">Reset</button>
@@ -3388,6 +3389,56 @@ window.chatMenuAct = function(act) {
     }
   }
 };
+</script>
+<script>
+const CHAT_WALLPAPERS = [
+  { name: 'Classic Doodle', css: '#efeae2 radial-gradient(#d1c7b8 1.2px, transparent 1.2px) 0 0 / 18px 18px' },
+  { name: 'Dark Doodle', css: '#0b141a radial-gradient(#1f2c34 1.3px, transparent 1.3px) 0 0 / 18px 18px' },
+  { name: 'Mint Breeze', css: 'linear-gradient(135deg, #d4fc79 0%, #96e6a1 100%)' },
+  { name: 'Ocean Blue', css: 'linear-gradient(135deg, #89f7fe 0%, #66a6ff 100%)' },
+  { name: 'Sunset Peach', css: 'linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%)' },
+  { name: 'Lavender Mist', css: 'linear-gradient(135deg, #e0c3fc 0%, #8ec5fc 100%)' },
+  { name: 'Midnight Galaxy', css: 'linear-gradient(135deg, #0f2027 0%, #203a43 50%, #2c5364 100%)' },
+  { name: 'Rose Gold', css: 'linear-gradient(135deg, #f6d365 0%, #fda085 100%)' },
+  { name: 'Emerald Forest', css: 'linear-gradient(135deg, #134e5e 0%, #71b280 100%)' },
+  { name: 'Royal Purple', css: 'linear-gradient(135deg, #4776E6 0%, #8E54E9 100%)' },
+  { name: 'Soft Sand', css: 'repeating-linear-gradient(45deg, #f5efe6, #f5efe6 10px, #ebe3d5 10px, #ebe3d5 20px)' },
+  { name: 'Night Grid', css: '#111b21 linear-gradient(rgba(255,255,255,0.04) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.04) 1px, transparent 1px)' }
+];
+
+function applyChatWallpaper() {
+  let mb = document.getElementById('messages');
+  if (!mb) return;
+  let customImg = localStorage.getItem('chat_wp');
+  let presetCss = localStorage.getItem('chat_wp_css');
+  if (customImg) {
+    mb.style.background = 'url(' + customImg + ') center/cover no-repeat';
+  } else if (presetCss) {
+    mb.style.background = presetCss;
+    if (presetCss.includes('linear-gradient(rgba')) mb.style.backgroundSize = '22px 22px';
+  } else {
+    mb.style.background = '';
+  }
+}
+applyChatWallpaper();
+
+(function renderWallpaperPresets() {
+  let box = document.getElementById('wp-presets');
+  if (!box) return;
+  box.innerHTML = '';
+  CHAT_WALLPAPERS.forEach(w => {
+    let tile = document.createElement('div');
+    tile.title = w.name;
+    tile.style.cssText = 'height:46px;border-radius:10px;cursor:pointer;border:2px solid #cbd5e1;background:' + w.css;
+    tile.onclick = () => {
+      localStorage.removeItem('chat_wp');
+      localStorage.setItem('chat_wp_css', w.css);
+      applyChatWallpaper();
+      if (typeof toast === 'function') toast('Chat background: ' + w.name);
+    };
+    box.appendChild(tile);
+  });
+})();
 </script>
 </body>
 </html>
