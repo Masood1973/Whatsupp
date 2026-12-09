@@ -960,15 +960,32 @@ const THEMES_20 = [
 
 function applyThemeAndWP() {
   let ti = localStorage.getItem('theme_idx');
+  let wp = localStorage.getItem('chat_wp');
+  let wpCss = localStorage.getItem('chat_wp_css');
+  let mb = document.getElementById('messages');
+  let cb = mb ? mb.parentElement : null;
+
   if (ti !== null && THEMES_20.at(Number(ti))) {
     let t = THEMES_20.at(Number(ti));
     document.documentElement.style.setProperty('--pri', t.at(0));
     document.documentElement.style.setProperty('--acc', t.at(1));
     document.documentElement.style.setProperty('--bub', t.at(2));
+    if (!wp && !wpCss) {
+      let bgTint = 'linear-gradient(135deg, ' + t.at(2) + ' 0%, #f8fafc 100%)';
+      if (mb) mb.style.background = bgTint;
+      if (cb) cb.style.background = bgTint;
+    }
   }
-  let wp = localStorage.getItem('chat_wp');
-  let mb = document.getElementById('messages');
-  if (mb) mb.style.background = wp ? 'url(' + wp + ') center/cover no-repeat' : '';
+  if (wp) {
+    if (mb) mb.style.background = 'url(' + wp + ') center/cover no-repeat';
+    if (cb) cb.style.background = 'url(' + wp + ') center/cover no-repeat';
+  } else if (wpCss) {
+    if (mb) mb.style.background = wpCss;
+    if (cb) cb.style.background = wpCss;
+  } else if (ti === null) {
+    if (mb) mb.style.background = '';
+    if (cb) cb.style.background = '';
+  }
 }
 applyThemeAndWP();
 
