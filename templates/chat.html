@@ -289,20 +289,17 @@ body.dark .reply-bar{background:#1f2c34;color:#e9edef}
 
     <!-- Chat 3-Dots Dropdown -->
     <div id="chat-more-menu" class="menu-drop" style="top:54px;right:12px;">
-      <div class="menu-item" onclick="toggleChatSearch();document.getElementById('chat-more-menu').style.display='none'">🔍 Search</div>
-      <div class="menu-item" onclick="toggleDisappear();document.getElementById('chat-more-menu').style.display='none'">⏱️ Disappearing messages</div>
-      <div class="menu-item" onclick="toggleBlock();document.getElementById('chat-more-menu').style.display='none'">🚫 Block / Unblock</div>
-      <div class="menu-item" onclick="clearChat();document.getElementById('chat-more-menu').style.display='none'" style="color:#ef4444;">🗑️ Clear chat</div><div class="menu-item" onclick="chatMenuAct('group')">👥 New group</div>
+      <div class="menu-item" onclick="chatMenuAct('group')">👥 New group</div>
       <div class="menu-item" onclick="chatMenuAct('contact')">🪪 View contact</div>
-      <div class="menu-item" onclick="chatMenuAct('search')">🔍 Search</div>
+      <div class="menu-item" onclick="toggleChatSearch();document.getElementById('chat-more-menu').style.display='none'">🔍 Search</div>
       <div class="menu-item" onclick="chatMenuAct('media')">🖼️ Media, links and docs</div>
       <div class="menu-item" onclick="chatMenuAct('mute')">🔕 Mute notifications</div>
-      <div class="menu-item" onclick="chatMenuAct('disappear')">⏱️ Disappearing messages</div>
-      <div class="menu-item" onclick="chatMenuAct('block')">🚫 Block / Unblock</div>
-      <div class="menu-item" style="color:#ef4444" onclick="chatMenuAct('clear')">🗑️ Clear chat</div>
+      <div class="menu-item" onclick="toggleDisappear();document.getElementById('chat-more-menu').style.display='none'">⏱️ Disappearing messages</div>
+      <div class="menu-item" onclick="toggleBlock();document.getElementById('chat-more-menu').style.display='none'">🚫 Block / Unblock</div>
+      <div class="menu-item" onclick="clearChat();document.getElementById('chat-more-menu').style.display='none'" style="color:#ef4444;">🗑️ Clear chat</div>
       <div class="menu-item" onclick="chatMenuAct('theme')">🎨 Chat theme</div>
       <div class="menu-item" style="border-top:1px solid #eee;font-weight:600" onclick="chatMenuAct('more')">More ▸</div>
-      <div id="chat-more-sub" style="display:none;background:#f8fafc;border-top:1px solid #eee">
+      <div id="chat-more-sub" style="display:none;background:#f8fafc;border-top:1px solid #eee">     
     </div>
 
     <div id="chat-search-bar" style="display:none;padding:6px 10px;background:#f0f2f5">
