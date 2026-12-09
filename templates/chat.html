@@ -288,27 +288,39 @@ body.dark .reply-bar{background:#1f2c34;color:#e9edef}
     </div>
 
     <!-- Chat 3-Dots Dropdown -->
-  <div id="chat-menu" class="menu-drop" onclick="event.stopPropagation()" style="width:230px;top:52px;right:10px">
-    <div id="chat-main-sub">
-      <div class="menu-item" onclick="chatMenuAct('group', event)">👥 New group</div>
-      <div class="menu-item" onclick="chatMenuAct('contact', event)">🪪 View contact</div>
-      <div class="menu-item" onclick="chatMenuAct('search', event)">🔍 Search</div>
-      <div class="menu-item" onclick="chatMenuAct('media', event)">🖼️ Media, links and docs</div>
-      <div class="menu-item" onclick="chatMenuAct('mute', event)">🔕 Mute notifications</div>
-      <div class="menu-item" onclick="chatMenuAct('disappear', event)">⏱️ Disappearing messages</div>
-      <div class="menu-item" onclick="chatMenuAct('theme', event)">🎨 Chat theme</div>
-      <div class="menu-item" style="border-top:1px solid #eee;font-weight:600" onclick="chatMenuAct('more', event)">More ▸</div>
+    <div class="header" style="position:relative">
+      <div style="display:flex;align-items:center;gap:10px">
+        <span onclick="back()" style="font-size:22px;cursor:pointer">←</span>
+        <strong id="ctitle">Chat</strong>
       </div>
-      <div id="chat-more-sub" style="display:none">
-      <div class="menu-item" style="color:#54656f;border-bottom:1px solid #eee;font-weight:600" onclick="chatMenuAct('back', event)">← Back</div>
-      <div class="menu-item" style="color:#ef4444" onclick="chatMenuAct('report', event)">⚠️ Report</div>
-      <div class="menu-item" style="color:#ef4444" onclick="chatMenuAct('block', event)">🚫 Block / Unblock</div>
-      <div class="menu-item" style="color:#ef4444" onclick="chatMenuAct('clear', event)">🗑️ Clear chat</div>
-      <div class="menu-item" style="color:#ef4444" onclick="chatMenuAct('export', event)">📤 Export chat</div>
-      <div class="menu-item" style="color:#ef4444" onclick="chatMenuAct('shortcut', event)">📲 Add shortcut</div>
-      <div class="menu-item" style="color:#ef4444" onclick="chatMenuAct('addlist', event)">⭐ Add to list</div>
+      <div class="top-icons">
+        <span onclick="startCall(active,'video')">📹</span>
+        <span onclick="startCall(active,'audio')">📞</span>
+        <span onclick="event.stopPropagation();let m=document.getElementById('chat-menu');document.getElementById('chat-main-sub').style.display='block';document.getElementById('chat-more-sub').style.display='none';m.style.display=(m.style.display==='block'?'none':'block');" style="font-size:22px;padding:0 8px;cursor:pointer">⋮</span>
+      </div>
+      <div id="chat-menu" class="menu-drop" onclick="event.stopPropagation()" style="width:230px;top:52px;right:10px;z-index:999">
+        <div id="chat-main-sub">
+          <div class="menu-item" onclick="chatMenuAct('group', event)">👥 New group</div>
+          <div class="menu-item" onclick="chatMenuAct('contact', event)">🪪 View contact</div>
+          <div class="menu-item" onclick="chatMenuAct('search', event)">🔍 Search</div>
+          <div class="menu-item" onclick="chatMenuAct('media', event)">🖼️ Media, links and docs</div>
+          <div class="menu-item" onclick="chatMenuAct('mute', event)">🔕 Mute notifications</div>
+          <div class="menu-item" onclick="chatMenuAct('disappear', event)">⏱️ Disappearing messages</div>
+          <div class="menu-item" onclick="chatMenuAct('theme', event)">🎨 Chat theme</div>
+          <div class="menu-item" style="border-top:1px solid #eee;font-weight:600" onclick="event.stopPropagation();document.getElementById('chat-main-sub').style.display='none';document.getElementById('chat-more-sub').style.display='block';">More ▸</div>
+        </div>
+        <div id="chat-more-sub" style="display:none">
+          <div class="menu-item" style="color:#54656f;border-bottom:1px solid #eee;font-weight:600" onclick="event.stopPropagation();document.getElementById('chat-more-sub').style.display='none';document.getElementById('chat-main-sub').style.display='block';">← Back</div>
+          <div class="menu-item" style="color:#ef4444" onclick="chatMenuAct('report', event)">⚠️ Report</div>
+          <div class="menu-item" style="color:#ef4444" onclick="chatMenuAct('block', event)">🚫 Block / Unblock</div>
+          <div class="menu-item" style="color:#ef4444" onclick="chatMenuAct('clear', event)">🗑️ Clear chat</div>
+          <div class="menu-item" style="color:#ef4444" onclick="chatMenuAct('export', event)">📤 Export chat</div>
+          <div class="menu-item" style="color:#ef4444" onclick="chatMenuAct('shortcut', event)">📲 Add shortcut</div>
+          <div class="menu-item" style="color:#ef4444" onclick="chatMenuAct('addlist', event)">⭐ Add to list</div>
+        </div>
+      </div>
     </div>
-  </div>
+
 
     <div id="chat-search-bar" style="display:none;padding:6px 10px;background:#f0f2f5">
       <input id="chat-q" oninput="lastM=-1;loadMsgs()" placeholder="Search in chat..." style="width:100%;padding:7px 12px;border-radius:16px;border:none;outline:none">
