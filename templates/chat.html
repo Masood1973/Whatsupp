@@ -3313,5 +3313,22 @@ setInterval(function() {
   document.head.appendChild(fixZStyle);
 })();
 </script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  let lg = document.querySelector('.logo');
+  if (lg) { lg.innerText = 'Whatsup'; lg.style.color = '#ffffff'; }
+});
+
+window.switchTab = function(tab, btn) {
+  ['chats', 'updates', 'communities', 'calls'].forEach(function(t) {
+    let sec = document.getElementById('tab-' + t);
+    if (sec) sec.style.display = (t === tab) ? (t === 'chats' ? 'flex' : 'block') : 'none';
+  });
+  document.querySelectorAll('.nav-btn').forEach(function(b) { b.classList.remove('active'); });
+  if (btn) btn.classList.add('active');
+  if (tab === 'updates' && typeof loadStatus === 'function') loadStatus();
+  if (tab === 'communities' && typeof loadComms === 'function') loadComms();
+};
+</script>
 </body>
 </html>
