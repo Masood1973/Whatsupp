@@ -2029,7 +2029,7 @@ function pinGroupsOnTop() {
 setTimeout(pinGroupsOnTop, 600);
 setInterval(pinGroupsOnTop, 3000);
 // Backend-Matched Real Group Chat & Member Add System
-let localGroups = JSON.parse(localStorage.getItem('my_groups_' + ME) || '["Apna Ghar"]');
+let localGroups = JSON.parse(localStorage.getItem('my_groups_' + ME) || '[]');
 // Pure Database-Synced Groups (Har user ko apne banaye hue aur added groups dikhenge)
 // Error-Free Database + Local Synced Groups
 var localGroups = JSON.parse(localStorage.getItem('my_groups_' + ME) || '[]');
