@@ -3313,5 +3313,17 @@ setInterval(function() {
   document.head.appendChild(fixZStyle);
 })();
 </script>
+<script>
+(function() {
+  let lg = document.querySelector('.logo');
+  if (lg) {
+    lg.style.cssText = 'color:#ffffff !important; font-size:21px; font-weight:700; display:flex; align-items:center; gap:8px;';
+    lg.innerHTML = '<svg width="24" height="24" viewBox="0 0 100 100"><rect width="100" height="100" rx="24" fill="#25D366"/><polygon points="22,26 78,26 78,66 44,66 26,80 26,66 22,66" fill="none" stroke="#ffffff" stroke-width="8" stroke-linejoin="round"/><circle cx="40" cy="46" r="5" fill="#ffffff"/><circle cx="50" cy="46" r="5" fill="#ffffff"/><circle cx="60" cy="46" r="5" fill="#ffffff"/></svg><span>Whatsup</span>';
+  }
+  let savedIcon = localStorage.getItem('custom_icon_url');
+  let lk = document.querySelector('link[rel="icon"]');
+  if (savedIcon && lk) lk.href = savedIcon;
+})();
+</script>
 </body>
 </html>
