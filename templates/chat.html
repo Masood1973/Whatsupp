@@ -477,8 +477,6 @@ document.addEventListener('click', () => {
   if ('Notification' in window && Notification.permission === 'default') Notification.requestPermission();
 }, { once: false });
 
-let audioCtx = null;
-
 function ding(senderName, msgPreview) {
   if (sndOn) {
     try {
@@ -2029,7 +2027,6 @@ function pinGroupsOnTop() {
 setTimeout(pinGroupsOnTop, 600);
 setInterval(pinGroupsOnTop, 3000);
 // Backend-Matched Real Group Chat & Member Add System
-let localGroups = JSON.parse(localStorage.getItem('my_groups_' + ME) || '[ApnaGhar]');
 // Pure Database-Synced Groups (Har user ko apne banaye hue aur added groups dikhenge)
 // Error-Free Database + Local Synced Groups
 var localGroups = JSON.parse(localStorage.getItem('my_groups_' + ME) || '[]');
