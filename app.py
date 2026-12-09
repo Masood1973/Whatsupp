@@ -131,7 +131,13 @@ def index():
 
 @app.route("/ping")
 def ping():
-    return "pong", 200
+    conn = get_db()  # ya jo function aap database connect karne ke liye use karte hain
+    cur = conn.cursor()
+    cur.execute("SELECT 1;")
+    cur.close()
+    conn.close()
+    return "OK", 200
+
 
 @app.route("/chat")
 def chat():
