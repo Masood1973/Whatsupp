@@ -291,15 +291,19 @@ body.dark .reply-bar{background:#1f2c34;color:#e9edef}
     <div id="chat-more-menu" class="menu-drop" style="top:54px;right:12px;">
       <div class="menu-item" onclick="chatMenuAct('group')">👥 New group</div>
       <div class="menu-item" onclick="chatMenuAct('contact')">🪪 View contact</div>
-      <div class="menu-item" onclick="toggleChatSearch();document.getElementById('chat-more-menu').style.display='none'">🔍 Search</div>
+      <div class="menu-item" onclick="chatMenuAct('search')">🔍 Search</div>
       <div class="menu-item" onclick="chatMenuAct('media')">🖼️ Media, links and docs</div>
       <div class="menu-item" onclick="chatMenuAct('mute')">🔕 Mute notifications</div>
-      <div class="menu-item" onclick="toggleDisappear();document.getElementById('chat-more-menu').style.display='none'">⏱️ Disappearing messages</div>
-      <div class="menu-item" onclick="toggleBlock();document.getElementById('chat-more-menu').style.display='none'">🚫 Block / Unblock</div>
-      <div class="menu-item" onclick="clearChat();document.getElementById('chat-more-menu').style.display='none'" style="color:#ef4444;">🗑️ Clear chat</div>
+      <div class="menu-item" onclick="chatMenuAct('disappear')">⏱️ Disappearing messages</div>
       <div class="menu-item" onclick="chatMenuAct('theme')">🎨 Chat theme</div>
       <div class="menu-item" style="border-top:1px solid #eee;font-weight:600" onclick="chatMenuAct('more')">More ▸</div>
-      <div id="chat-more-sub" style="display:none;background:#f8fafc;border-top:1px solid #eee">     
+      <div id="chat-more-sub" style="display:none;background:#f8fafc;border-top:1px solid #eee">
+        <div class="menu-item" style="color:#ef4444" onclick="chatMenuAct('report')">⚠️ Report</div>
+        <div class="menu-item" style="color:#ef4444" onclick="chatMenuAct('block')">🚫 Block / Unblock</div>
+        <div class="menu-item" onclick="chatMenuAct('clear')">🗑️ Clear chat</div>
+        <div class="menu-item" onclick="chatMenuAct('export')">📤 Export chat</div>
+        <div class="menu-item" onclick="chatMenuAct('shortcut')">📲 Add shortcut</div>
+        <div class="menu-item" onclick="chatMenuAct('addlist')">⭐ Add to list</div>     
     </div>
 
     <div id="chat-search-bar" style="display:none;padding:6px 10px;background:#f0f2f5">
@@ -3316,6 +3320,74 @@ setInterval(function() {
   `;
   document.head.appendChild(fixZStyle);
 })();
+</script>
+<script>
+window.toggleChatMenu = function(e) {
+  e.stopPropagation();
+  let cm = document.getElementById('chat-menu');
+  let sub = document.getElementById('chat-more-sub');
+  if (sub) sub.style.display = 'none';
+  if (cm) cm.style.display = (cm.style.display === 'block') ? 'none' : 'block';
+};
+
+document.addEventListener('click', function(e) {
+  let cm = document.getElementById('chat-menu');
+  if (cm && !e.target.closest('#chat-menu') && !e.target.closest('.top-icons')) cm.style.display = 'none';
+});
+
+window.chatMenuAct = function(act) {
+  let cm = document.getElementById('chat-menu');
+  if (act === 'more') {
+    let sub = document.getElementById('chat-more-sub');
+    if (sub) sub.style.display = (sub.style.display === 'block') ? 'none' : 'block';
+    return;
+  }
+  if (cm) cm.style.display = 'none';
+  if (act === 'group') { if (typeof menuAction === 'function') menuAction('New group'); }
+  else if (act === 'contact') {
+    let u = (typeof usersData !== 'undefined') ? usersData.find(x => x.username === active) : null;
+    alert('Name: ' + (u ? (u.display_name || u.username) : active) + '\nUsername: @' + active + '\nAbout: ' + (u ? (u.bio || 'Hey there! I am using Whatsup') : ''));
+  }
+  else if (act === 'search') { if (typeof toggleChatSearch === 'function') toggleChatSearch(); }
+  else if (act === 'media') {
+    let items = document.querySelectorAll('#messages img, #messages video, #messages a.dl-btn');
+    toast(items.length + ' media/docs shared in this chat');
+  }
+  else if (act === 'mute') {
+    let mList = JSON.parse(localStorage.getItem('muted_chats') || '[]');
+    if (mList.includes(active)) { mList = mList.filter(x => x !== active); toast('Notifications Unmuted'); }
+    else { mList.push(active); toast('Notifications Muted for ' + active); }
+    localStorage.setItem('muted_chats', JSON.stringify(mList));
+  }
+  else if (act === 'disappear') { if (typeof toggleDisappear === 'function') toggleDisappear(); }
+  else if (act === 'theme') { if (typeof openAppearance === 'function') openAppearance(); }
+  else if (act === 'report') {
+    let r = prompt('Report reason for ' + active + ':');
+    if (r && r.trim()) toast('Reported ' + active + ' to Whatsup Support');
+  }
+  else if (act === 'block') { if (typeof toggleBlock === 'function') toggleBlock(); }
+  else if (act === 'clear') { if (typeof clearChat === 'function') clearChat(); }
+  else if (act === 'export') {
+    let lines = Array.from(document.querySelectorAll('#messages .msg')).map(m => m.innerText.replace(/\s+/g, ' ').trim());
+    if (!lines.length) return toast('No messages to export');
+    let blob = new Blob([lines.join('\n')], { type: 'text/plain' });
+    let a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'Whatsup_Chat_' + active + '.txt';
+    a.click();
+    toast('Chat exported as .txt file!');
+  }
+  else if (act === 'shortcut') {
+    localStorage.setItem('shortcut_user', active);
+    toast('Shortcut created for ' + active + '!');
+  }
+  else if (act === 'addlist') {
+    if (typeof favs !== 'undefined') {
+      if (!favs.includes(active)) { favs.push(active); localStorage.setItem('favs', JSON.stringify(favs)); }
+      toast(active + ' added to Favourite list!');
+    }
+  }
+};
 </script>
 </body>
 </html>
