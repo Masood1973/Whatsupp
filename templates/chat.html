@@ -3514,56 +3514,5 @@ applyChatWallpaper();
   });
 })();
 </script>
-<script>
-(function() {
-  const origSwitchTab = window.switchTab;
-  window.switchTab = function(tab, btn) {
-    if (typeof origSwitchTab === 'function') origSwitchTab(tab, btn);
-    let logo = document.querySelector('#home .logo');
-    if (logo) {
-      if (tab === 'communities') logo.innerText = 'Communities';
-      else if (tab === 'updates') logo.innerText = 'Updates';
-      else if (tab === 'calls') logo.innerText = 'Calls';
-      else logo.innerText = 'Whatsup';
-    }
-    window._curTab = tab;
-  };
-
-  window.toggleMenu = function(e) {
-    if (e) e.stopPropagation();
-    let m = document.getElementById('top-menu');
-    if (!m) return;
-    if (window._curTab === 'communities') {
-      m.innerHTML =
-        '<div class="menu-item" onclick="createCommEvent()">📅 Event</div>' +
-        '<div class="menu-item" onclick="menuAction(\'Settings\')">⚙️ Settings</div>';
-    } else {
-      m.innerHTML =
-        '<div class="menu-item" onclick="menuAction(\'New group\')">New group</div>' +
-        '<div class="menu-item" onclick="menuAction(\'New community\')">New community</div>' +
-        '<div class="menu-item" onclick="menuAction(\'Starred\')">Starred</div>' +
-        '<div class="menu-item" onclick="menuAction(\'Read all\')">Read all</div>' +
-        '<div class="menu-item" onclick="menuAction(\'Settings\')">Settings</div>' +
-        '<a class="menu-item" href="/logout" style="color:#ef4444">Logout</a>';
-    }
-    m.style.display = (m.style.display === 'block') ? 'none' : 'block';
-  };
-
-  window.createCommEvent = function() {
-    let m = document.getElementById('top-menu');
-    if (m) m.style.display = 'none';
-    let ev = prompt('📅 Community Event ka naam aur waqt likhein:');
-    if (!ev || !ev.trim()) return;
-    fetch('/api/communities', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ action: 'create', name: 'Event: ' + ev.trim() })
-    }).then(() => {
-      if (typeof loadComms === 'function') loadComms();
-      if (typeof toast === 'function') toast('📅 Event scheduled: ' + ev.trim());
-    });
-  };
-})();
-</script>
 </body>
 </html>
