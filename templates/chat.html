@@ -3712,7 +3712,7 @@ applyChatWallpaper();
     let m = oc.match(/setAppLang\('([^']+)'/);
     let img = item.querySelector('img');
     if (m && img && FLAG_MAP[m[1]]) {
-      img.src = 'https://flagcdn.com' + FLAG_MAP[m[1]] + '.png';
+      img.src = Array.of('https:/', 'flagcdn.com', '24x18', FLAG_MAP[m[1]] + '.png').join('/');
     }
   });
 })();
