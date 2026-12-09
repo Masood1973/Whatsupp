@@ -3815,8 +3815,10 @@ applyChatWallpaper();
 <script>
 (function() {
   function restoreCallsSearch() {
-    let tabCalls = document.getElementById('tab-calls');
-    if (!tabCalls || document.getElementById('call-search-wrap')) return;
+    if (document.getElementById('call-search-wrap')) return;
+    let cl = document.getElementById('call-list');
+    let container = document.getElementById('tab-calls') || document.getElementById('panel-calls') || (cl ? cl.parentElement : null);
+    if (!container) return;
 
     let wrap = document.createElement('div');
     wrap.id = 'call-search-wrap';
@@ -3827,7 +3829,7 @@ applyChatWallpaper();
 
     wrap.querySelector('input').addEventListener('input', function() {
       let q = this.value.toLowerCase().trim();
-      tabCalls.querySelectorAll('.card, [data-user]').forEach(el => {
+      container.querySelectorAll('.card, [data-user], #call-list > div').forEach(el => {
         if (el.id === 'call-search-wrap') return;
         let txt = (el.innerText || '').toLowerCase();
         if (txt.includes('create call link')) return;
@@ -3835,11 +3837,11 @@ applyChatWallpaper();
       });
     });
 
-    tabCalls.insertBefore(wrap, tabCalls.firstChild);
+    container.insertBefore(wrap, container.firstChild);
   }
 
   restoreCallsSearch();
-  setInterval(restoreCallsSearch, 500);
+  setInterval(restoreCallsSearch, 400);
 })();
 </script>
 </body>
