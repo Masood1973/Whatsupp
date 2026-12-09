@@ -477,20 +477,41 @@ document.addEventListener('click', () => {
   if ('Notification' in window && Notification.permission === 'default') Notification.requestPermission();
 }, { once: false });
 
-function ding() {
-  if (!sndOn) return;
-  try {
-    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-    if (audioCtx.state === 'suspended') audioCtx.resume();
-    let o = audioCtx.createOscillator(), g = audioCtx.createGain();
-    o.type = 'sine';
-    o.frequency.setValueAtTime(750, audioCtx.currentTime);
-    o.frequency.setValueAtTime(980, audioCtx.currentTime + 0.08);
-    g.gain.setValueAtTime(0.25, audioCtx.currentTime);
-    o.connect(g); g.connect(audioCtx.destination);
-    o.start(); o.stop(audioCtx.currentTime + 0.2);
-  } catch (e) {}
+let audioCtx = null;
+
+function ding(senderName, msgPreview) {
+  if (sndOn) {
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      let o = audioCtx.createOscillator(), g = audioCtx.createGain();
+      o.type = 'sine';
+      o.frequency.setValueAtTime(750, audioCtx.currentTime);
+      o.frequency.setValueAtTime(980, audioCtx.currentTime + 0.08);
+      g.gain.setValueAtTime(0.25, audioCtx.currentTime);
+      o.connect(g); g.connect(audioCtx.destination);
+      o.start(); o.stop(audioCtx.currentTime + 0.2);
+    } catch (e) {}
+  }
+  if (senderName) showPushNotif('Whatsup • ' + senderName, msgPreview || 'New message');
 }
+
+function showPushNotif(title, body) {
+  if ('Notification' in window && Notification.permission === 'granted') {
+    try {
+      new Notification(title, { body: body, icon: '/icon-192.png' });
+    } catch (e) {}
+  }
+}
+
+function askNotifPerm() {
+  if ('Notification' in window && Notification.permission === 'default') {
+    Notification.requestPermission();
+  }
+}
+askNotifPerm();
+document.addEventListener('click', askNotifPerm, { once: true });
+
 
 function notifyMsg(sender, text) {
   ding();
