@@ -369,17 +369,41 @@ body.dark .reply-bar{background:#1f2c34;color:#e9edef}
 <div id="cam-modal" class="modal"><div class="mbox"><h3>Camera Photo</h3><img id="cam-preview" style="max-width:100%;max-height:240px;border-radius:8px"><div style="display:flex;gap:8px;justify-content:flex-end;margin-top:10px"><button onclick="document.getElementById('cam-modal').style.display='none'" style="padding:8px 14px;border:none;border-radius:8px">Cancel</button><button onclick="sendCamPhoto()" style="background:#25D366;color:#fff;border:none;padding:8px 16px;border-radius:8px">Send</button></div></div></div>
 
 <div id="lang-modal" class="modal">
-  <div class="mbox" style="text-align:left">
-    <h3 style="margin-top:0;text-align:center">🌐 App Language</h3>
-    <div style="max-height:240px;overflow-y:auto">
-      <div class="menu-item" onclick="setAppLang('en','English')">🇺🇸 English</div>
-      <div class="menu-item" onclick="setAppLang('ur','اردو (Urdu)')">🇵🇰 اردو (Urdu)</div>
-      <div class="menu-item" onclick="setAppLang('ar','العربية (Arabic)')">🇶🇦 العربية (Arabic)</div>
-      <div class="menu-item" onclick="setAppLang('hi','हिन्दी (Hindi)')">🇮🇳 हिन्दी (Hindi)</div>
-      <div class="menu-item" onclick="setAppLang('es','Español (Spanish)')">🇪🇸 Español (Spanish)</div>
-      <div class="menu-item" onclick="setAppLang('fr','Français (French)')">🇫🇷 Français (French)</div>
-      <div class="menu-item" onclick="setAppLang('tr','Türkçe (Turkish)')">🇹🇷 Türkçe (Turkish)</div>
+    <div style="max-height:260px;overflow-y:auto">
+      <div class="menu-item" style="display:flex;align-items:center;gap:10px" onclick="setAppLang('en','English')"><img src="https://flagcdn.com" width="22" height="16"> English</div>
+      <div class="menu-item" style="display:flex;align-items:center;gap:10px" onclick="setAppLang('ur','اردو (Urdu)')"><img src="https://flagcdn.com" width="22" height="16"> اردو (Urdu)</div>
+      <div class="menu-item" style="display:flex;align-items:center;gap:10px" onclick="setAppLang('ar','العربية (Arabic)')"><img src="https://flagcdn.com" width="22" height="16"> العربية (Arabic)</div>
+      <div class="menu-item" style="display:flex;align-items:center;gap:10px" onclick="setAppLang('hi','हिन्दी (Hindi)')"><img src="https://flagcdn.com" width="22" height="16"> हिन्दी (Hindi)</div>
+      <div class="menu-item" style="display:flex;align-items:center;gap:10px" onclick="setAppLang('bn','বাংলা (Bengali)')"><img src="https://flagcdn.com" width="22" height="16"> বাংলা (Bengali)</div>
+      <div class="menu-item" style="display:flex;align-items:center;gap:10px" onclick="setAppLang('pa','ਪੰਜਾਬੀ (Punjabi)')"><img src="https://flagcdn.com" width="22" height="16"> ਪੰਜਾਬੀ (Punjabi)</div>
+      <div class="menu-item" style="display:flex;align-items:center;gap:10px" onclick="setAppLang('es','Español (Spanish)')"><img src="https://flagcdn.com" width="22" height="16"> Español (Spanish)</div>
+      <div class="menu-item" style="display:flex;align-items:center;gap:10px" onclick="setAppLang('fr','Français (French)')"><img src="https://flagcdn.com" width="22" height="16"> Français (French)</div>
+      <div class="menu-item" style="display:flex;align-items:center;gap:10px" onclick="setAppLang('de','Deutsch (German)')"><img src="https://flagcdn.com" width="22" height="16"> Deutsch (German)</div>
+      <div class="menu-item" style="display:flex;align-items:center;gap:10px" onclick="setAppLang('it','Italiano (Italian)')"><img src="https://flagcdn.com" width="22" height="16"> Italiano (Italian)</div>
+      <div class="menu-item" style="display:flex;align-items:center;gap:10px" onclick="setAppLang('pt','Português (Portuguese)')"><img src="https://flagcdn.com" width="22" height="16"> Português (Portuguese)</div>
+      <div class="menu-item" style="display:flex;align-items:center;gap:10px" onclick="setAppLang('ru','Русский (Russian)')"><img src="https://flagcdn.com" width="22" height="16"> Русский (Russian)</div>
+      <div class="menu-item" style="display:flex;align-items:center;gap:10px" onclick="setAppLang('tr','Türkçe (Turkish)')"><img src="https://flagcdn.com" width="22" height="16"> Türkçe (Turkish)</div>
+      <div class="menu-item" style="display:flex;align-items:center;gap:10px" onclick="setAppLang('fa','فارسی (Persian)')"><img src="https://flagcdn.com" width="22" height="16"> فارسی (Persian)</div>
+      <div class="menu-item" style="display:flex;align-items:center;gap:10px" onclick="setAppLang('ps','پښتو (Pashto)')"><img src="https://flagcdn.com" width="22" height="16"> پښتو (Pashto)</div>
+      <div class="menu-item" style="display:flex;align-items:center;gap:10px" onclick="setAppLang('zh-CN','中文 (Chinese)')"><img src="https://flagcdn.com" width="22" height="16"> 中文 (Chinese)</div>
+      <div class="menu-item" style="display:flex;align-items:center;gap:10px" onclick="setAppLang('ja','日本語 (Japanese)')"><img src="https://flagcdn.com" width="22" height="16"> 日本語 (Japanese)</div>
+      <div class="menu-item" style="display:flex;align-items:center;gap:10px" onclick="setAppLang('ko','한국어 (Korean)')"><img src="https://flagcdn.com" width="22" height="16"> 한국어 (Korean)</div>
+      <div class="menu-item" style="display:flex;align-items:center;gap:10px" onclick="setAppLang('id','Bahasa Indonesia')"><img src="https://flagcdn.com" width="22" height="16"> Bahasa Indonesia</div>
+      <div class="menu-item" style="display:flex;align-items:center;gap:10px" onclick="setAppLang('ms','Bahasa Melayu (Malay)')"><img src="https://flagcdn.com" width="22" height="16"> Bahasa Melayu (Malay)</div>
+      <div class="menu-item" style="display:flex;align-items:center;gap:10px" onclick="setAppLang('tl','Filipino (Tagalog)')"><img src="https://flagcdn.com" width="22" height="16"> Filipino (Tagalog)</div>
+      <div class="menu-item" style="display:flex;align-items:center;gap:10px" onclick="setAppLang('th','ไทย (Thai)')"><img src="https://flagcdn.com" width="22" height="16"> ไทย (Thai)</div>
+      <div class="menu-item" style="display:flex;align-items:center;gap:10px" onclick="setAppLang('vi','Tiếng Việt (Vietnamese)')"><img src="https://flagcdn.com" width="22" height="16"> Tiếng Việt (Vietnamese)</div>
+      <div class="menu-item" style="display:flex;align-items:center;gap:10px" onclick="setAppLang('ta','தமிழ் (Tamil)')"><img src="https://flagcdn.com" width="22" height="16"> தமிழ் (Tamil)</div>
+      <div class="menu-item" style="display:flex;align-items:center;gap:10px" onclick="setAppLang('ml','മലയാളം (Malayalam)')"><img src="https://flagcdn.com" width="22" height="16"> മലയാളം (Malayalam)</div>
+      <div class="menu-item" style="display:flex;align-items:center;gap:10px" onclick="setAppLang('nl','Nederlands (Dutch)')"><img src="https://flagcdn.com" width="22" height="16"> Nederlands (Dutch)</div>
+      <div class="menu-item" style="display:flex;align-items:center;gap:10px" onclick="setAppLang('pl','Polski (Polish)')"><img src="https://flagcdn.com" width="22" height="16"> Polski (Polish)</div>
+      <div class="menu-item" style="display:flex;align-items:center;gap:10px" onclick="setAppLang('uk','Українська (Ukrainian)')"><img src="https://flagcdn.com" width="22" height="16"> Українська (Ukrainian)</div>
+      <div class="menu-item" style="display:flex;align-items:center;gap:10px" onclick="setAppLang('sv','Svenska (Swedish)')"><img src="https://flagcdn.com" width="22" height="16"> Svenska (Swedish)</div>
+      <div class="menu-item" style="display:flex;align-items:center;gap:10px" onclick="setAppLang('el','Ελληνικά (Greek)')"><img src="https://flagcdn.com" width="22" height="16"> Ελληνικά (Greek)</div>
+      <div class="menu-item" style="display:flex;align-items:center;gap:10px" onclick="setAppLang('sw','Kiswahili (Swahili)')"><img src="https://flagcdn.com" width="22" height="16"> Kiswahili (Swahili)</div>
+      <div class="menu-item" style="display:flex;align-items:center;gap:10px" onclick="setAppLang('am','አማርኛ (Amharic)')"><img src="https://flagcdn.com" width="22" height="16"> አማርኛ (Amharic)</div>
     </div>
+
     <div id="google_translate_element" style="margin-top:8px;text-align:center"></div>
     <button onclick="document.getElementById('lang-modal').style.display='none'" style="width:100%;margin-top:10px;padding:9px;border:none;border-radius:8px;background:#075E54;color:#fff;font-weight:bold">Close</button>
   </div>
