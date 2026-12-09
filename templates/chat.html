@@ -3720,7 +3720,7 @@ applyChatWallpaper();
 <script>
 (function() {
   const COMM_HERO_HTML =
-    '<div style="text-align:center;padding:34px 22px;max-width:340px;margin:auto">' +
+    '<div style="text-align:center;padding:30px 22px;max-width:340px;margin:10px auto">' +
       '<div style="width:118px;height:118px;margin:0 auto 22px;border:3px solid #111b21;border-radius:26px;background:#e7fce8;padding:10px;display:grid;grid-template-columns:1fr 1fr;gap:8px">' +
         '<div style="background:#ffffff;border:2px solid #111b21;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:22px">👥</div>' +
         '<div style="background:#00a884;border:2px solid #111b21;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:20px">✏️</div>' +
@@ -3733,19 +3733,26 @@ applyChatWallpaper();
       '<div style="margin-top:16px;font-size:12.5px;color:#54656f">Tap <span style="background:#54656f;color:#fff;padding:1px 6px;border-radius:5px;font-weight:bold">+</span> on the Chats tab to create a new community.</div>' +
     '</div>';
 
-  // Jab Chats ke andar "Communities" chip filter dabaya jaye
-  const origSetFilter = window.setFilter;
-  window.setFilter = function(f, el) {
-    if (typeof origSetFilter === 'function') origSetFilter(f, el);
-    if (f === 'comm') {
+  // 1. Chats tab ke andar "Communities" chip par click karte hi yahi card dikhayein
+  const origRenderUsers = window.renderUsers;
+  window.renderUsers = function() {
+    if (typeof curFilter !== 'undefined' && curFilter === 'comm') {
       let ul = document.getElementById('user-list');
       if (ul) ul.innerHTML = COMM_HERO_HTML;
+      return;
     }
+    if (typeof origRenderUsers === 'function') origRenderUsers();
   };
 
-  // Jab neeche wala "Communities" tab dabaya jaye aur koi community na ho
-  const origLoadComms = window.loadComms;
+  // 2. Bottom "Communities" tab par bhi yahi card dikhayein aur purana "+ New Community" bar chhupayein
   window.loadComms = function() {
+    let tabComm = document.getElementById('tab-communities');
+    if (tabComm) {
+      let topRow = tabComm.querySelector('div:first-child');
+      if (topRow && topRow.innerText && topRow.innerText.includes('New Community')) {
+        topRow.style.display = 'none';
+      }
+    }
     fetch('/api/communities').then(r => r.json()).then(list => {
       let cb = document.getElementById('comm-list');
       if (!cb) return;
@@ -3753,9 +3760,17 @@ applyChatWallpaper();
         cb.innerHTML = COMM_HERO_HTML;
         return;
       }
-      if (typeof origLoadComms === 'function') origLoadComms();
+      cb.innerHTML = '';
+      list.forEach(c => {
+        let card = document.createElement('div');
+        card.className = 'card';
+        card.innerHTML = '<div><b>👥 ' + c.name + '</b><div style="font-size:12px">Owner: ' + c.owner + '</div></div>';
+        card.onclick = () => { if (typeof openChat === 'function') openChat('Comm: ' + c.name); };
+        cb.appendChild(card);
+      });
     });
   };
+  loadComms();
 })();
 </script>
 </body>
