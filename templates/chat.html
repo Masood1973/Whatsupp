@@ -1819,21 +1819,69 @@ function unblockUser(u) {
 
 // 5. Appearance (Theme Colors & Chat Wallpaper)
 function openAppearance() {
-  let choice = prompt(
-    '🎨 Theme Color ya Wallpaper chunein:\n' +
-    '1 = WhatsApp Green (#075E54)\n' +
-    '2 = Royal Blue (#1d4ed8)\n' +
-    '3 = Deep Purple (#7c3aed)\n' +
-    '4 = Rose Pink (#be185d)\n' +
-    '5 = Dark Slate (#1e293b)\n' +
-    'Ya koi bhi color code likhein:'
+  const CHAT_WALLPAPERS = [
+    { name: 'Classic Doodle', css: '#efeae2 radial-gradient(#d1c7b8 1.2px, transparent 1.2px) 0 0 / 18px 18px' },
+    { name: 'Dark Doodle', css: '#0b141a radial-gradient(#1f2c34 1.3px, transparent 1.3px) 0 0 / 18px 18px' },
+    { name: 'Mint Breeze', css: 'linear-gradient(135deg, #d4fc79 0%, #96e6a1 100%)' },
+    { name: 'Ocean Blue', css: 'linear-gradient(135deg, #89f7fe 0%, #66a6ff 100%)' },
+    { name: 'Sunset Peach', css: 'linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%)' },
+    { name: 'Lavender Mist', css: 'linear-gradient(135deg, #e0c3fc 0%, #8ec5fc 100%)' },
+    { name: 'Midnight Galaxy', css: 'linear-gradient(135deg, #0f2027 0%, #203a43 50%, #2c5364 100%)' },
+    { name: 'Rose Gold', css: 'linear-gradient(135deg, #f6d365 0%, #fda085 100%)' },
+    { name: 'Emerald Forest', css: 'linear-gradient(135deg, #134e5e 0%, #71b280 100%)' },
+    { name: 'Royal Purple', css: 'linear-gradient(135deg, #4776E6 0%, #8E54E9 100%)' },
+    { name: 'Soft Sand', css: 'repeating-linear-gradient(45deg, #f5efe6, #f5efe6 10px, #ebe3d5 10px, #ebe3d5 20px)' },
+    { name: 'Night Grid', css: '#111b21 linear-gradient(rgba(255,255,255,0.04) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.04) 1px, transparent 1px)' }
+  ];
+
+  let wpBox = document.getElementById('wp-presets');
+  if (wpBox) {
+    wpBox.innerHTML = '';
+    CHAT_WALLPAPERS.forEach(w => {
+      let tile = document.createElement('div');
+      tile.title = w.name;
+      tile.style.cssText = 'height:46px;border-radius:10px;cursor:pointer;border:2px solid #cbd5e1;background:' + w.css;
+      tile.onclick = () => {
+        localStorage.removeItem('chat_wp');
+        localStorage.setItem('chat_wp_css', w.css);
+        let mb = document.getElementById('messages');
+        if (mb) mb.style.background = w.css;
+        if (typeof toast === 'function') toast('Wallpaper: ' + w.name);
+      };
+      wpBox.appendChild(tile);
+    });
+  }
+
+  const ICONS = Array.of(
+    Array.of('#25C16F','#B91C1C'), Array.of('#1D4ED8','#FACC15'), Array.of('#7C3AED','#34D399'), Array.of('#E11D48','#FDE047'),
+    Array.of('#D97706','#1E293B'), Array.of('#0D9488','#FB7185'), Array.of('#4F46E5','#38BDF8'), Array.of('#111827','#22C55E')
   );
-  if (!choice) return;
-  const map = { '1': '#075E54', '2': '#1d4ed8', '3': '#7c3aed', '4': '#be185d', '5': '#1e293b' };
-  let col = map[choice.trim()] || choice.trim();
-  document.documentElement.style.setProperty('--pri', col);
-  localStorage.setItem('theme_pri_' + ME, col);
-  if (typeof toast === 'function') toast('🎨 Theme updated!');
+  let ig = document.getElementById('icon-grid');
+  if (ig && typeof makeIconDataUrl === 'function') {
+    ig.innerHTML = '';
+    ICONS.forEach((pair, idx) => {
+      let url = makeIconDataUrl(pair.at(0), pair.at(1));
+      let im = document.createElement('img');
+      im.src = url;
+      im.style.cssText = 'width:54px;height:54px;border-radius:14px;cursor:pointer;border:2px solid #ddd;margin:auto;display:block';
+      im.onclick = () => { localStorage.setItem('custom_icon_url', url); document.querySelector('link[rel="icon"]').href = url; if (typeof toast === 'function') toast('App Icon #' + (idx + 1) + ' applied!'); };
+      ig.appendChild(im);
+    });
+  }
+
+  let tg = document.getElementById('theme-grid');
+  if (tg && typeof THEMES_20 !== 'undefined') {
+    tg.innerHTML = '';
+    THEMES_20.forEach((t, idx) => {
+      let sw = document.createElement('div');
+      sw.style.cssText = 'height:34px;border-radius:8px;cursor:pointer;background:' + t.at(0) + ';border:2px solid ' + t.at(1);
+      sw.onclick = () => { localStorage.setItem('theme_idx', idx); if (typeof applyThemeAndWP === 'function') applyThemeAndWP(); if (typeof toast === 'function') toast('Theme #' + (idx + 1) + ' applied!'); };
+      tg.appendChild(sw);
+    });
+  }
+
+  let m = document.getElementById('app-modal');
+  if (m) { m.style.zIndex = '999'; m.style.display = 'flex'; }
 }
 
 // 6. Starred Messages
