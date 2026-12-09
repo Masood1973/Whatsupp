@@ -269,36 +269,27 @@ body.dark .reply-bar{background:#1f2c34;color:#e9edef}
       <div class="nav-btn" onclick="switchTab('calls',this)"><div class="nav-ic">📞</div><span>Calls</span></div>
     </div>
   </div>
-    <div id="chat-box" style="display:none;flex-direction:column;position:fixed;top:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;height:100%;background:#efeae2;background-image:radial-gradient(#d5cec3 1px, transparent 1px);background-size:18px 18px;z-index:50">
-    <!-- White WhatsApp Chat Header -->
-    <div style="height:58px;padding:0 12px;background:#fff;color:#111b21;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #e9edef;flex-shrink:0;">
-      <div style="display:flex;align-items:center;gap:8px;overflow:hidden;">
-        <span onclick="back()" style="font-size:22px;cursor:pointer;padding:4px;">←</span>
-        <div id="chat-av" style="width:38px;height:38px;border-radius:50%;background:#128C7E;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:bold;font-size:16px;overflow:hidden;flex-shrink:0;">U</div>
-        <div style="overflow:hidden;">
-          <div id="ctitle" style="font-weight:700;font-size:16px;color:#111b21;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Chat</div>
-          <div id="csub" style="font-size:11px;color:#00a884;">online</div>
+  <div id="chat-box" style="display:none;flex-direction:column;position:fixed;top:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;height:100%;background:#efeae2;z-index:50">
+    <div class="header" style="position:relative">
+      <div style="display:flex;align-items:center;gap:10px;overflow:hidden">
+        <span onclick="back()" style="font-size:22px;cursor:pointer;color:#fff;padding:2px">←</span>
+        <div id="chat-av" style="width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,0.22);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:bold;font-size:16px;overflow:hidden;flex-shrink:0">U</div>
+        <div style="overflow:hidden">
+          <div id="ctitle" style="font-weight:700;font-size:16px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.1">Chat</div>
+          <div id="csub" style="font-size:11px;color:#d1f4cc">online</div>
         </div>
       </div>
-      <div style="display:flex;align-items:center;gap:16px;font-size:20px;color:#111b21;">
-        <span onclick="startCall(active,'video')" style="cursor:pointer;">📹</span>
-        <span onclick="startCall(active,'audio')" style="cursor:pointer;">📞</span>
-        <span onclick="toggleChatMore(event)" style="cursor:pointer;padding:0 4px;">⋮</span>
+      <div class="top-icons" style="gap:16px">
+        <span onclick="startCall(active,'video')" title="Video Call" style="cursor:pointer;display:flex;align-items:center">
+          <svg width="22" height="22" fill="none" stroke="#fff" stroke-width="2" viewBox="0 0 24 24"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg>
+        </span>
+        <span onclick="startCall(active,'audio')" title="Audio Call" style="cursor:pointer;display:flex;align-items:center">
+          <svg width="20" height="20" fill="none" stroke="#fff" stroke-width="2" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+        </span>
+        <span onclick="event.stopPropagation();let m=document.getElementById('chat-menu');document.getElementById('chat-main-sub').style.display='block';document.getElementById('chat-more-sub').style.display='none';m.style.display=(m.style.display==='block'?'none':'block');" style="font-size:22px;padding:0 6px;cursor:pointer;color:#fff">⋮</span>
       </div>
-    </div>
 
-    <!-- Chat 3-Dots Dropdown -->
-    <div class="header" style="position:relative">
-      <div style="display:flex;align-items:center;gap:10px">
-        <span onclick="back()" style="font-size:22px;cursor:pointer">←</span>
-        <strong id="ctitle">Chat</strong>
-      </div>
-      <div class="top-icons">
-        <span onclick="startCall(active,'video')">📹</span>
-        <span onclick="startCall(active,'audio')">📞</span>
-        <span onclick="event.stopPropagation();let m=document.getElementById('chat-menu');document.getElementById('chat-main-sub').style.display='block';document.getElementById('chat-more-sub').style.display='none';m.style.display=(m.style.display==='block'?'none':'block');" style="font-size:22px;padding:0 8px;cursor:pointer">⋮</span>
-      </div>
-      <div id="chat-menu" class="menu-drop" onclick="event.stopPropagation()" style="width:230px;top:52px;right:10px;z-index:999">
+      <div id="chat-menu" class="menu-drop" onclick="event.stopPropagation()" style="width:230px;top:54px;right:10px;z-index:999">
         <div id="chat-main-sub">
           <div class="menu-item" onclick="chatMenuAct('group', event)">👥 New group</div>
           <div class="menu-item" onclick="chatMenuAct('contact', event)">🪪 View contact</div>
@@ -320,6 +311,7 @@ body.dark .reply-bar{background:#1f2c34;color:#e9edef}
         </div>
       </div>
     </div>
+
 
 
     <div id="chat-search-bar" style="display:none;padding:6px 10px;background:#f0f2f5">
