@@ -3699,5 +3699,23 @@ applyChatWallpaper();
   };
 })();
 </script>
+<script>
+(function() {
+  const FLAG_MAP = {
+    'en':'us','ur':'pk','ar':'qa','hi':'in','bn':'bd','pa':'in','es':'es','fr':'fr',
+    'de':'de','it':'it','pt':'br','ru':'ru','tr':'tr','fa':'ir','ps':'af','zh-CN':'cn',
+    'ja':'jp','ko':'kr','id':'id','ms':'my','tl':'ph','th':'th','vi':'vn','ta':'lk',
+    'ml':'in','nl':'nl','pl':'pl','uk':'ua','sv':'se','el':'gr','sw':'ke','am':'et'
+  };
+  document.querySelectorAll('#lang-modal .menu-item').forEach(item => {
+    let oc = item.getAttribute('onclick') || '';
+    let m = oc.match(/setAppLang\('([^']+)'/);
+    let img = item.querySelector('img');
+    if (m && img && FLAG_MAP[m[1]]) {
+      img.src = 'https://flagcdn.com' + FLAG_MAP[m[1]] + '.png';
+    }
+  });
+})();
+</script>
 </body>
 </html>
