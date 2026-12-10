@@ -307,21 +307,18 @@ def call_signal():
     me = session["user"]
     with get_db() as conn:
         with conn.cursor() as cur:
-            cur.execute("DELETE FROM call_signals WHERE created_at < NOW() - INTERVAL '2 minutes'")
+            cur.execute("DELETE FROM call_signals WHERE created_at < NOW() - INTERVAL '25 seconds'")
             if request.method == "POST":
                 d = request.json
+                if d.get("type") in ("offer", "end", "reject"):
+                    cur.execute("DELETE FROM call_signals WHERE sender=%s AND receiver=%s", (me, d.get("to")))
                 cur.execute("INSERT INTO call_signals (sender, receiver, type, data) VALUES (%s,%s,%s,%s)",
                             (me, d.get("to"), d.get("type"), d.get("data", "")))
                 conn.commit()
                 return jsonify({"ok": 1})
             cur.execute("SELECT id, sender, type, data FROM call_signals WHERE receiver=%s ORDER BY id ASC", (me,))
             rows = cur.fetchall()
-            if rows:
-                ids = [r["id"] for r in rows]
-                cur.execute("DELETE FROM call_signals WHERE id = ANY(%s)", (ids,))
-                conn.commit()
-            return jsonify(rows)
-
+            return jsonify([dict(r) for r in rows])
 @app.route("/api/status", methods=["GET", "POST"])
 def status():
     if "user" not in session:
