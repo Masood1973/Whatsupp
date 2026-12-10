@@ -4138,5 +4138,44 @@ document.body.style.width = '100%';
   cleanChatLayout();
   setInterval(cleanChatLayout, 400);
 </script>
+<style>
+  html, body {
+    margin: 0 !important;
+    padding: 0 !important;
+    width: 100% !important;
+    min-height: 100vh !important;
+    background: #d1d7db !important;
+    display: flex !important;
+    justify-content: center !important;
+    overflow-x: hidden !important;
+  }
+  /* Main app container (jo left par chipka hua tha) ko center mein layein */
+  body > div:not([id*="modal"]):not([id*="box"]):not([id*="bar"]):not([id*="menu"]):not([id*="popup"]) {
+    width: 100% !important;
+    max-width: 480px !important;
+    min-height: 100vh !important;
+    margin: 0 auto !important;
+    background: #efeae2 !important;
+    position: relative !important;
+    box-shadow: 0 0 24px rgba(0,0,0,0.15) !important;
+  }
+</style>
+<script>
+  // Sab main containers aur fixed bars ko ek hi 480px center frame mein align karein
+  (function alignAllBoxes() {
+    var topHeader = document.querySelector('.logo')?.closest('div');
+    var mainShell = topHeader ? topHeader.parentElement : document.body.firstElementChild;
+    if (mainShell && mainShell !== document.body) {
+      mainShell.style.cssText += ';width:100% !important;max-width:480px !important;margin:0 auto !important;min-height:100vh !important;position:relative !important;background:#efeae2 !important;';
+    }
+    // Bottom navigation bar ko bhi bilkul isi 480px box ke neeche center mein rakhein
+    Array.from(document.querySelectorAll('div, nav')).forEach(function(el) {
+      var cs = window.getComputedStyle(el);
+      if (cs.position === 'fixed' && parseInt(cs.bottom) === 0 && el.offsetHeight > 40 && el.offsetHeight < 90) {
+        el.style.cssText += ';width:100% !important;max-width:480px !important;left:50% !important;transform:translateX(-50%) !important;margin:0 !important;';
+      }
+    });
+  })();
+</script>
 </body>
 </html>
