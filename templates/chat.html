@@ -4956,5 +4956,85 @@ setInterval(function() {
   }
 })();
 </script>
+<script>
+// Incoming & Outgoing Call Continuous Ringtone Trigger
+(function() {
+  var ringTimer = null;
+  var customRingAudio = null;
+
+  function startCallRinging(isOutgoing) {
+    if (ringTimer) return;
+
+    function playOnce() {
+      var choice = localStorage.getItem('wa_custom_call_ring') || 'marimba';
+      var mp3 = localStorage.getItem('wa_custom_call_mp3');
+
+      if (choice === 'silent') return;
+
+      // Agar custom MP3 upload ki hai toh usay loop par chalayein
+      if (!isOutgoing && choice === 'custom_mp3' && mp3) {
+        if (!customRingAudio) {
+          customRingAudio = new Audio(mp3);
+          customRingAudio.loop = true;
+        }
+        customRingAudio.play().catch(function(){});
+        return;
+      }
+
+      // Built-in Custom Call Ringtone (ya Outgoing Ringback) bajayein
+      if (typeof window.playSelectedTone === 'function') {
+        window.playSelectedTone('call');
+      }
+      if (navigator.vibrate && !isOutgoing) {
+        navigator.vibrate([300, 150, 300]);
+      }
+    }
+
+    playOnce();
+    ringTimer = setInterval(playOnce, isOutgoing ? 3000 : 2200);
+  }
+
+  function stopCallRinging() {
+    if (ringTimer) {
+      clearInterval(ringTimer);
+      ringTimer = null;
+    }
+    if (customRingAudio) {
+      customRingAudio.pause();
+      customRingAudio.currentTime = 0;
+      customRingAudio = null;
+    }
+  }
+
+  // Har 400ms mein check karein ke Incoming ya Outgoing Call screen khuli hai ya nahi
+  setInterval(function() {
+    var callModal = document.getElementById('call-modal') || document.getElementById('inc-call') || document.getElementById('incoming-call');
+    var bodyTxt = document.body.innerText || '';
+
+    var isIncoming = (callModal && window.getComputedStyle(callModal).display !== 'none' && (callModal.innerText.includes('Incoming') || callModal.innerText.includes('Accept') || callModal.innerText.includes('Answer')))
+                     || bodyTxt.includes('Incoming Audio Call') || bodyTxt.includes('Incoming Video Call');
+
+    var isCalling = (callModal && window.getComputedStyle(callModal).display !== 'none' && (callModal.innerText.includes('Calling') || callModal.innerText.includes('Ringing')));
+
+    if (isIncoming) {
+      startCallRinging(false);
+    } else if (isCalling) {
+      startCallRinging(true);
+    } else {
+      stopCallRinging();
+    }
+  }, 400);
+
+  // Accept, Reject, ya End Call dabate hi foran ring band karein
+  document.addEventListener('click', function(e) {
+    var btn = e.target.closest('button, [onclick]');
+    if (!btn) return;
+    var t = (btn.innerText || '').toLowerCase();
+    if (t.includes('accept') || t.includes('answer') || t.includes('reject') || t.includes('decline') || t.includes('end') || t.includes('hang')) {
+      stopCallRinging();
+    }
+  }, true);
+})();
+</script>
 </body>
 </html>
