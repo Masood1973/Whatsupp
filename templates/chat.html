@@ -4668,5 +4668,30 @@ if (!document.querySelector('link[rel="manifest"]')) {
 }
 if ('serviceWorker' in navigator) { navigator.serviceWorker.register('/sw.js').catch(function(){}); }
 </script>
+<script>
+// Connect Incoming Messages Directly to Your Original notifyMsg() Function
+(function() {
+  var prevCounts = {};
+  var ready = false;
+  setInterval(function() {
+    fetch('/api/users').then(function(r) { return r.ok ? r.json() : []; }).then(function(users) {
+      if (!Array.isArray(users)) return;
+      var curChat = window.active || (typeof active !== 'undefined' ? active : '');
+      users.forEach(function(u) {
+        if (!u || !u.username || u.username === (typeof ME !== 'undefined' ? ME : '')) return;
+        var count = Number(u.unread || 0);
+        var old = prevCounts[u.username] || 0;
+        if (ready && count > old && curChat !== u.username) {
+          if (typeof notifyMsg === 'function') {
+            notifyMsg(u.display_name || u.username, u.last_msg || 'New message');
+          }
+        }
+        prevCounts[u.username] = count;
+      });
+      ready = true;
+    }).catch(function() {});
+  }, 1500);
+})();
+</script>
 </body>
 </html>
