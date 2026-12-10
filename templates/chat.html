@@ -4662,5 +4662,124 @@ document.body.style.width = '100%';
   });
 })();
 </script>
+<script>
+(function() {
+  var bioKey = 'wa_final_bio_on';
+  var credKey = 'wa_final_bio_cred';
+  var pinKey = 'wa_final_bio_pin';
+  var unlockedNow = false;
+  var verifying = false;
+
+  function toB64(b) { return btoa(String.fromCharCode.apply(null, new Uint8Array(b))); }
+  function toBuf(s) { var bin = atob(s), a = new Uint8Array(bin.length); for (var i = 0; i < bin.length; i++) a[i] = bin.charCodeAt(i); return a.buffer; }
+
+  // Purane saare phanse hue lock overlays ko hamesha ke liye block karein
+  setInterval(function() {
+    document.querySelectorAll('#wa-bio-overlay, #bio-lock-screen, #pin-lock-screen').forEach(function(e) { e.remove(); });
+    Object.keys(localStorage).forEach(function(k) {
+      if (k !== bioKey && k !== credKey && k !== pinKey && (k.includes('bio_') || k.includes('pin_'))) {
+        localStorage.removeItem(k);
+      }
+    });
+    var pill = document.getElementById('bio-status-pill');
+    if (pill) {
+      var on = localStorage.getItem(bioKey) === '1';
+      pill.textContent = on ? 'ON' : 'OFF';
+      pill.style.setProperty('background', on ? '#25D366' : '#e2e8f0', 'important');
+      pill.style.setProperty('color', on ? '#fff' : '#111b21', 'important');
+    }
+  }, 250);
+
+  // Settings mein Biometric toggle (ON / OFF)
+  document.addEventListener('click', async function(e) {
+    var row = e.target.closest('#main-bio-row');
+    if (!row) return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+
+    if (localStorage.getItem(bioKey) !== '1') {
+      var p = prompt('Biometric ke saath 4-Digit Backup PIN set karein (maslan 1234):');
+      if (!p || p.trim().length < 4) return alert('❌ Kam az kam 4 digits likhein.');
+      localStorage.setItem(pinKey, p.trim());
+      verifying = true;
+      try {
+        if (window.PublicKeyCredential) {
+          var c = await navigator.credentials.create({
+            publicKey: {
+              challenge: new Uint8Array(16), rp: { name: 'Whatsup' },
+              user: { id: new Uint8Array(16), name: 'user', displayName: 'User' },
+              pubKeyCredParams: [{ type: 'public-key', alg: -7 }, { type: 'public-key', alg: -257 }],
+              authenticatorSelection: { authenticatorAttachment: 'platform', userVerification: 'required' },
+              timeout: 30000
+            }
+          });
+          if (c && c.rawId) localStorage.setItem(credKey, toB64(c.rawId));
+        }
+      } catch (err) {}
+      verifying = false;
+      unlockedNow = true;
+      localStorage.setItem(bioKey, '1');
+      alert('✅ Biometric Lock ON ho gaya!');
+    } else if (confirm('Biometric Lock OFF karein?')) {
+      localStorage.removeItem(bioKey);
+      localStorage.removeItem(credKey);
+      localStorage.removeItem(pinKey);
+      alert('Biometric Lock OFF ho gaya.');
+    }
+  }, true);
+
+  // Naya Clean Lock Screen (Jo verify hote hi 100% hat jata hai)
+  function openNewLock() {
+    if (verifying || unlockedNow || localStorage.getItem(bioKey) !== '1') return;
+    if (document.getElementById('wa-new-lock')) return;
+
+    var ov = document.createElement('div');
+    ov.id = 'wa-new-lock';
+    ov.style.cssText = 'position:fixed;inset:0;background:#075E54;color:#fff;z-index:9999999999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;font-family:sans-serif;text-align:center;padding:20px;';
+    ov.innerHTML =
+      '<div style="font-size:50px;">👆</div><h2 style="margin:0;">Whatsup Locked</h2>' +
+      '<button type="button" id="new-bio-btn" style="background:#25D366;color:#fff;border:none;padding:14px 30px;border-radius:26px;font-size:16px;font-weight:700;cursor:pointer;">👆 Touch Biometric</button>' +
+      '<button type="button" id="new-pin-btn" style="background:transparent;color:#d9fdd3;border:1px solid rgba(255,255,255,0.4);padding:8px 18px;border-radius:20px;font-size:12px;cursor:pointer;">Use 4-Digit PIN</button>';
+    document.body.appendChild(ov);
+
+    function finishUnlock() {
+      unlockedNow = true;
+      ov.remove();
+    }
+
+    document.getElementById('new-bio-btn').onclick = async function() {
+      var saved = localStorage.getItem(credKey);
+      if (window.PublicKeyCredential && saved) {
+        verifying = true;
+        try {
+          await navigator.credentials.get({
+            publicKey: { challenge: new Uint8Array(16), allowCredentials: [{ id: toBuf(saved), type: 'public-key' }], userVerification: 'required', timeout: 30000 }
+          });
+          finishUnlock();
+          setTimeout(function() { verifying = false; }, 1000);
+          return;
+        } catch (err) { setTimeout(function() { verifying = false; }, 500); }
+      }
+      var pin = prompt('Apna 4-Digit Backup PIN darj karein:');
+      if (pin && pin.trim() === localStorage.getItem(pinKey)) finishUnlock();
+      else if (pin !== null) alert('❌ Ghalat PIN!');
+    };
+
+    document.getElementById('new-pin-btn').onclick = function() {
+      var pin = prompt('Apna 4-Digit Backup PIN darj karein:');
+      if (pin && pin.trim() === localStorage.getItem(pinKey)) finishUnlock();
+      else if (pin !== null) alert('❌ Ghalat PIN!');
+    };
+  }
+
+  if (localStorage.getItem(bioKey) === '1') openNewLock();
+  document.addEventListener('visibilitychange', function() {
+    if (document.hidden && !verifying && localStorage.getItem(bioKey) === '1') {
+      unlockedNow = false;
+      openNewLock();
+    }
+  });
+})();
+</script>
 </body>
 </html>
