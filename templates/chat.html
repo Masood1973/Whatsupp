@@ -4407,5 +4407,15 @@ document.body.style.width = '100%';
   }
 })();
 </script>
+<script>
+setInterval(function() {
+  document.querySelectorAll('#bio-lock-screen, #pin-lock-screen').forEach(function(el) { el.remove(); });
+  Object.keys(localStorage).forEach(function(k) {
+    if (k.startsWith('bio_lock_') || k.startsWith('bio_cred_') || k.startsWith('app_pin_')) {
+      localStorage.removeItem(k);
+    }
+  });
+}, 200);
+</script>
 </body>
 </html>
