@@ -3840,5 +3840,153 @@ applyChatWallpaper();
   setInterval(restoreCallsSearch, 400);
 })();
 </script>
+<script>
+// Forgot Password & "Already have an account? Sign In" Toggle
+(function() {
+  var card = document.querySelector('form')?.parentElement || document.querySelector('input')?.parentElement;
+  if (!card) return;
+
+  // 1. Links add karein card ke bilkul neeche
+  var linksBox = document.createElement('div');
+  linksBox.style.cssText = 'margin-top:14px;text-align:center;font-size:13px;display:flex;flex-direction:column;gap:8px;font-family:sans-serif;';
+  linksBox.innerHTML =
+    '<a href="javascript:void(0)" id="fp-open-link" style="color:#075E54;font-weight:700;text-decoration:none;">🔑 Forgot Password?</a>' +
+    '<div style="color:#54656f;">Already have an account? <a href="javascript:void(0)" id="switch-signin-link" style="color:#25D366;font-weight:700;text-decoration:none;">Sign In</a></div>';
+  card.appendChild(linksBox);
+
+  // "Already have an account? Sign In" click karne par Sign In tab active karein
+  document.getElementById('switch-signin-link').onclick = function() {
+    var tabs = Array.from(document.querySelectorAll('div, button, span, a'));
+    var signInTab = tabs.find(function(el) { return el.children.length === 0 && el.innerText.trim() === 'Sign In'; });
+    if (signInTab) signInTab.click();
+    var firstInp = document.querySelector('input');
+    if (firstInp) firstInp.focus();
+  };
+
+  // 2. Forgot Password Modal banayein
+  var modal = document.createElement('div');
+  modal.id = 'fp-modal';
+  modal.style.cssText = 'display:none;position:fixed;inset:0;background:rgba(0,0,0,0.55);z-index:99999;align-items:center;justify-content:center;padding:16px;font-family:sans-serif;';
+  modal.innerHTML =
+    '<div style="background:#fff;width:100%;max-width:360px;border-radius:16px;padding:20px;box-shadow:0 10px 30px rgba(0,0,0,0.25);">' +
+      '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">' +
+        '<h3 style="margin:0;color:#075E54;font-size:18px;">🔑 Reset Password</h3>' +
+        '<span id="fp-close" style="cursor:pointer;font-size:18px;color:#8696a0;">✕</span>' +
+      '</div>' +
+      '<input id="fp-user" placeholder="1. Enter User name" style="width:100%;padding:10px;border:1px solid #ddd;border-radius:10px;margin-bottom:8px;box-sizing:border-box;">' +
+      '<button type="button" id="fp-send-otp" style="width:100%;padding:10px;background:#0d7a72;color:#fff;border:none;border-radius:10px;font-weight:700;margin-bottom:8px;cursor:pointer;">Send OTP</button>' +
+      '<input id="fp-otp" placeholder="2. Enter OTP" style="width:100%;padding:10px;border:1px solid #ddd;border-radius:10px;margin-bottom:8px;box-sizing:border-box;">' +
+      '<input id="fp-new-pw" type="password" placeholder="3. New Password" style="width:100%;padding:10px;border:1px solid #ddd;border-radius:10px;margin-bottom:12px;box-sizing:border-box;">' +
+      '<button type="button" id="fp-submit" style="width:100%;padding:11px;background:#25D366;color:#fff;border:none;border-radius:10px;font-weight:700;cursor:pointer;">Update Password</button>' +
+    '</div>';
+  document.body.appendChild(modal);
+
+  document.getElementById('fp-open-link').onclick = function() { modal.style.display = 'flex'; };
+  document.getElementById('fp-close').onclick = function() { modal.style.display = 'none'; };
+
+  // OTP bhejne ke liye existing Send OTP button ka logic use karein
+  document.getElementById('fp-send-otp').onclick = function() {
+    var u = document.getElementById('fp-user').value.trim();
+    if (!u) return alert('Pehle User name likhein');
+    var mainUserInp = document.querySelector('input');
+    if (mainUserInp) mainUserInp.value = u;
+    var mainOtpBtn = Array.from(document.querySelectorAll('button')).find(function(b) { return b.innerText.includes('Send OTP'); });
+    if (mainOtpBtn) mainOtpBtn.click();
+  };
+
+  document.getElementById('fp-submit').onclick = function() {
+    var u = document.getElementById('fp-user').value.trim();
+    var otp = document.getElementById('fp-otp').value.trim();
+    var npw = document.getElementById('fp-new-pw').value.trim();
+    fetch('/reset_password', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ username: u, otp: otp, new_password: npw })
+    }).then(function(r) { return r.json(); }).then(function(res) {
+      alert(res.msg);
+      if (res.ok) modal.style.display = 'none';
+    });
+  };
+})();
+</script>
+<script>
+// Sign In ke Baad Biometric Lock (Fingerprint / Face ID via WebAuthn)
+(function() {
+  var meUser = (typeof ME !== 'undefined' && ME) ? ME : (document.querySelector('.logo')?.innerText.trim() || '');
+  var bioKey = 'bio_lock_' + meUser;
+
+  // Settings > Privacy mein Biometric Toggle Button add karein
+  setInterval(function() {
+    var privModal = document.getElementById('priv-modal');
+    if (!privModal || document.getElementById('bio-toggle-row')) return;
+    var box = privModal.querySelector('div');
+    if (!box) return;
+
+    var row = document.createElement('div');
+    row.id = 'bio-toggle-row';
+    row.style.cssText = 'display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid #eee;margin-bottom:8px;';
+    var isEnabled = localStorage.getItem(bioKey) === '1';
+    row.innerHTML =
+      '<div><b>👆 Biometric App Lock</b><div style="font-size:11px;color:#667781;">Sign In ke baad Fingerprint / Face ID maange</div></div>' +
+      '<button type="button" id="bio-btn" style="background:' + (isEnabled ? '#25D366' : '#e2e8f0') + ';color:' + (isEnabled ? '#fff' : '#111b21') + ';border:none;padding:6px 12px;border-radius:12px;font-weight:700;cursor:pointer;">' + (isEnabled ? 'ON' : 'OFF') + '</button>';
+    box.insertBefore(row, box.children[1] || null);
+
+    document.getElementById('bio-btn').onclick = async function() {
+      var cur = localStorage.getItem(bioKey) === '1';
+      if (!cur) {
+        if (!window.PublicKeyCredential) return alert('Aap ka browser Biometric support nahi karta.');
+        try {
+          await navigator.credentials.create({
+            publicKey: {
+              challenge: new Uint8Array(16),
+              rp: { name: 'Whatsup Security' },
+              user: { id: new Uint8Array(16), name: meUser, displayName: meUser },
+              pubKeyCredParams: [{ type: 'public-key', alg: -7 }],
+              authenticatorSelection: { authenticatorAttachment: 'platform', userVerification: 'required' },
+              timeout: 30000
+            }
+          });
+          localStorage.setItem(bioKey, '1');
+          alert('✅ Biometric Lock ON ho gaya!');
+        } catch (e) {
+          alert('❌ Biometric verify nahi ho saka.');
+        }
+      } else {
+        localStorage.removeItem(bioKey);
+        alert('Biometric Lock OFF kar diya gaya.');
+      }
+      row.remove();
+    };
+  }, 800);
+
+  // Agar Biometric Lock ON hai toh app khulte hi Fingerprint / Face ID screen dikhayein
+  if (localStorage.getItem(bioKey) === '1' && !sessionStorage.getItem('bio_unlocked_' + meUser)) {
+    var lockScreen = document.createElement('div');
+    lockScreen.style.cssText = 'position:fixed;inset:0;background:#075E54;color:#fff;z-index:200000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;font-family:sans-serif;text-align:center;padding:20px;';
+    lockScreen.innerHTML =
+      '<div style="font-size:48px;">🔒</div>' +
+      '<h2 style="margin:0;">Whatsup Locked</h2>' +
+      '<p style="margin:0;opacity:0.85;font-size:14px;">Fingerprint ya Face ID se unlock karein</p>' +
+      '<button type="button" id="unlock-bio-btn" style="background:#25D366;color:#fff;border:none;padding:12px 24px;border-radius:24px;font-size:15px;font-weight:700;cursor:pointer;">👆 Unlock with Biometric</button>';
+    document.body.appendChild(lockScreen);
+
+    document.getElementById('unlock-bio-btn').onclick = async function() {
+      try {
+        await navigator.credentials.get({
+          publicKey: {
+            challenge: new Uint8Array(16),
+            userVerification: 'required',
+            timeout: 30000
+          }
+        });
+        sessionStorage.setItem('bio_unlocked_' + meUser, '1');
+        lockScreen.remove();
+      } catch (e) {
+        alert('❌ Verification fail! Dobara try karein.');
+      }
+    };
+  }
+})();
+</script>
 </body>
 </html>
