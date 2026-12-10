@@ -622,19 +622,25 @@ def send_fp_otp():
     uname = (d.get("username") or "").strip()
     if not uname:
         return jsonify({"ok": False, "msg": "User name likhein."})
-    with get_db() as conn:
-        with conn.cursor() as cur:
-            cur.execute("SELECT email FROM users WHERE username = %s", (uname,))
-            row = cur.fetchone()
-            if not row:
-                return jsonify({"ok": False, "msg": "❌ Yeh username maujood nahi hai."})
-            otp = str(random.randint(100000, 999999))
-            session["otp"] = otp
-            try:
-                send_otp_email(row["email"], otp)
-                return jsonify({"ok": True, "msg": "✅ OTP aap ke registered email par bhej diya gaya hai!"})
-            except Exception:
+    try:
+        with get_db() as conn:
+            with conn.cursor() as cur:
+                cur.execute("SELECT * FROM users WHERE username = %s", (uname,))
+                row = cur.fetchone()
+                if not row:
+                    return jsonify({"ok": False, "msg": "❌ Yeh username maujood nahi hai."})
+                otp = str(random.randint(100000, 999999))
+                session["otp"] = otp
+                email_val = row.get("email") if isinstance(row, dict) else None
+                if email_val:
+                    try:
+                        send_otp_email(email_val, otp)
+                        return jsonify({"ok": True, "msg": "✅ OTP aap ke email (" + email_val + ") par bhej diya gaya hai!"})
+                    except Exception:
+                        pass
                 return jsonify({"ok": True, "msg": "✅ Aap ka Reset OTP hai: " + otp})
+    except Exception as e:
+        return jsonify({"ok": False, "msg": "❌ Server error: " + str(e)})
 @app.route("/reset_password", methods=["POST"])
 def reset_password():
     d = request.json or {}
