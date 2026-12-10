@@ -4240,5 +4240,101 @@ document.body.style.width = '100%';
   }, true);
 })();
 </script>
+<script>
+// Biometric Credential ID Fix + Instant Unlock Override
+(function() {
+  var meUser = (typeof ME !== 'undefined' && ME) ? ME : (document.querySelector('.logo')?.innerText.trim() || 'user');
+  var bioKey = 'bio_lock_' + meUser;
+  var credKey = 'bio_cred_' + meUser;
+
+  function bufToB64(buf) {
+    return btoa(String.fromCharCode.apply(null, new Uint8Array(buf)));
+  }
+  function b64ToBuf(b64) {
+    var bin = atob(b64);
+    var arr = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+    return arr.buffer;
+  }
+
+  // 1. Biometric ON karte waqt Credential ID save karein
+  document.addEventListener('click', async function(e) {
+    var row = e.target.closest('#main-bio-row');
+    if (!row) return;
+    e.stopImmediatePropagation();
+
+    var cur = localStorage.getItem(bioKey) === '1';
+    if (!cur) {
+      try {
+        var cred = await navigator.credentials.create({
+          publicKey: {
+            challenge: new Uint8Array(16),
+            rp: { name: 'Whatsup Security' },
+            user: { id: new Uint8Array(16), name: meUser, displayName: meUser },
+            pubKeyCredParams: [{ type: 'public-key', alg: -7 }, { type: 'public-key', alg: -257 }],
+            authenticatorSelection: { authenticatorAttachment: 'platform', userVerification: 'required' },
+            timeout: 30000
+          }
+        });
+        if (cred && cred.rawId) {
+          localStorage.setItem(credKey, bufToB64(cred.rawId));
+        }
+        localStorage.setItem(bioKey, '1');
+        alert('✅ Fingerprint / Face ID Lock ON ho gaya!');
+      } catch (err) {
+        alert('❌ Biometric setup nahi ho saka: ' + err.message);
+      }
+    } else {
+      localStorage.removeItem(bioKey);
+      localStorage.removeItem(credKey);
+      alert('Biometric Lock OFF kar diya gaya.');
+    }
+
+    var pill = document.getElementById('bio-status-pill');
+    var nowOn = localStorage.getItem(bioKey) === '1';
+    if (pill) {
+      pill.innerText = nowOn ? 'ON' : 'OFF';
+      pill.style.background = nowOn ? '#25D366' : '#e2e8f0';
+      pill.style.color = nowOn ? '#fff' : '#111b21';
+    }
+  }, true);
+
+  // 2. Unlock button par saved Credential ID ke saath verify karein (aur emergency bypass bhi dein)
+  var oldLock = document.getElementById('bio-lock-screen');
+  if (oldLock) {
+    var savedCred = localStorage.getItem(credKey);
+    if (!savedCred) {
+      // Purani bina ID wali lock ko ek baar khol dein taake user atak na jaye
+      localStorage.removeItem(bioKey);
+      oldLock.remove();
+      return;
+    }
+
+    var btn = document.getElementById('unlock-bio-btn');
+    if (btn) {
+      btn.onclick = async function() {
+        try {
+          await navigator.credentials.get({
+            publicKey: {
+              challenge: new Uint8Array(16),
+              allowCredentials: [{ id: b64ToBuf(savedCred), type: 'public-key' }],
+              userVerification: 'required',
+              timeout: 30000
+            }
+          });
+          sessionStorage.setItem('bio_unlocked_' + meUser, '1');
+          oldLock.remove();
+        } catch (err) {
+          if (confirm('❌ Fingerprint match nahi hua. Kya aap Lock reset kar ke andar jana chahte hain?')) {
+            localStorage.removeItem(bioKey);
+            localStorage.removeItem(credKey);
+            oldLock.remove();
+          }
+        }
+      };
+    }
+  }
+})();
+</script>
 </body>
 </html>
