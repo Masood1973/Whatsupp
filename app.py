@@ -776,5 +776,65 @@ def allow_mobile_signin():
                             request.form = ImmutableMultiDict(new_form)
             except Exception:
                 pass
+@app.route("/api/linked_devices", methods=["GET", "POST", "DELETE"])
+def linked_devices_api():
+    if "user" not in session:
+        return jsonify({"error": "unauthorized"}), 401
+    me = session["user"]
+    with get_db() as conn:
+        with conn.cursor() as cur:
+            cur.execute("""
+                CREATE TABLE IF NOT EXISTS linked_devices (
+                    id SERIAL PRIMARY KEY,
+                    username TEXT NOT NULL,
+                    device_name TEXT NOT NULL,
+                    link_code TEXT,
+                    is_active BOOLEAN DEFAULT FALSE,
+                    last_active TIMESTAMP DEFAULT NOW()
+                )
+            """)
+            if request.method == "POST":
+                import random
+                code = str(random.randint(100000, 999999))
+                cur.execute("DELETE FROM linked_devices WHERE username=%s AND is_active=FALSE", (me,))
+                cur.execute("INSERT INTO linked_devices (username, device_name, link_code, is_active) VALUES (%s, %s, %s, FALSE)",
+                            (me, "Pending Device", code))
+                conn.commit()
+                return jsonify({"ok": True, "code": code})
+
+            if request.method == "DELETE":
+                did = (request.json or {}).get("id")
+                if did:
+                    cur.execute("DELETE FROM linked_devices WHERE id=%s AND username=%s", (did, me))
+                else:
+                    cur.execute("DELETE FROM linked_devices WHERE username=%s", (me,))
+                conn.commit()
+                return jsonify({"ok": True})
+
+            cur.execute("SELECT id, device_name, is_active, TO_CHAR(last_active, 'DD Mon, HH12:MI AM') AS seen FROM linked_devices WHERE username=%s AND is_active=TRUE ORDER BY id DESC", (me,))
+            rows = cur.fetchall()
+            conn.commit()
+            return jsonify([dict(r) for r in rows])
+
+@app.route("/link_login", methods=["POST"])
+def link_login():
+    d = request.json or {}
+    code = (d.get("code") or "").strip()
+    ua = request.headers.get("User-Agent", "")
+    dev_name = "Windows / Mac Browser" if ("Windows" in ua or "Macintosh" in ua) else ("Android Device" if "Android" in ua else "Web Browser")
+    if not code:
+        return jsonify({"ok": False, "msg": "6-Digit Link Code darj karein."})
+    with get_db() as conn:
+        with conn.cursor() as cur:
+            cur.execute("SELECT id, username FROM linked_devices WHERE link_code=%s AND is_active=FALSE LIMIT 1", (code,))
+            row = cur.fetchone()
+            if not row:
+                return jsonify({"ok": False, "msg": "❌ Ghalat ya expire shuda Link Code!"})
+            did = row["id"] if isinstance(row, dict) else row[0]
+            uname = row["username"] if isinstance(row, dict) else row[1]
+            cur.execute("UPDATE linked_devices SET is_active=TRUE, device_name=%s, link_code=NULL, last_active=NOW() WHERE id=%s", (dev_name, did))
+        conn.commit()
+    session["user"] = uname
+    return jsonify({"ok": True})
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=5000)
