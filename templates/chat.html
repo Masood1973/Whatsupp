@@ -5582,25 +5582,41 @@ window.WA_BC = (function() {
 })();
 </script>
 <script>
-// Stop Menu Flickering Instantly & Lock Static Icons
+// Add Clean Icons to Every Item in Top-Right Side Menu (⋮) 
 (function() {
-  var tm = document.getElementById('top-menu');
-  if (!tm) return;
-  tm.innerHTML =
-    '<div class="menu-item" onclick="menuAction(\'New group\')">👥 New group</div>' +
-    '<div class="menu-item" onclick="menuAction(\'New community\')">🌐 New community</div>' +
-    '<div class="menu-item" onclick="menuAction(\'Broadcast lists\')">📢 Broadcast lists</div>' +
-    '<div class="menu-item" onclick="menuAction(\'Linked devices\')">💻 Linked devices</div>' +
-    '<div class="menu-item" onclick="menuAction(\'Starred\')">⭐ Starred</div>' +
-    '<div class="menu-item" onclick="menuAction(\'Read all\')">✅ Read all</div>' +
-    '<div class="menu-item" onclick="menuAction(\'Events\')">📅 Events</div>' +
-    '<div class="menu-item" onclick="menuAction(\'Settings\')">⚙️ Settings</div>' +
-    '<a class="menu-item" href="/logout" style="color:#ef4444">🚪 Logout</a>';
-  new MutationObserver(function(muts, obs) {
-    obs.disconnect();
-    var extra = document.getElementById('menu-new-bc');
-    if (extra) extra.remove();
-  }).observe(tm, { childList: true, subtree: true, characterData: true });
+  var iconMap = {
+    'new group': '👥',
+    'new broadcast': '📢',
+    'new community': '🌐',
+    'broad cast list': '📢',
+    'linked devices': '💻',
+    'starred': '⭐',
+    'starred messages': '⭐',
+    'settings': '⚙️',
+    'sound': '🔔',
+    'mute': '🔇',
+    'logout': '🚪',
+  };
+
+  setInterval(function() {
+    var tm = document.getElementById('top-menu');
+    if (!tm) return;
+    tm.querySelectorAll('.menu-item').forEach(function(item) {
+      if (item.getAttribute('data-icon-done')) return;
+      var raw = (item.textContent || '').trim();
+      var lower = raw.toLowerCase();
+      var matchedIcon = null;
+
+      Object.keys(iconMap).forEach(function(k) {
+        if (lower.includes(k)) matchedIcon = iconMap[k];
+      });
+
+      if (matchedIcon && !raw.startsWith(matchedIcon)) {
+        item.textContent = matchedIcon + ' ' + raw;
+      }
+      item.setAttribute('data-icon-done', '1');
+    });
+  }, 400);
 })();
 </script>
 </body>
