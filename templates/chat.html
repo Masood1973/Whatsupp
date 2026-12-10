@@ -4702,5 +4702,86 @@ setInterval(function() {
   setInterval(filterUnreadChats, 500);
 })();
 </script>
+<script>
+// Live Green Unread Count Bubble + Unread Tab Filter
+(function() {
+  var meUser = '{{ me }}' || (typeof ME !== 'undefined' ? ME : '');
+  var unreadStore = JSON.parse(localStorage.getItem('wa_unread_cnt_' + meUser) || '{}');
+  var lastKnownMsg = {};
+  var ready = false;
+
+  function saveUnread() {
+    localStorage.setItem('wa_unread_cnt_' + meUser, JSON.stringify(unreadStore));
+  }
+
+  // Har card par green unread number bubble draw karein
+  function renderUnreadBadges() {
+    var cur = (typeof curFilter !== 'undefined' ? curFilter : '').toLowerCase();
+    document.querySelectorAll('#user-list .card').forEach(function(card) {
+      var uname = card.getAttribute('data-user') || '';
+      if (!uname) {
+        var matched = (typeof usersData !== 'undefined' && Array.isArray(usersData))
+          ? usersData.find(function(u) { return card.innerText.includes(u.display_name || u.username); })
+          : null;
+        if (matched) uname = matched.username;
+      }
+
+      var cnt = Number(unreadStore[uname] || 0);
+      var badge = card.querySelector('.wa-live-badge');
+      if (cnt > 0) {
+        if (!badge) {
+          badge = document.createElement('span');
+          badge.className = 'wa-live-badge';
+          badge.style.cssText = 'background:#25D366;color:#fff;font-size:11px;font-weight:700;min-width:20px;height:20px;padding:0 6px;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;margin-left:auto;flex-shrink:0;';
+          card.appendChild(badge);
+        }
+        badge.textContent = cnt;
+      } else if (badge) {
+        badge.remove();
+      }
+
+      if (cur === 'unread') {
+        card.style.display = cnt > 0 ? 'flex' : 'none';
+      }
+    });
+  }
+
+  // Chat open karne par us user ka unread count 0 kar dein
+  var origOpen = window.openChat;
+  window.openChat = function(u) {
+    if (u) { unreadStore[u] = 0; saveUnread(); renderUnreadBadges(); }
+    if (typeof origOpen === 'function') origOpen(u);
+  };
+
+  // Har 2 second mein naye incoming messages count karein
+  setInterval(function() {
+    var list = (typeof usersData !== 'undefined' && Array.isArray(usersData)) ? usersData : [];
+    var activeUser = window.active || (typeof active !== 'undefined' ? active : '');
+
+    if (activeUser && unreadStore[activeUser]) {
+      unreadStore[activeUser] = 0;
+      saveUnread();
+    }
+
+    list.forEach(function(u) {
+      if (!u || !u.username || u.username === meUser) return;
+      var serverUnread = Number(u.unread || 0);
+      if (serverUnread > 0 && activeUser !== u.username) {
+        unreadStore[u.username] = serverUnread;
+        saveUnread();
+      } else if (u.last_msg) {
+        var sig = u.last_msg + '_' + (u.last_time || '');
+        if (ready && lastKnownMsg[u.username] && lastKnownMsg[u.username] !== sig && activeUser !== u.username) {
+          unreadStore[u.username] = (Number(unreadStore[u.username] || 0)) + 1;
+          saveUnread();
+        }
+        lastKnownMsg[u.username] = sig;
+      }
+    });
+    if (list.length > 0) ready = true;
+    renderUnreadBadges();
+  }, 1500);
+})();
+</script>
 </body>
 </html>
