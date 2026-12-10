@@ -4129,5 +4129,12 @@ applyChatWallpaper();
   }, 600);
 })();
 </script>
+<script>
+// Chat screen se ghalat Forgot Password links hatayein aur width 100% fix karein
+document.querySelectorAll('#fp-links-box, #fp-modal').forEach(function(el) { el.remove(); });
+document.documentElement.style.overflowX = 'hidden';
+document.body.style.overflowX = 'hidden';
+document.body.style.width = '100%';
+</script>
 </body>
 </html>
