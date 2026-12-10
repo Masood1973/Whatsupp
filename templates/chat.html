@@ -76,7 +76,7 @@ body.dark .reply-bar{background:#1f2c34;color:#e9edef}
         <span onclick="toggleSound()" id="snd-ic">🔊</span>
         <span onclick="toggleMenu(event)" style="font-size:20px;padding:0 4px">⋮</span>
       </div>
-      <div id="top-menu" class="menu-drop">
+     <div id="top-menu" class="menu-drop">
         <div class="menu-item" onclick="menuAction('New group')">👥 New group</div>
         <div class="menu-item" onclick="menuAction('New community')">🌐 New community</div>
         <div class="menu-item" onclick="menuAction('Broadcast lists')">📢 Broadcast lists</div>
@@ -5582,40 +5582,37 @@ window.WA_BC = (function() {
 })();
 </script>
 <script>
-// Add Clean Icons to Every Item in Top-Right Side Menu (⋮)
+// Add Icons to ALL 9 Items in Side Menu (#top-menu)
 (function() {
   var iconMap = {
     'new group': '👥',
     'new broadcast': '📢',
+    'new community': '🌐',
+    'broadcast lists': '📢',
     'linked devices': '💻',
     'starred': '⭐',
-    'starred messages': '⭐',
+    'read all': '✅',
+    'events': '📅',
     'settings': '⚙️',
-    'sound': '🔔',
-    'mute': '🔇',
-    'logout': '🚪',
-    'log out': '🚪'
+    'logout': '🚪'
   };
 
   setInterval(function() {
+    var extra = document.getElementById('menu-new-bc');
+    if (extra) extra.remove();
+
     var tm = document.getElementById('top-menu');
     if (!tm) return;
     tm.querySelectorAll('.menu-item').forEach(function(item) {
-      if (item.getAttribute('data-icon-done')) return;
       var raw = (item.textContent || '').trim();
       var lower = raw.toLowerCase();
-      var matchedIcon = null;
-
       Object.keys(iconMap).forEach(function(k) {
-        if (lower.includes(k)) matchedIcon = iconMap[k];
+        if (lower === k) {
+          item.textContent = iconMap[k] + ' ' + raw;
+        }
       });
-
-      if (matchedIcon && !raw.startsWith(matchedIcon)) {
-        item.textContent = matchedIcon + ' ' + raw;
-      }
-      item.setAttribute('data-icon-done', '1');
     });
-  }, 400);
+  }, 300);
 })();
 </script>
 </body>
