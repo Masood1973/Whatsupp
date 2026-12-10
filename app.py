@@ -615,6 +615,27 @@ def handle_contact_request():
                 cur.execute("UPDATE contact_requests SET status='rejected' WHERE sender=%s AND receiver=%s", (sender, me))
         conn.commit()
     return jsonify({"ok": 1})
+@app.route("/reset_password", methods=["POST"])
+def reset_password():
+    d = request.json or {}
+    uname = (d.get("username") or "").strip()
+    otp = (d.get("otp") or "").strip()
+    new_pw = (d.get("new_password") or "").strip()
 
+    if not uname or not otp or len(new_pw) < 4:
+        return jsonify({"ok": False, "msg": "Username, OTP aur kam az kam 4 characters ka naya password likhein."}), 400
+
+    saved_otp = str(session.get("otp", ""))
+    if saved_otp and otp != saved_otp:
+        return jsonify({"ok": False, "msg": "❌ Ghalat OTP! Dobara check karein."}), 400
+
+    with get_db() as conn:
+        with conn.cursor() as cur:
+            cur.execute("SELECT 1 FROM users WHERE username = %s", (uname,))
+            if not cur.fetchone():
+                return jsonify({"ok": False, "msg": "❌ Yeh username maujood nahi hai."}), 404
+            cur.execute("UPDATE users SET password = %s WHERE username = %s", (new_pw, uname))
+        conn.commit()
+    return jsonify({"ok": True, "msg": "✅ Password tabdeel ho gaya! Ab Sign In karein."})
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=5000)
