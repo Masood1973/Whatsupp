@@ -5245,5 +5245,37 @@ if (sig.id) window._seenSigIds[sig.id] = true;
   initE2EE();
 })();
 </script>
+<script>
+// Keep Auto-Refresh, Message Tone, Popup & Unread Badge Active Alongside E2EE
+(function() {
+  var meUser = '{{ me }}' || (typeof ME !== 'undefined' ? ME : '');
+  var prevUnread = {};
+  var ready = false;
+
+  setInterval(function() {
+    // 1. Background mein user list aur unread badges ko har 2s mein update karein
+    if (typeof loadUsers === 'function') {
+      try { loadUsers(); } catch (e) {}
+    }
+
+    // 2. Naya message aate hi Tone + Notification Popup bajayein
+    var list = (typeof usersData !== 'undefined' && Array.isArray(usersData)) ? usersData : [];
+    var curOpen = window.active || (typeof active !== 'undefined' ? active : '');
+
+    list.forEach(function(u) {
+      if (!u || !u.username || u.username === meUser) return;
+      var cnt = Number(u.unread || 0);
+      var old = prevUnread[u.username] || 0;
+      if (ready && cnt > old && curOpen !== u.username) {
+        var preview = (u.last_msg && u.last_msg.startsWith('E2E:')) ? '🔒 Encrypted message' : (u.last_msg || 'New message');
+        if (typeof notifyMsg === 'function') notifyMsg(u.display_name || u.username, preview);
+        else if (typeof window.playSelectedTone === 'function') window.playSelectedTone('msg');
+      }
+      prevUnread[u.username] = cnt;
+    });
+    if (list.length > 0) ready = true;
+  }, 2000);
+})();
+</script>
 </body>
 </html>
