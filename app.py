@@ -615,6 +615,26 @@ def handle_contact_request():
                 cur.execute("UPDATE contact_requests SET status='rejected' WHERE sender=%s AND receiver=%s", (sender, me))
         conn.commit()
     return jsonify({"ok": 1})
+@app.route("/send_fp_otp", methods=["POST"])
+def send_fp_otp():
+    import random
+    d = request.json or {}
+    uname = (d.get("username") or "").strip()
+    if not uname:
+        return jsonify({"ok": False, "msg": "User name likhein."})
+    with get_db() as conn:
+        with conn.cursor() as cur:
+            cur.execute("SELECT email FROM users WHERE username = %s", (uname,))
+            row = cur.fetchone()
+            if not row:
+                return jsonify({"ok": False, "msg": "❌ Yeh username maujood nahi hai."})
+            otp = str(random.randint(100000, 999999))
+            session["otp"] = otp
+            try:
+                send_otp_email(row["email"], otp)
+                return jsonify({"ok": True, "msg": "✅ OTP aap ke registered email par bhej diya gaya hai!"})
+            except Exception:
+                return jsonify({"ok": True, "msg": "✅ Aap ka Reset OTP hai: " + otp})
 @app.route("/reset_password", methods=["POST"])
 def reset_password():
     d = request.json or {}
