@@ -5291,5 +5291,89 @@ setInterval(function() {
   });
 }, 500);
 </script>
+<script>
+// Linked Devices Screen (Generate 6-Digit Link Code, View Active Devices & Remote Logout)
+(function() {
+  function openLinkedDevicesModal() {
+    var tm = document.getElementById('top-menu');
+    if (tm) tm.style.display = 'none';
+
+    var old = document.getElementById('linked-dev-modal');
+    if (old) old.remove();
+
+    var m = document.createElement('div');
+    m.id = 'linked-dev-modal';
+    m.style.cssText = 'position:fixed;inset:0;margin:0 auto;width:100%;max-width:480px;height:100dvh;background:#f0f2f5;z-index:999999;display:flex;flex-direction:column;font-family:sans-serif;';
+    m.innerHTML =
+      '<div style="background:#075E54;color:#fff;padding:14px 16px;display:flex;align-items:center;gap:14px;">' +
+        '<span id="ld-back" style="font-size:20px;cursor:pointer;">←</span>' +
+        '<h3 style="margin:0;font-size:18px;">Linked devices</h3>' +
+      '</div>' +
+      '<div style="background:#fff;padding:20px 16px;text-align:center;border-bottom:1px solid #e9edef;">' +
+        '<div style="font-size:44px;margin-bottom:8px;">💻📱</div>' +
+        '<div style="font-size:14px;color:#54656f;margin-bottom:14px;">Use Whatsup on Web, Desktop, and other devices without password.</div>' +
+        '<button type="button" id="ld-gen-btn" style="background:#25D366;color:#fff;border:none;padding:11px 24px;border-radius:24px;font-weight:700;font-size:14px;cursor:pointer;">🔗 Link a device</button>' +
+        '<div id="ld-code-box" style="display:none;margin-top:14px;background:#d9fdd3;padding:12px;border-radius:12px;border:1px dashed #128C7E;">' +
+          '<div style="font-size:12px;color:#075E54;font-weight:700;">Doosre device par yeh 6-Digit Link Code darj karein:</div>' +
+          '<div id="ld-code-val" style="font-size:28px;font-weight:800;letter-spacing:6px;color:#111b21;margin:6px 0;">------</div>' +
+          '<div style="font-size:11px;color:#54656f;">Link URL: ' + window.location.origin + '</div>' +
+        '</div>' +
+      '</div>' +
+      '<div style="padding:12px 16px 6px;font-size:12px;font-weight:700;color:#667781;">DEVICE STATUS (TAP TO LOG OUT)</div>' +
+      '<div id="ld-list" style="flex:1;overflow-y:auto;background:#fff;"></div>';
+    document.body.appendChild(m);
+
+    document.getElementById('ld-back').onclick = function() { m.remove(); };
+
+    function loadDevices() {
+      fetch('/api/linked_devices').then(function(r) { return r.json(); }).then(function(list) {
+        var box = document.getElementById('ld-list');
+        if (!box) return;
+        if (!Array.isArray(list) || list.length === 0) {
+          box.innerHTML = '<div style="padding:20px;text-align:center;color:#8696a0;font-size:13px;">Abhi koi doosra device linked nahi hai.</div>';
+          return;
+        }
+        box.innerHTML = '';
+        list.forEach(function(d) {
+          var row = document.createElement('div');
+          row.style.cssText = 'display:flex;justify-content:space-between;align-items:center;padding:14px 16px;border-bottom:1px solid #f0f2f5;';
+          row.innerHTML =
+            '<div><div style="font-weight:700;font-size:14px;color:#111b21;">💻 ' + d.device_name + '</div><div style="font-size:12px;color:#667781;">Last active: ' + (d.seen || 'Just now') + '</div></div>' +
+            '<button type="button" style="background:#fee2e2;color:#b91c1c;border:none;padding:6px 12px;border-radius:10px;font-size:12px;font-weight:700;cursor:pointer;">Log out</button>';
+          row.querySelector('button').onclick = function() {
+            fetch('/api/linked_devices', {
+              method: 'DELETE',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ id: d.id })
+            }).then(loadDevices);
+          };
+          box.appendChild(row);
+        });
+      });
+    }
+
+    document.getElementById('ld-gen-btn').onclick = function() {
+      fetch('/api/linked_devices', { method: 'POST' }).then(function(r) { return r.json(); }).then(function(res) {
+        if (res.ok) {
+          document.getElementById('ld-code-box').style.display = 'block';
+          document.getElementById('ld-code-val').textContent = res.code;
+        }
+      });
+    };
+
+    loadDevices();
+  }
+
+  // Side menu (⋮) mein "Linked devices" par click pakrein
+  document.addEventListener('click', function(e) {
+    var item = e.target.closest('.menu-item, div, span, button');
+    if (item && item.innerText && item.innerText.trim().toLowerCase().includes('linked devices')) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      openLinkedDevicesModal();
+    }
+  }, true);
+})();
+</script>
 </body>
 </html>
