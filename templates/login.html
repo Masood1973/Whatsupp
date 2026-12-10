@@ -14,7 +14,7 @@ input{width:100%;padding:10px;margin:5px 0;border:1px solid #ccc;border-radius:8
 
 <!-- Sign In Form -->
 <form method="POST" id="form-in" style="display:{{ 'block' if tab=='in' else 'none' }}"><input type="hidden" name="form_type" value="signin">
-<input id="in-u" name="username" value="{{ v.in_u or '' }}" placeholder="1. User name" required><input name="password" type="password" value="{{ v.in_p or '' }}" placeholder="2. Password" required>
+<input id="in-u" name="username" value="{{ v.in_u or '' }}" placeholder="1. User name or Mobile Number" required><input name="password" type="password" value="{{ v.in_p or '' }}" placeholder="2. Password" required>
 <button type="submit" name="step" value="send_otp" class="btn-otp">Send OTP</button><input name="otp" placeholder="3. Enter OTP"><button type="submit" name="step" value="verify">Verify & Sign In</button>
 <div class="extra-links">
   <a onclick="openForgot()">🔑 Forgot Password?</a>
