@@ -615,17 +615,18 @@ def handle_contact_request():
                 cur.execute("UPDATE contact_requests SET status='rejected' WHERE sender=%s AND receiver=%s", (sender, me))
         conn.commit()
     return jsonify({"ok": 1})
-def find_user_table(cur):
+def find_user_table_and_pw_col(cur):
     cur.execute("""
-        SELECT table_name FROM information_schema.columns
-        WHERE table_schema = 'public' AND column_name IN ('username', 'password')
-        GROUP BY table_name HAVING COUNT(DISTINCT column_name) = 2
+        SELECT table_name, column_name FROM information_schema.columns
+        WHERE table_schema = 'public' AND column_name IN ('password', 'password_hash', 'pwd', 'pass')
         LIMIT 1
     """)
     res = cur.fetchone()
     if not res:
-        return "users"
-    return res["table_name"] if isinstance(res, dict) else res[0]
+        return "users", "password"
+    if isinstance(res, dict):
+        return res["table_name"], res["column_name"]
+    return res[0], res[1]
 
 @app.route("/send_fp_otp", methods=["POST"])
 def send_fp_otp():
@@ -637,8 +638,8 @@ def send_fp_otp():
     try:
         with get_db() as conn:
             with conn.cursor() as cur:
-                tbl = find_user_table(cur)
-                cur.execute(f"SELECT * FROM {tbl} WHERE username = %s", (uname,))
+                tbl, _ = find_user_table_and_pw_col(cur)
+                cur.execute(f"SELECT * FROM {tbl} WHERE LOWER(username) = LOWER(%s)", (uname,))
                 row = cur.fetchone()
                 if not row:
                     return jsonify({"ok": False, "msg": "❌ Yeh username maujood nahi hai."})
@@ -657,6 +658,7 @@ def send_fp_otp():
 
 @app.route("/reset_password", methods=["POST"])
 def reset_password():
+    from werkzeug.security import generate_password_hash
     d = request.json or {}
     uname = (d.get("username") or "").strip()
     otp = (d.get("otp") or "").strip()
@@ -672,13 +674,16 @@ def reset_password():
     try:
         with get_db() as conn:
             with conn.cursor() as cur:
-                tbl = find_user_table(cur)
-                cur.execute(f"SELECT 1 FROM {tbl} WHERE username = %s", (uname,))
-                if not cur.fetchone():
+                tbl, pw_col = find_user_table_and_pw_col(cur)
+                cur.execute(f"SELECT * FROM {tbl} WHERE LOWER(username) = LOWER(%s)", (uname,))
+                row = cur.fetchone()
+                if not row:
                     return jsonify({"ok": False, "msg": "❌ Yeh username maujood nahi hai."}), 404
-                cur.execute(f"UPDATE {tbl} SET password = %s WHERE username = %s", (new_pw, uname))
+                old_val = str(row.get(pw_col, "")) if isinstance(row, dict) else ""
+                final_pw = generate_password_hash(new_pw) if (old_val.startswith("scrypt:") or old_val.startswith("pbkdf2:")) else new_pw
+                cur.execute(f"UPDATE {tbl} SET {pw_col} = %s WHERE LOWER(username) = LOWER(%s)", (final_pw, uname))
             conn.commit()
-        return jsonify({"ok": True, "msg": "✅ Password tabdeel ho gaya! Ab Sign In karein."})
+        return jsonify({"ok": True, "msg": "✅ Password tabdeel ho gaya! Ab naye password se Sign In karein."})
     except Exception as e:
         return jsonify({"ok": False, "msg": "❌ Error: " + str(e)}), 500
 if __name__ == "__main__":
