@@ -5026,5 +5026,47 @@ setInterval(function() {
   };
 })();
 </script>
+<script>
+// Live Incoming Call Signal Poller (Receiver Screen Par Call Pop-up & Ring Kholein)
+(function() {
+  var lastOfferStr = '';
+
+  setInterval(function() {
+    fetch('/api/call')
+      .then(function(r) { return r.ok ? r.json() : null; })
+      .then(function(sig) {
+        if (!sig || !sig.type) return;
+
+        // 1. Incoming Call Offer aaye toh receiver ki screen par Call Box kholein
+        if (sig.type === 'offer' && sig.data && sig.data !== lastOfferStr) {
+          lastOfferStr = sig.data;
+          window._incOffer = sig.data;
+          window._incKind = sig.kind || 'audio';
+          if (typeof callPeer !== 'undefined') callPeer = sig.from || sig.sender || '';
+          window.callPeer = sig.from || sig.sender || '';
+
+          var box = document.getElementById('call-box');
+          var peerEl = document.getElementById('call-peer');
+          var statEl = document.getElementById('call-stat');
+          var accBtn = document.getElementById('acc-btn');
+
+          if (box) box.style.setProperty('display', 'flex', 'important');
+          if (peerEl) peerEl.innerText = window.callPeer || 'Incoming Caller';
+          if (statEl) statEl.innerText = 'Incoming ' + (window._incKind === 'video' ? 'Video' : 'Audio') + ' Call...';
+          if (accBtn) accBtn.style.setProperty('display', 'inline-block', 'important');
+        }
+
+        // 2. Call Cut / Reject ho jaye toh screen band karein
+        if (sig.type === 'end' || sig.type === 'reject') {
+          lastOfferStr = '';
+          var box2 = document.getElementById('call-box');
+          if (box2) box2.style.display = 'none';
+          if (typeof endCall === 'function') try { endCall(true); } catch (e) {}
+        }
+      })
+      .catch(function() {});
+  }, 1500);
+})();
+</script>
 </body>
 </html>
