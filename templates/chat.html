@@ -5277,5 +5277,18 @@ if (sig.id) window._seenSigIds[sig.id] = true;
   }, 2000);
 })();
 </script>
+<script>
+// Hide Mobile Numbers Completely From Profile & Contact Cards
+setInterval(function() {
+  document.querySelectorAll('#prof-modal input, #prof-modal div, #acc-modal div, #user-list .card').forEach(function(el) {
+    if (el.placeholder && el.placeholder.toLowerCase().includes('phone')) {
+      el.style.display = 'none';
+    }
+    if (el.children.length === 0 && el.textContent && /^\+?\d[\d\s-]{7,15}$/.test(el.textContent.trim())) {
+      el.style.display = 'none';
+    }
+  });
+}, 500);
+</script>
 </body>
 </html>
