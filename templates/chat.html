@@ -4408,17 +4408,24 @@ document.body.style.width = '100%';
 })();
 </script>
 <script>
-// 100% Working Permanent Biometric Lock (Green Pill + Auto Screen Lock)
+// Biometric Verify ke Baad Instant 100% Unlock (No Double Overlay)
 (function() {
   var bioKey = 'whatsup_perm_bio_enabled';
   var credKey = 'whatsup_perm_bio_cred';
   var pinKey = 'whatsup_perm_bio_pin';
+  var isVerifying = false;
 
   function bufToB64(b) { return btoa(String.fromCharCode.apply(null, new Uint8Array(b))); }
   function b64ToBuf(s) {
     var bin = atob(s), arr = new Uint8Array(bin.length);
     for (var i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
     return arr.buffer;
+  }
+
+  function unlockAllOverlays() {
+    document.querySelectorAll('#wa-bio-overlay, #bio-lock-screen, #pin-lock-screen').forEach(function(el) {
+      el.remove();
+    });
   }
 
   function updatePillUI() {
@@ -4429,11 +4436,8 @@ document.body.style.width = '100%';
     pill.style.setProperty('background', isOn ? '#25D366' : '#e2e8f0', 'important');
     pill.style.setProperty('color', isOn ? '#ffffff' : '#111b21', 'important');
   }
-
-  // Har 300ms mein pill ko permanent status ke mutabiq green rakhein
   setInterval(updatePillUI, 300);
 
-  // Settings row click handler
   document.addEventListener('click', async function(e) {
     var row = e.target.closest('#main-bio-row');
     if (!row) return;
@@ -4445,7 +4449,7 @@ document.body.style.width = '100%';
       var backupPin = prompt('Biometric ke saath 4-digit Backup PIN likhein (maslan 1234):');
       if (!backupPin || backupPin.trim().length < 4) return alert('❌ Kam az kam 4 digits ka PIN zaroori hai.');
       localStorage.setItem(pinKey, backupPin.trim());
-
+      isVerifying = true;
       try {
         if (window.PublicKeyCredential) {
           var cred = await navigator.credentials.create({
@@ -4461,7 +4465,7 @@ document.body.style.width = '100%';
           if (cred && cred.rawId) localStorage.setItem(credKey, bufToB64(cred.rawId));
         }
       } catch (err) {}
-
+      isVerifying = false;
       localStorage.setItem(bioKey, '1');
       updatePillUI();
       alert('✅ Biometric App Lock ON ho gaya!');
@@ -4476,8 +4480,8 @@ document.body.style.width = '100%';
     }
   }, true);
 
-  // Lock screen dikhane ka function
   function triggerAppLock() {
+    if (isVerifying) return;
     if (localStorage.getItem(bioKey) !== '1') return;
     if (document.getElementById('wa-bio-overlay')) return;
 
@@ -4495,6 +4499,7 @@ document.body.style.width = '100%';
     document.getElementById('wa-bio-touch-btn').onclick = async function() {
       var savedCred = localStorage.getItem(credKey);
       if (window.PublicKeyCredential && savedCred) {
+        isVerifying = true;
         try {
           await navigator.credentials.get({
             publicKey: {
@@ -4504,13 +4509,16 @@ document.body.style.width = '100%';
               timeout: 30000
             }
           });
-          overlay.remove();
+          unlockAllOverlays();
+          setTimeout(function() { isVerifying = false; }, 1000);
           return;
-        } catch (err) {}
+        } catch (err) {
+          setTimeout(function() { isVerifying = false; }, 500);
+        }
       }
       var entered = prompt('Apna 4-Digit Backup PIN darj karein:');
       if (entered && entered.trim() === localStorage.getItem(pinKey)) {
-        overlay.remove();
+        unlockAllOverlays();
       } else if (entered !== null) {
         alert('❌ Ghalat PIN!');
       }
@@ -4519,21 +4527,19 @@ document.body.style.width = '100%';
     document.getElementById('wa-pin-fallback-btn').onclick = function() {
       var entered = prompt('Apna 4-Digit Backup PIN darj karein:');
       if (entered && entered.trim() === localStorage.getItem(pinKey)) {
-        overlay.remove();
+        unlockAllOverlays();
       } else if (entered !== null) {
         alert('❌ Ghalat PIN!');
       }
     };
   }
 
-  // Page load, screen off/on (visibilitychange), aur window blur par lock lagayein
+  // Sirf page load ya screen off (visibilitychange) par lock lagayein (blur hataya taake double overlay na bane)
   if (localStorage.getItem(bioKey) === '1') triggerAppLock();
   document.addEventListener('visibilitychange', function() {
-    if (document.hidden && localStorage.getItem(bioKey) === '1') triggerAppLock();
-  });
-  window.addEventListener('pagehide', triggerAppLock);
-  window.addEventListener('blur', function() {
-    if (localStorage.getItem(bioKey) === '1') triggerAppLock();
+    if (document.hidden && !isVerifying && localStorage.getItem(bioKey) === '1') {
+      triggerAppLock();
+    }
   });
 })();
 </script>
