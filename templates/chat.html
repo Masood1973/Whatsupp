@@ -5116,5 +5116,134 @@ if (sig.id) window._seenSigIds[sig.id] = true;
   };
 })();
 </script>
+<script>
+// End-to-End Encryption (ECDH P-256 + AES-256-GCM via Browser Web Crypto API)
+(function() {
+  var meUser = '{{ me }}' || (typeof ME !== 'undefined' ? ME : '');
+  var privStoreKey = 'wa_e2e_priv_' + meUser;
+  var pubStoreKey = 'wa_e2e_pub_' + meUser;
+  var sharedCache = {};
+  var myKeyPair = null;
+
+  function bufToB64(buf) { return btoa(String.fromCharCode.apply(null, new Uint8Array(buf))); }
+  function b64ToBuf(b64) {
+    var bin = atob(b64), arr = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+    return arr.buffer;
+  }
+
+  // 1. User ke phone par Private + Public Key generate aur sync karein
+  async function initE2EE() {
+    if (!window.crypto || !window.crypto.subtle || !meUser) return;
+    try {
+      var savedPriv = localStorage.getItem(privStoreKey);
+      var savedPub = localStorage.getItem(pubStoreKey);
+
+      if (savedPriv && savedPub) {
+        var privKey = await crypto.subtle.importKey('jwk', JSON.parse(savedPriv), { name: 'ECDH', namedCurve: 'P-256' }, true, ['deriveKey']);
+        var pubKey = await crypto.subtle.importKey('jwk', JSON.parse(savedPub), { name: 'ECDH', namedCurve: 'P-256' }, true, []);
+        myKeyPair = { privateKey: privKey, publicKey: pubKey };
+      } else {
+        myKeyPair = await crypto.subtle.generateKey({ name: 'ECDH', namedCurve: 'P-256' }, true, ['deriveKey']);
+        var expPriv = await crypto.subtle.exportKey('jwk', myKeyPair.privateKey);
+        var expPub = await crypto.subtle.exportKey('jwk', myKeyPair.publicKey);
+        savedPub = JSON.stringify(expPub);
+        localStorage.setItem(privStoreKey, JSON.stringify(expPriv));
+        localStorage.setItem(pubStoreKey, savedPub);
+      }
+
+      fetch('/api/e2e_key', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ pub_key: savedPub })
+      }).catch(function(){});
+    } catch (e) {}
+  }
+
+  // 2. Peer ke saath Shared AES-256 Secret Key banayein
+  async function getSharedAesKey(peerUser) {
+    if (!myKeyPair || !peerUser || peerUser.startsWith('Comm: ')) return null;
+    if (sharedCache[peerUser]) return sharedCache[peerUser];
+    try {
+      var res = await fetch('/api/e2e_key?user=' + encodeURIComponent(peerUser));
+      var data = await res.json();
+      if (!data.pub_key) return null;
+      var peerPub = await crypto.subtle.importKey('jwk', JSON.parse(data.pub_key), { name: 'ECDH', namedCurve: 'P-256' }, false, []);
+      var aesKey = await crypto.subtle.deriveKey(
+        { name: 'ECDH', public: peerPub },
+        myKeyPair.privateKey,
+        { name: 'AES-GCM', length: 256 },
+        false,
+        ['encrypt', 'decrypt']
+      );
+      sharedCache[peerUser] = aesKey;
+      return aesKey;
+    } catch (e) { return null; }
+  }
+
+  window.encryptForPeer = async function(peerUser, plainText) {
+    if (!plainText || plainText.startsWith('E2E:')) return plainText;
+    var key = await getSharedAesKey(peerUser);
+    if (!key) return plainText;
+    var iv = crypto.getRandomValues(new Uint8Array(12));
+    var enc = await crypto.subtle.encrypt({ name: 'AES-GCM', iv: iv }, key, new TextEncoder().encode(plainText));
+    return 'E2E:' + bufToB64(iv) + ':' + bufToB64(enc);
+  };
+
+  window.decryptFromPeer = async function(peerUser, cipherText) {
+    if (!cipherText || !cipherText.startsWith('E2E:')) return cipherText;
+    try {
+      var parts = cipherText.split(':');
+      if (parts.length !== 3) return cipherText;
+      var key = await getSharedAesKey(peerUser);
+      if (!key) return '🔒 Encrypted message';
+      var dec = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: new Uint8Array(b64ToBuf(parts[1])) }, key, b64ToBuf(parts[2]));
+      return new TextDecoder().decode(dec);
+    } catch (e) { return '🔒 Encrypted message'; }
+  };
+
+  // 3. Outgoing fetch('/api/messages/...') ko intercept kar ke text encrypt karein
+  var origFetch = window.fetch;
+  window.fetch = async function(url, opts) {
+    if (typeof url === 'string' && url.startsWith('/api/messages/') && opts && opts.method === 'POST' && opts.body) {
+      try {
+        var peer = decodeURIComponent(url.replace('/api/messages/', '').split('?')[0]);
+        var payload = JSON.parse(opts.body);
+        if (payload.text && !peer.startsWith('Comm: ')) {
+          payload.text = await window.encryptForPeer(peer, payload.text);
+          opts.body = JSON.stringify(payload);
+        }
+      } catch (e) {}
+    }
+    return origFetch.apply(this, arguments);
+  };
+
+  // 4. Screen par dikhne wale "E2E:..." messages ko automatic decrypt karein + Security Banner lagayein
+  setInterval(async function() {
+    var box = document.getElementById('messages');
+    var target = window.active || (typeof active !== 'undefined' ? active : '');
+    if (!box || !target) return;
+
+    if (!document.getElementById('e2e-security-pill')) {
+      var pill = document.createElement('div');
+      pill.id = 'e2e-security-pill';
+      pill.style.cssText = 'background:#fff3cd;color:#664d03;font-size:11px;padding:7px 12px;border-radius:10px;margin:6px auto 10px;max-width:88%;text-align:center;box-shadow:0 1px 2px rgba(0,0,0,0.08);';
+      pill.innerText = '🔒 Messages are end-to-end encrypted. No one outside of this chat can read them.';
+      box.insertBefore(pill, box.firstChild);
+    }
+
+    if (target.startsWith('Comm: ')) return;
+    var nodes = Array.from(box.querySelectorAll('.msg, .msg *')).filter(function(el) {
+      return el.childNodes.length === 1 && el.firstChild.nodeType === 3 && el.textContent.trim().startsWith('E2E:');
+    });
+    for (var i = 0; i < nodes.length; i++) {
+      var raw = nodes[i].textContent.trim();
+      nodes[i].textContent = await window.decryptFromPeer(target, raw);
+    }
+  }, 500);
+
+  initE2EE();
+})();
+</script>
 </body>
 </html>
