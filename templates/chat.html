@@ -5581,5 +5581,38 @@ window.WA_BC = (function() {
   };
 })();
 </script>
+<script>
+// Add Icons to ALL 9 Items in Side Menu (#top-menu)
+(function() {
+  var iconMap = {
+    'new group': '👥',
+    'new community': '🌐',
+    'broadcast lists': '📢',
+    'linked devices': '💻',
+    'starred': '⭐',
+    'read all': '✅',
+    'events': '📅',
+    'settings': '⚙️',
+    'logout': '🚪'
+  };
+
+  setInterval(function() {
+    var extra = document.getElementById('menu-new-bc');
+    if (extra) extra.remove();
+
+    var tm = document.getElementById('top-menu');
+    if (!tm) return;
+    tm.querySelectorAll('.menu-item').forEach(function(item) {
+      var raw = (item.textContent || '').trim();
+      var lower = raw.toLowerCase();
+      Object.keys(iconMap).forEach(function(k) {
+        if (lower === k) {
+          item.textContent = iconMap[k] + ' ' + raw;
+        }
+      });
+    });
+  }, 300);
+})();
+</script>
 </body>
 </html>
