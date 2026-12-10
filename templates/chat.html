@@ -5622,5 +5622,18 @@ window.WA_BC = (function() {
   #top-menu .menu-item[onclick*="Read all"]::before { content: "✅ "; }
   #top-menu .menu-item[onclick*="Events"]::before { content: "📅 "; }
 </style>
+<style>
+  #top-menu .menu-item:nth-child(3)::before { content: "📢 "; }
+</style>
+<style>
+  #top-menu .menu-item[onclick*="Broadcast"]::before,
+  #top-menu .menu-item:nth-child(4)::before {
+    content: "📢 ";
+  }
+  /* Agar kisi item par 2 icons ban jayein toh sirf ek rakhein */
+  #top-menu .menu-item[onclick*="Linked devices"]::before {
+    content: none !important;
+  }
+</style>
 <body>
 </html>
