@@ -754,5 +754,27 @@ def e2e_key_api():
             if not row:
                 return jsonify({"pub_key": ""})
             return jsonify({"pub_key": row["pub_key"] if isinstance(row, dict) else row[0]})
+@app.before_request
+def allow_mobile_signin():
+    if request.method == "POST" and request.form.get("form_type") == "signin":
+        raw_input = (request.form.get("username") or "").strip()
+        if raw_input:
+            try:
+                with get_db() as conn:
+                    with conn.cursor() as cur:
+                        tbl, _ = find_user_table_and_pw_col(cur)
+                        cur.execute(
+                            f"SELECT username FROM {tbl} WHERE LOWER(username) = LOWER(%s) OR REPLACE(TRIM(phone), ' ', '') = REPLACE(TRIM(%s), ' ', '') LIMIT 1",
+                            (raw_input, raw_input)
+                        )
+                        row = cur.fetchone()
+                        if row:
+                            real_user = row["username"] if isinstance(row, dict) else row[0]
+                            from werkzeug.datastructures import ImmutableMultiDict
+                            new_form = request.form.to_dict(flat=True)
+                            new_form["username"] = real_user
+                            request.form = ImmutableMultiDict(new_form)
+            except Exception:
+                pass
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=5000)
