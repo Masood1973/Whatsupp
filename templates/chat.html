@@ -4075,5 +4075,33 @@ document.body.style.width = '100%';
     document.querySelectorAll('#fp-links-box, #fp-modal').forEach(function(el) { el.remove(); });
   }, 500);
 </script>
+<style>
+  html, body {
+    margin: 0 !important;
+    padding: 0 !important;
+    width: 100% !important;
+    height: 100dvh !important;
+    background: #d1d7db !important;
+    display: flex !important;
+    justify-content: center !important;
+    align-items: stretch !important;
+    overflow: hidden !important;
+  }
+  .app-wrap {
+    width: 100% !important;
+    max-width: 480px !important;
+    height: 100dvh !important;
+    background: #efeae2 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    position: relative !important;
+    box-shadow: 0 0 20px rgba(0,0,0,0.15) !important;
+    margin: 0 auto !important;
+  }
+  /* .app-wrap ke bahar koi bhi extra div/link aaye toh chhupa dein */
+  body > div:not(.app-wrap):not(#bio-lock-screen):not(#anon-req-banner):not(#live-msg-popup) {
+    display: none !important;
+  }
+</style>
 </body>
 </html>
