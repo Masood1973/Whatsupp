@@ -5635,76 +5635,8 @@ window.WA_BC = (function() {
     content: none !important;
   }
 </style>
-<script>
-// Render HD Country Flags for All 30 Languages in #lang-modal
-(function() {
-  var flagMap = [
-    { keys: ['english'], code: 'us' },
-    { keys: ['urdu', 'اردو'], code: 'pk' },
-    { keys: ['arabic', 'العربية'], code: 'sa' },
-    { keys: ['hindi', 'हिन्दी'], code: 'in' },
-    { keys: ['spanish', 'español'], code: 'es' },
-    { keys: ['french', 'français'], code: 'fr' },
-    { keys: ['turkish', 'türkçe'], code: 'tr' },
-    { keys: ['german', 'deutsch'], code: 'de' },
-    { keys: ['chinese', '中文'], code: 'cn' },
-    { keys: ['russian', 'русский'], code: 'ru' },
-    { keys: ['portuguese', 'português'], code: 'br' },
-    { keys: ['indonesian', 'bahasa indonesia'], code: 'id' },
-    { keys: ['malay', 'melayu'], code: 'my' },
-    { keys: ['bengali', 'বাংলা'], code: 'bd' },
-    { keys: ['punjabi', 'ਪੰਜਾਬੀ', 'پنجابی'], code: 'pk' },
-    { keys: ['persian', 'farsi', 'فارسی'], code: 'ir' },
-    { keys: ['pashto', 'پښتو'], code: 'af' },
-    { keys: ['italian', 'italiano'], code: 'it' },
-    { keys: ['japanese', '日本語'], code: 'jp' },
-    { keys: ['korean', '한국어'], code: 'kr' },
-    { keys: ['dutch', 'nederlands'], code: 'nl' },
-    { keys: ['polish', 'polski'], code: 'pl' },
-    { keys: ['ukrainian', 'українська'], code: 'ua' },
-    { keys: ['vietnamese', 'tiếng việt'], code: 'vn' },
-    { keys: ['thai', 'ไทย'], code: 'th' },
-    { keys: ['tagalog', 'filipino'], code: 'ph' },
-    { keys: ['swahili', 'kiswahili'], code: 'ke' },
-    { keys: ['greek', 'ελληνικά'], code: 'gr' },
-    { keys: ['swedish', 'svenska'], code: 'se' },
-    { keys: ['tamil', 'தமிழ்'], code: 'in' },
-    { keys: ['telugu', 'తెలుగు'], code: 'in' },
-    { keys: ['marathi', 'मराठी'], code: 'in' },
-    { keys: ['gujarati', 'ગુજરાતી'], code: 'in' },
-    { keys: ['romanian', 'română'], code: 'ro' },
-    { keys: ['czech', 'čeština'], code: 'cz' },
-    { keys: ['hungarian', 'magyar'], code: 'hu' }
-  ];
-
-  setInterval(function() {
-    var lm = document.getElementById('lang-modal');
-    if (!lm || window.getComputedStyle(lm).display === 'none') return;
-
-    lm.querySelectorAll('div, button, label, li, span').forEach(function(el) {
-      if (el.querySelector('img.wa-flag-img') || el.children.length > 2) return;
-      var txt = (el.textContent || '').trim().toLowerCase();
-      if (!txt || txt.length > 40) return;
-
-      var matched = flagMap.find(function(f) {
-        return f.keys.some(function(k) { return txt.includes(k); });
-      });
-
-      if (matched) {
-        var img = document.createElement('img');
-        img.className = 'wa-flag-img';
-        img.src = 'https://flagcdn.com' + matched.code + '.png';
-        img.alt = matched.code.toUpperCase();
-        img.style.cssText = 'width:24px;height:17px;border-radius:3px;object-fit:cover;margin-right:10px;vertical-align:middle;box-shadow:0 1px 2px rgba(0,0,0,0.2);flex-shrink:0;';
-        el.insertBefore(img, el.firstChild);
-      }
-    });
-  }, 400);
-})();
-</script>
 <style>
-  /* Google Translate ki upar wali grey bar ko hamesha chhupa kar rakhein */
-  .goog-te-banner-frame.skiptranslate, .goog-te-gadget-icon, #goog-gt-tt, .goog-te-balloon-frame {
+  .goog-te-banner-frame.skiptranslate, .goog-te-gadget-icon, #goog-gt-tt, .goog-te-balloon-frame, iframe.skiptranslate {
     display: none !important;
   }
   body { top: 0px !important; }
@@ -5714,93 +5646,112 @@ window.WA_BC = (function() {
 <div id="google_translate_element"></div>
 
 <script>
-// Full App Translator for All 30+ Languages in #lang-modal
+// 100% Working HD Country Flags + Full App Translator (All 30+ Languages)
 (function() {
-  var langCodeMap = [
-    { keys: ['english'], lang: 'en' },
-    { keys: ['urdu', 'اردو'], lang: 'ur' },
-    { keys: ['arabic', 'العربية'], lang: 'ar' },
-    { keys: ['hindi', 'हिन्दी'], lang: 'hi' },
-    { keys: ['spanish', 'español'], lang: 'es' },
-    { keys: ['french', 'français'], lang: 'fr' },
-    { keys: ['turkish', 'türkçe'], lang: 'tr' },
-    { keys: ['german', 'deutsch'], lang: 'de' },
-    { keys: ['chinese', '中文'], lang: 'zh-CN' },
-    { keys: ['russian', 'русский'], lang: 'ru' },
-    { keys: ['portuguese', 'português'], lang: 'pt' },
-    { keys: ['indonesian', 'bahasa indonesia'], lang: 'id' },
-    { keys: ['malay', 'melayu'], lang: 'ms' },
-    { keys: ['bengali', 'বাংলা'], lang: 'bn' },
-    { keys: ['punjabi', 'ਪੰਜਾਬੀ', 'پنجابی'], lang: 'pa' },
-    { keys: ['persian', 'farsi', 'فارسی'], lang: 'fa' },
-    { keys: ['pashto', 'پښتو'], lang: 'ps' },
-    { keys: ['italian', 'italiano'], lang: 'it' },
-    { keys: ['japanese', '日本語'], lang: 'ja' },
-    { keys: ['korean', '한국어'], lang: 'ko' },
-    { keys: ['dutch', 'nederlands'], lang: 'nl' },
-    { keys: ['polish', 'polski'], lang: 'pl' },
-    { keys: ['ukrainian', 'українська'], lang: 'uk' },
-    { keys: ['vietnamese', 'tiếng việt'], lang: 'vi' },
-    { keys: ['thai', 'ไทย'], lang: 'th' },
-    { keys: ['tagalog', 'filipino'], lang: 'tl' },
-    { keys: ['swahili', 'kiswahili'], lang: 'sw' },
-    { keys: ['greek', 'ελληνικά'], lang: 'el' },
-    { keys: ['swedish', 'svenska'], lang: 'sv' },
-    { keys: ['tamil', 'தமிழ்'], lang: 'ta' },
-    { keys: ['telugu', 'తెలుగు'], lang: 'te' },
-    { keys: ['marathi', 'मराठी'], lang: 'mr' },
-    { keys: ['gujarati', 'ગુજરાતી'], lang: 'gu' },
-    { keys: ['romanian', 'română'], lang: 'ro' },
-    { keys: ['czech', 'čeština'], lang: 'cs' },
-    { keys: ['hungarian', 'magyar'], lang: 'hu' }
+  var langList = [
+    { keys: ['english'], country: 'us', code: 'en' },
+    { keys: ['urdu', 'اردو'], country: 'pk', code: 'ur' },
+    { keys: ['arabic', 'العربية'], country: 'sa', code: 'ar' },
+    { keys: ['hindi', 'हिन्दी'], country: 'in', code: 'hi' },
+    { keys: ['spanish', 'español'], country: 'es', code: 'es' },
+    { keys: ['french', 'français'], country: 'fr', code: 'fr' },
+    { keys: ['turkish', 'türkçe'], country: 'tr', code: 'tr' },
+    { keys: ['german', 'deutsch'], country: 'de', code: 'de' },
+    { keys: ['chinese', '中文'], country: 'cn', code: 'zh-CN' },
+    { keys: ['russian', 'русский'], country: 'ru', code: 'ru' },
+    { keys: ['portuguese', 'português'], country: 'br', code: 'pt' },
+    { keys: ['indonesian', 'bahasa indonesia'], country: 'id', code: 'id' },
+    { keys: ['malay', 'melayu'], country: 'my', code: 'ms' },
+    { keys: ['bengali', 'বাংলা'], country: 'bd', code: 'bn' },
+    { keys: ['punjabi', 'ਪੰਜਾਬੀ', 'پنجابی'], country: 'pk', code: 'pa' },
+    { keys: ['persian', 'farsi', 'فارسی'], country: 'ir', code: 'fa' },
+    { keys: ['pashto', 'پښتو'], country: 'af', code: 'ps' },
+    { keys: ['italian', 'italiano'], country: 'it', code: 'it' },
+    { keys: ['japanese', '日本語'], country: 'jp', code: 'ja' },
+    { keys: ['korean', '한국어'], country: 'kr', code: 'ko' },
+    { keys: ['dutch', 'nederlands'], country: 'nl', code: 'nl' },
+    { keys: ['polish', 'polski'], country: 'pl', code: 'pl' },
+    { keys: ['ukrainian', 'українська'], country: 'ua', code: 'uk' },
+    { keys: ['vietnamese', 'tiếng việt'], country: 'vn', code: 'vi' },
+    { keys: ['thai', 'ไทย'], country: 'th', code: 'th' },
+    { keys: ['tagalog', 'filipino'], country: 'ph', code: 'tl' },
+    { keys: ['swahili', 'kiswahili'], country: 'ke', code: 'sw' },
+    { keys: ['greek', 'ελληνικά'], country: 'gr', code: 'el' },
+    { keys: ['swedish', 'svenska'], country: 'se', code: 'sv' },
+    { keys: ['tamil', 'தமிழ்'], country: 'in', code: 'ta' },
+    { keys: ['telugu', 'తెలుగు'], country: 'in', code: 'te' },
+    { keys: ['marathi', 'मराठी'], country: 'in', code: 'mr' },
+    { keys: ['gujarati', 'ગુજરાતી'], country: 'in', code: 'gu' },
+    { keys: ['romanian', 'română'], country: 'ro', code: 'ro' },
+    { keys: ['czech', 'čeština'], country: 'cz', code: 'cs' },
+    { keys: ['hungarian', 'magyar'], country: 'hu', code: 'hu' }
   ];
 
-  // Google Translate Script Load Karein
+  // 1. Google Translate Official Script Load Karein
   window.googleTranslateElementInit = function() {
     new google.translate.TranslateElement({ pageLanguage: 'en', autoDisplay: false }, 'google_translate_element');
   };
-  var gtScript = document.createElement('script');
-  gtScript.src = 'https://google.com';
-  document.body.appendChild(gtScript);
+  var s = document.createElement('script');
+  s.src = 'https://google.com';
+  document.body.appendChild(s);
 
-  // Language Switch Trigger
-  window.applyAppLanguage = function(targetLang) {
-    localStorage.setItem('wa_selected_lang', targetLang);
-    if (targetLang === 'en') {
-      document.cookie = 'googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;';
-      document.cookie = 'googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/; domain=' + location.hostname;
-      location.reload();
-      return;
-    }
-    document.cookie = 'googtrans=/en/' + targetLang + '; path=/';
-    document.cookie = 'googtrans=/en/' + targetLang + '; path=/; domain=' + location.hostname;
+  // 2. #lang-modal mein har language ke aage FlagCDN ka exact PNG lagayein
+  setInterval(function() {
+    var lm = document.getElementById('lang-modal');
+    if (!lm || window.getComputedStyle(lm).display === 'none') return;
 
-    var combo = document.querySelector('.goog-te-combo');
-    if (combo) {
-      combo.value = targetLang;
-      combo.dispatchEvent(new Event('change'));
-    } else {
-      location.reload();
-    }
-  };
+    lm.querySelectorAll('div, button, label, li, span').forEach(function(el) {
+      if (el.querySelector('img.wa-flag-img') || el.children.length > 2) return;
+      var txt = (el.textContent || '').trim().toLowerCase();
+      if (!txt || txt.length > 42) return;
 
-  // #lang-modal mein kisi bhi language par click ko pakrein
+      var found = langList.find(function(item) {
+        return item.keys.some(function(k) { return txt.includes(k); });
+      });
+
+      if (found) {
+        var img = document.createElement('img');
+        img.className = 'wa-flag-img';
+        img.src = 'https://flagcdn.com' + found.country + '.png';
+        img.alt = found.country.toUpperCase();
+        img.style.cssText = 'width:24px;height:16px;border-radius:3px;object-fit:cover;margin-right:10px;vertical-align:middle;box-shadow:0 1px 2px rgba(0,0,0,0.2);flex-shrink:0;';
+        el.insertBefore(img, el.firstChild);
+      }
+    });
+  }, 350);
+
+  // 3. Language select karne par poori app translate karein
   document.addEventListener('click', function(e) {
     var lm = document.getElementById('lang-modal');
     if (!lm || !lm.contains(e.target)) return;
-    var item = e.target.closest('div, button, label, li, span');
-    if (!item) return;
-    var txt = (item.textContent || '').trim().toLowerCase();
+    var row = e.target.closest('div, button, label, li, span');
+    if (!row) return;
+    var txt = (row.textContent || '').trim().toLowerCase();
     if (!txt || txt.length > 45) return;
 
-    var matched = langCodeMap.find(function(f) {
-      return f.keys.some(function(k) { return txt.includes(k); });
+    var found = langList.find(function(item) {
+      return item.keys.some(function(k) { return txt.includes(k); });
     });
 
-    if (matched) {
+    if (found) {
       lm.style.display = 'none';
-      if (typeof toast === 'function') toast('🌐 Switching language...');
-      setTimeout(function() { window.applyAppLanguage(matched.lang); }, 150);
+      if (typeof toast === 'function') toast('🌐 Changing language...');
+      if (found.code === 'en') {
+        document.cookie = 'googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;';
+        document.cookie = 'googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/; domain=' + location.hostname;
+        setTimeout(function() { location.reload(); }, 150);
+        return;
+      }
+      document.cookie = 'googtrans=/en/' + found.code + '; path=/';
+      document.cookie = 'googtrans=/en/' + found.code + '; path=/; domain=' + location.hostname;
+
+      var combo = document.querySelector('.goog-te-combo');
+      if (combo) {
+        combo.value = found.code;
+        combo.dispatchEvent(new Event('change'));
+      } else {
+        setTimeout(function() { location.reload(); }, 200);
+      }
     }
   }, true);
 })();
