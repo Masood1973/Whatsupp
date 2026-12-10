@@ -81,4 +81,9 @@ function submitReset(){
     if(d.ok){ closeForgot(); showTab('in'); }
   });
 }
-</script></body></html>
+</script>
+<script>
+if ('serviceWorker' in navigator) { navigator.serviceWorker.register('/sw.js'); }
+</script>
+</body>
+</html>
