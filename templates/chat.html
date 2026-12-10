@@ -5635,5 +5635,175 @@ window.WA_BC = (function() {
     content: none !important;
   }
 </style>
+<script>
+// Render HD Country Flags for All 30 Languages in #lang-modal
+(function() {
+  var flagMap = [
+    { keys: ['english'], code: 'us' },
+    { keys: ['urdu', 'اردو'], code: 'pk' },
+    { keys: ['arabic', 'العربية'], code: 'sa' },
+    { keys: ['hindi', 'हिन्दी'], code: 'in' },
+    { keys: ['spanish', 'español'], code: 'es' },
+    { keys: ['french', 'français'], code: 'fr' },
+    { keys: ['turkish', 'türkçe'], code: 'tr' },
+    { keys: ['german', 'deutsch'], code: 'de' },
+    { keys: ['chinese', '中文'], code: 'cn' },
+    { keys: ['russian', 'русский'], code: 'ru' },
+    { keys: ['portuguese', 'português'], code: 'br' },
+    { keys: ['indonesian', 'bahasa indonesia'], code: 'id' },
+    { keys: ['malay', 'melayu'], code: 'my' },
+    { keys: ['bengali', 'বাংলা'], code: 'bd' },
+    { keys: ['punjabi', 'ਪੰਜਾਬੀ', 'پنجابی'], code: 'pk' },
+    { keys: ['persian', 'farsi', 'فارسی'], code: 'ir' },
+    { keys: ['pashto', 'پښتو'], code: 'af' },
+    { keys: ['italian', 'italiano'], code: 'it' },
+    { keys: ['japanese', '日本語'], code: 'jp' },
+    { keys: ['korean', '한국어'], code: 'kr' },
+    { keys: ['dutch', 'nederlands'], code: 'nl' },
+    { keys: ['polish', 'polski'], code: 'pl' },
+    { keys: ['ukrainian', 'українська'], code: 'ua' },
+    { keys: ['vietnamese', 'tiếng việt'], code: 'vn' },
+    { keys: ['thai', 'ไทย'], code: 'th' },
+    { keys: ['tagalog', 'filipino'], code: 'ph' },
+    { keys: ['swahili', 'kiswahili'], code: 'ke' },
+    { keys: ['greek', 'ελληνικά'], code: 'gr' },
+    { keys: ['swedish', 'svenska'], code: 'se' },
+    { keys: ['tamil', 'தமிழ்'], code: 'in' },
+    { keys: ['telugu', 'తెలుగు'], code: 'in' },
+    { keys: ['marathi', 'मराठी'], code: 'in' },
+    { keys: ['gujarati', 'ગુજરાતી'], code: 'in' },
+    { keys: ['romanian', 'română'], code: 'ro' },
+    { keys: ['czech', 'čeština'], code: 'cz' },
+    { keys: ['hungarian', 'magyar'], code: 'hu' }
+  ];
+
+  setInterval(function() {
+    var lm = document.getElementById('lang-modal');
+    if (!lm || window.getComputedStyle(lm).display === 'none') return;
+
+    lm.querySelectorAll('div, button, label, li, span').forEach(function(el) {
+      if (el.querySelector('img.wa-flag-img') || el.children.length > 2) return;
+      var txt = (el.textContent || '').trim().toLowerCase();
+      if (!txt || txt.length > 40) return;
+
+      var matched = flagMap.find(function(f) {
+        return f.keys.some(function(k) { return txt.includes(k); });
+      });
+
+      if (matched) {
+        var img = document.createElement('img');
+        img.className = 'wa-flag-img';
+        img.src = 'https://flagcdn.com' + matched.code + '.png';
+        img.alt = matched.code.toUpperCase();
+        img.style.cssText = 'width:24px;height:17px;border-radius:3px;object-fit:cover;margin-right:10px;vertical-align:middle;box-shadow:0 1px 2px rgba(0,0,0,0.2);flex-shrink:0;';
+        el.insertBefore(img, el.firstChild);
+      }
+    });
+  }, 400);
+})();
+</script>
+<style>
+  /* Google Translate ki upar wali grey bar ko hamesha chhupa kar rakhein */
+  .goog-te-banner-frame.skiptranslate, .goog-te-gadget-icon, #goog-gt-tt, .goog-te-balloon-frame {
+    display: none !important;
+  }
+  body { top: 0px !important; }
+  #google_translate_element { display: none !important; }
+</style>
+
+<div id="google_translate_element"></div>
+
+<script>
+// Full App Translator for All 30+ Languages in #lang-modal
+(function() {
+  var langCodeMap = [
+    { keys: ['english'], lang: 'en' },
+    { keys: ['urdu', 'اردو'], lang: 'ur' },
+    { keys: ['arabic', 'العربية'], lang: 'ar' },
+    { keys: ['hindi', 'हिन्दी'], lang: 'hi' },
+    { keys: ['spanish', 'español'], lang: 'es' },
+    { keys: ['french', 'français'], lang: 'fr' },
+    { keys: ['turkish', 'türkçe'], lang: 'tr' },
+    { keys: ['german', 'deutsch'], lang: 'de' },
+    { keys: ['chinese', '中文'], lang: 'zh-CN' },
+    { keys: ['russian', 'русский'], lang: 'ru' },
+    { keys: ['portuguese', 'português'], lang: 'pt' },
+    { keys: ['indonesian', 'bahasa indonesia'], lang: 'id' },
+    { keys: ['malay', 'melayu'], lang: 'ms' },
+    { keys: ['bengali', 'বাংলা'], lang: 'bn' },
+    { keys: ['punjabi', 'ਪੰਜਾਬੀ', 'پنجابی'], lang: 'pa' },
+    { keys: ['persian', 'farsi', 'فارسی'], lang: 'fa' },
+    { keys: ['pashto', 'پښتو'], lang: 'ps' },
+    { keys: ['italian', 'italiano'], lang: 'it' },
+    { keys: ['japanese', '日本語'], lang: 'ja' },
+    { keys: ['korean', '한국어'], lang: 'ko' },
+    { keys: ['dutch', 'nederlands'], lang: 'nl' },
+    { keys: ['polish', 'polski'], lang: 'pl' },
+    { keys: ['ukrainian', 'українська'], lang: 'uk' },
+    { keys: ['vietnamese', 'tiếng việt'], lang: 'vi' },
+    { keys: ['thai', 'ไทย'], lang: 'th' },
+    { keys: ['tagalog', 'filipino'], lang: 'tl' },
+    { keys: ['swahili', 'kiswahili'], lang: 'sw' },
+    { keys: ['greek', 'ελληνικά'], lang: 'el' },
+    { keys: ['swedish', 'svenska'], lang: 'sv' },
+    { keys: ['tamil', 'தமிழ்'], lang: 'ta' },
+    { keys: ['telugu', 'తెలుగు'], lang: 'te' },
+    { keys: ['marathi', 'मराठी'], lang: 'mr' },
+    { keys: ['gujarati', 'ગુજરાતી'], lang: 'gu' },
+    { keys: ['romanian', 'română'], lang: 'ro' },
+    { keys: ['czech', 'čeština'], lang: 'cs' },
+    { keys: ['hungarian', 'magyar'], lang: 'hu' }
+  ];
+
+  // Google Translate Script Load Karein
+  window.googleTranslateElementInit = function() {
+    new google.translate.TranslateElement({ pageLanguage: 'en', autoDisplay: false }, 'google_translate_element');
+  };
+  var gtScript = document.createElement('script');
+  gtScript.src = 'https://google.com';
+  document.body.appendChild(gtScript);
+
+  // Language Switch Trigger
+  window.applyAppLanguage = function(targetLang) {
+    localStorage.setItem('wa_selected_lang', targetLang);
+    if (targetLang === 'en') {
+      document.cookie = 'googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;';
+      document.cookie = 'googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/; domain=' + location.hostname;
+      location.reload();
+      return;
+    }
+    document.cookie = 'googtrans=/en/' + targetLang + '; path=/';
+    document.cookie = 'googtrans=/en/' + targetLang + '; path=/; domain=' + location.hostname;
+
+    var combo = document.querySelector('.goog-te-combo');
+    if (combo) {
+      combo.value = targetLang;
+      combo.dispatchEvent(new Event('change'));
+    } else {
+      location.reload();
+    }
+  };
+
+  // #lang-modal mein kisi bhi language par click ko pakrein
+  document.addEventListener('click', function(e) {
+    var lm = document.getElementById('lang-modal');
+    if (!lm || !lm.contains(e.target)) return;
+    var item = e.target.closest('div, button, label, li, span');
+    if (!item) return;
+    var txt = (item.textContent || '').trim().toLowerCase();
+    if (!txt || txt.length > 45) return;
+
+    var matched = langCodeMap.find(function(f) {
+      return f.keys.some(function(k) { return txt.includes(k); });
+    });
+
+    if (matched) {
+      lm.style.display = 'none';
+      if (typeof toast === 'function') toast('🌐 Switching language...');
+      setTimeout(function() { window.applyAppLanguage(matched.lang); }, 150);
+    }
+  }, true);
+})();
+</script>
 <body>
 </html>
