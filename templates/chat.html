@@ -4703,84 +4703,75 @@ setInterval(function() {
 })();
 </script>
 <script>
-// Live Green Unread Count Bubble + Unread Tab Filter
+// 1. Basket ke saath wala extra badge hatayein
+// 2. Upar "Unread" tab par green count badge (Peoples 1 ki tarah) lagayein
+// 3. "Unread" tab dabane par sirf unread chats dikhayein
 (function() {
-  var meUser = '{{ me }}' || (typeof ME !== 'undefined' ? ME : '');
-  var unreadStore = JSON.parse(localStorage.getItem('wa_unread_cnt_' + meUser) || '{}');
-  var lastKnownMsg = {};
-  var ready = false;
+  var isUnreadTabActive = false;
 
-  function saveUnread() {
-    localStorage.setItem('wa_unread_cnt_' + meUser, JSON.stringify(unreadStore));
-  }
+  function syncUnreadTabAndFilter() {
+    // 1. Basket ke saath laga extra badge remove karein
+    document.querySelectorAll('.wa-live-badge').forEach(function(el) { el.remove(); });
 
-  // Har card par green unread number bubble draw karein
-  function renderUnreadBadges() {
-    var cur = (typeof curFilter !== 'undefined' ? curFilter : '').toLowerCase();
-    document.querySelectorAll('#user-list .card').forEach(function(card) {
-      var uname = card.getAttribute('data-user') || '';
-      if (!uname) {
-        var matched = (typeof usersData !== 'undefined' && Array.isArray(usersData))
-          ? usersData.find(function(u) { return card.innerText.includes(u.display_name || u.username); })
-          : null;
-        if (matched) uname = matched.username;
-      }
+    // 2. Gin lein ke total kitni chats mein green unread badge hai
+    var cards = Array.from(document.querySelectorAll('#user-list .card'));
+    var unreadChatsCount = 0;
 
-      var cnt = Number(unreadStore[uname] || 0);
-      var badge = card.querySelector('.wa-live-badge');
-      if (cnt > 0) {
-        if (!badge) {
-          badge = document.createElement('span');
-          badge.className = 'wa-live-badge';
-          badge.style.cssText = 'background:#25D366;color:#fff;font-size:11px;font-weight:700;min-width:20px;height:20px;padding:0 6px;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;margin-left:auto;flex-shrink:0;';
-          card.appendChild(badge);
-        }
-        badge.textContent = cnt;
-      } else if (badge) {
-        badge.remove();
-      }
+    cards.forEach(function(card) {
+      // Name ke saath wala green badge check karein
+      var badges = Array.from(card.querySelectorAll('span, div')).filter(function(el) {
+        if (el.children.length > 0) return false;
+        var bg = window.getComputedStyle(el).backgroundColor;
+        var num = parseInt((el.textContent || '').trim(), 10);
+        return num > 0 && (bg.includes('37, 211, 102') || bg.includes('29, 170, 97') || el.className.includes('badge') || el.className.includes('unread'));
+      });
+      var hasUnread = badges.length > 0;
+      if (hasUnread) unreadChatsCount++;
 
-      if (cur === 'unread') {
-        card.style.display = cnt > 0 ? 'flex' : 'none';
+      // Agar Unread tab selected hai toh sirf unread chats dikhayein
+      if (isUnreadTabActive) {
+        card.style.setProperty('display', hasUnread ? 'flex' : 'none', 'important');
       }
     });
-  }
 
-  // Chat open karne par us user ka unread count 0 kar dein
-  var origOpen = window.openChat;
-  window.openChat = function(u) {
-    if (u) { unreadStore[u] = 0; saveUnread(); renderUnreadBadges(); }
-    if (typeof origOpen === 'function') origOpen(u);
-  };
-
-  // Har 2 second mein naye incoming messages count karein
-  setInterval(function() {
-    var list = (typeof usersData !== 'undefined' && Array.isArray(usersData)) ? usersData : [];
-    var activeUser = window.active || (typeof active !== 'undefined' ? active : '');
-
-    if (activeUser && unreadStore[activeUser]) {
-      unreadStore[activeUser] = 0;
-      saveUnread();
+    // 3. Upar wale "Unread" tab par green count bubble (Peoples 1 ki tarah) lagayein
+    var tabs = Array.from(document.querySelectorAll('.filter-tab, .pill, button, div, span')).filter(function(el) {
+      return el.children.length <= 1 && el.innerText && el.innerText.trim().startsWith('Unread');
+    });
+    var unreadTab = tabs[0];
+    if (unreadTab) {
+      var tabBadge = document.getElementById('top-unread-tab-badge');
+      if (unreadChatsCount > 0) {
+        if (!tabBadge) {
+          tabBadge = document.createElement('span');
+          tabBadge.id = 'top-unread-tab-badge';
+          tabBadge.style.cssText = 'background:#25D366;color:#fff;font-size:11px;font-weight:700;min-width:18px;height:18px;padding:0 5px;border-radius:9px;display:inline-flex;align-items:center;justify-content:center;margin-left:5px;';
+          unreadTab.appendChild(tabBadge);
+        }
+        tabBadge.textContent = unreadChatsCount;
+      } else if (tabBadge) {
+        tabBadge.remove();
+      }
     }
+  }
 
-    list.forEach(function(u) {
-      if (!u || !u.username || u.username === meUser) return;
-      var serverUnread = Number(u.unread || 0);
-      if (serverUnread > 0 && activeUser !== u.username) {
-        unreadStore[u.username] = serverUnread;
-        saveUnread();
-      } else if (u.last_msg) {
-        var sig = u.last_msg + '_' + (u.last_time || '');
-        if (ready && lastKnownMsg[u.username] && lastKnownMsg[u.username] !== sig && activeUser !== u.username) {
-          unreadStore[u.username] = (Number(unreadStore[u.username] || 0)) + 1;
-          saveUnread();
-        }
-        lastKnownMsg[u.username] = sig;
-      }
-    });
-    if (list.length > 0) ready = true;
-    renderUnreadBadges();
-  }, 1500);
+  // Filter tabs par click handle karein
+  document.addEventListener('click', function(e) {
+    var el = e.target.closest('.filter-tab, .pill, button, div, span');
+    if (!el || !el.innerText) return;
+    var txt = el.innerText.trim();
+    if (txt.startsWith('Unread')) {
+      isUnreadTabActive = true;
+      setTimeout(syncUnreadTabAndFilter, 30);
+    } else if (txt === 'All' || txt === 'Favourite' || txt === 'Communities' || txt.startsWith('Peoples')) {
+      isUnreadTabActive = false;
+      document.querySelectorAll('#user-list .card').forEach(function(c) {
+        c.style.removeProperty('display');
+      });
+    }
+  }, true);
+
+  setInterval(syncUnreadTabAndFilter, 400);
 })();
 </script>
 </body>
