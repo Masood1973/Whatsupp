@@ -85,5 +85,27 @@ function submitReset(){
 <script>
 if ('serviceWorker' in navigator) { navigator.serviceWorker.register('/sw.js'); }
 </script>
+<script>
+(function() {
+  var box = document.querySelector('.box');
+  if (!box) return;
+  var div = document.createElement('div');
+  div.style.cssText = 'margin-top:12px;text-align:center;border-top:1px solid #eee;padding-top:10px;';
+  div.innerHTML = '<a href="javascript:void(0)" id="link-dev-login" style="color:#075E54;font-weight:bold;font-size:13px;text-decoration:none;">🔗 Link with 6-Digit Device Code</a>';
+  box.appendChild(div);
+  document.getElementById('link-dev-login').onclick = function() {
+    var c = prompt('Apne main phone ke Linked Devices se 6-Digit Code darj karein:');
+    if (!c) return;
+    fetch('/link_login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ code: c.trim() })
+    }).then(r => r.json()).then(d => {
+      if (d.ok) location.reload();
+      else alert(d.msg);
+    });
+  };
+})();
+</script>
 </body>
 </html>
