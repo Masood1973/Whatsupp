@@ -4336,5 +4336,76 @@ document.body.style.width = '100%';
   }
 })();
 </script>
+<script>
+// 100% Reliable 4-Digit App Lock PIN (Bina Google Passkey Error Ke)
+(function() {
+  var meUser = (typeof ME !== 'undefined' && ME) ? ME : (document.querySelector('.logo')?.innerText.trim() || 'user');
+  var bioKey = 'bio_lock_' + meUser;
+  var pinKey = 'app_pin_' + meUser;
+
+  // 1. Purani atki hui WebAuthn lock screen ko foran hatayein
+  var oldLock = document.getElementById('bio-lock-screen');
+  if (oldLock && !localStorage.getItem(pinKey)) {
+    localStorage.removeItem(bioKey);
+    oldLock.remove();
+  }
+
+  // 2. Settings mein App Lock toggle par 4-Digit PIN set/remove karein
+  document.addEventListener('click', function(e) {
+    var row = e.target.closest('#main-bio-row');
+    if (!row) return;
+    e.stopImmediatePropagation();
+
+    var hasPin = !!localStorage.getItem(pinKey);
+    if (!hasPin) {
+      var p = prompt('App Lock ke liye apna 4-Digit PIN set karein (maslan 1234):');
+      if (!p || p.trim().length < 4) return alert('❌ Kam az kam 4 digits ka PIN likhein.');
+      localStorage.setItem(pinKey, p.trim());
+      localStorage.setItem(bioKey, '1');
+      alert('✅ App Lock PIN set ho gaya!');
+    } else {
+      if (confirm('Kya aap App Lock OFF karna chahte hain?')) {
+        localStorage.removeItem(pinKey);
+        localStorage.removeItem(bioKey);
+        alert('App Lock OFF kar diya gaya.');
+      }
+    }
+
+    var pill = document.getElementById('bio-status-pill');
+    var nowOn = !!localStorage.getItem(pinKey);
+    if (pill) {
+      pill.innerText = nowOn ? 'ON' : 'OFF';
+      pill.style.background = nowOn ? '#25D366' : '#e2e8f0';
+      pill.style.color = nowOn ? '#fff' : '#111b21';
+    }
+  }, true);
+
+  // 3. Agar PIN set hai toh app khulte hi clean PIN Lock Screen dikhayein
+  var savedPin = localStorage.getItem(pinKey);
+  if (savedPin && !sessionStorage.getItem('pin_unlocked_' + meUser)) {
+    if (oldLock) oldLock.remove();
+    var lockUI = document.createElement('div');
+    lockUI.id = 'pin-lock-screen';
+    lockUI.style.cssText = 'position:fixed;inset:0;background:#075E54;color:#fff;z-index:99999999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;font-family:sans-serif;padding:20px;';
+    lockUI.innerHTML =
+      '<div style="font-size:48px;">🔒</div>' +
+      '<h2 style="margin:0;">Whatsup Locked</h2>' +
+      '<p style="margin:0;opacity:0.85;font-size:13px;">Apna 4-Digit App PIN darj karein</p>' +
+      '<input id="unlock-pin-inp" type="password" inputmode="numeric" maxlength="6" placeholder="••••" style="width:160px;padding:12px;border-radius:12px;border:none;text-align:center;font-size:22px;letter-spacing:6px;">' +
+      '<button type="button" id="unlock-pin-btn" style="background:#25D366;color:#fff;border:none;padding:11px 28px;border-radius:22px;font-size:15px;font-weight:700;cursor:pointer;">Unlock</button>';
+    document.body.appendChild(lockUI);
+
+    document.getElementById('unlock-pin-btn').onclick = function() {
+      var val = (document.getElementById('unlock-pin-inp').value || '').trim();
+      if (val === savedPin) {
+        sessionStorage.setItem('pin_unlocked_' + meUser, '1');
+        lockUI.remove();
+      } else {
+        alert('❌ Ghalat PIN! Dobara try karein.');
+      }
+    };
+  }
+})();
+</script>
 </body>
 </html>
