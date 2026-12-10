@@ -4673,5 +4673,34 @@ setInterval(function() {
   if (typeof loadUsers === 'function') loadUsers();
 }, 2000);
 </script>
+<script>
+// Unread Tab Filter Fix (Shows Only Chats With Unread Messages)
+(function() {
+  function filterUnreadChats() {
+    var cur = (typeof curFilter !== 'undefined' ? curFilter : '').toLowerCase();
+    var cards = document.querySelectorAll('#user-list .card');
+    cards.forEach(function(card) {
+      if (cur === 'unread') {
+        var badge = card.querySelector('.badge, [class*="unread"], [style*="#25D366"]');
+        var hasUnread = badge && parseInt(badge.innerText.trim() || '0', 10) > 0;
+        card.style.display = hasUnread ? 'flex' : 'none';
+      } else if (cur === 'all') {
+        card.style.display = 'flex';
+      }
+    });
+  }
+
+  document.addEventListener('click', function(e) {
+    var tab = e.target.closest('.filter-tab, .pill, button, div, span');
+    if (tab && tab.innerText && tab.innerText.trim().toLowerCase() === 'unread') {
+      window.curFilter = 'unread';
+      if (typeof curFilter !== 'undefined') curFilter = 'unread';
+      setTimeout(filterUnreadChats, 50);
+    }
+  }, true);
+
+  setInterval(filterUnreadChats, 500);
+})();
+</script>
 </body>
 </html>
