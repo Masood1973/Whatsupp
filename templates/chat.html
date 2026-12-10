@@ -4408,12 +4408,11 @@ document.body.style.width = '100%';
 })();
 </script>
 <script>
-// Permanent Biometric App Lock (Screen Wake / App Resume / Login par Auto-Lock)
+// 100% Working Permanent Biometric Lock (Green Pill + Auto Screen Lock)
 (function() {
-  var meUser = (typeof ME !== 'undefined' && ME) ? ME : (document.querySelector('.logo')?.innerText.trim() || 'user');
-  var bioKey = 'perm_bio_on_' + meUser;
-  var credKey = 'perm_bio_cred_' + meUser;
-  var pinKey = 'perm_bio_pin_' + meUser;
+  var bioKey = 'whatsup_perm_bio_enabled';
+  var credKey = 'whatsup_perm_bio_cred';
+  var pinKey = 'whatsup_perm_bio_pin';
 
   function bufToB64(b) { return btoa(String.fromCharCode.apply(null, new Uint8Array(b))); }
   function b64ToBuf(s) {
@@ -4422,16 +4421,28 @@ document.body.style.width = '100%';
     return arr.buffer;
   }
 
-  // 1. Settings mein Biometric ON / OFF permanent save karein
+  function updatePillUI() {
+    var pill = document.getElementById('bio-status-pill');
+    if (!pill) return;
+    var isOn = localStorage.getItem(bioKey) === '1';
+    pill.textContent = isOn ? 'ON' : 'OFF';
+    pill.style.setProperty('background', isOn ? '#25D366' : '#e2e8f0', 'important');
+    pill.style.setProperty('color', isOn ? '#ffffff' : '#111b21', 'important');
+  }
+
+  // Har 300ms mein pill ko permanent status ke mutabiq green rakhein
+  setInterval(updatePillUI, 300);
+
+  // Settings row click handler
   document.addEventListener('click', async function(e) {
     var row = e.target.closest('#main-bio-row');
     if (!row) return;
+    e.preventDefault();
     e.stopImmediatePropagation();
 
-    var isCurrentlyOn = localStorage.getItem(bioKey) === '1';
-    if (!isCurrentlyOn) {
-      // Backup 4-digit PIN zaroor set karwayein taake phone sensor fail hone par bhi aap unlock kar sakein
-      var backupPin = prompt('Biometric ke saath ek 4-digit Backup PIN likhein (maslan 1234):');
+    var isOn = localStorage.getItem(bioKey) === '1';
+    if (!isOn) {
+      var backupPin = prompt('Biometric ke saath 4-digit Backup PIN likhein (maslan 1234):');
       if (!backupPin || backupPin.trim().length < 4) return alert('❌ Kam az kam 4 digits ka PIN zaroori hai.');
       localStorage.setItem(pinKey, backupPin.trim());
 
@@ -4441,7 +4452,7 @@ document.body.style.width = '100%';
             publicKey: {
               challenge: new Uint8Array(16),
               rp: { name: 'Whatsup' },
-              user: { id: new Uint8Array(16), name: meUser, displayName: meUser },
+              user: { id: new Uint8Array(16), name: 'whatsup_user', displayName: 'Whatsup User' },
               pubKeyCredParams: [{ type: 'public-key', alg: -7 }, { type: 'public-key', alg: -257 }],
               authenticatorSelection: { authenticatorAttachment: 'platform', userVerification: 'required' },
               timeout: 30000
@@ -4452,53 +4463,36 @@ document.body.style.width = '100%';
       } catch (err) {}
 
       localStorage.setItem(bioKey, '1');
-      alert('✅ Biometric App Lock ON ho gaya! Ab screen off/on ya app kholne par Fingerprint maangega.');
+      updatePillUI();
+      alert('✅ Biometric App Lock ON ho gaya!');
     } else {
       if (confirm('Kya aap Biometric App Lock OFF karna chahte hain?')) {
         localStorage.removeItem(bioKey);
         localStorage.removeItem(credKey);
         localStorage.removeItem(pinKey);
+        updatePillUI();
         alert('Biometric App Lock OFF kar diya gaya.');
       }
     }
-
-    var pill = document.getElementById('bio-status-pill');
-    var nowOn = localStorage.getItem(bioKey) === '1';
-    if (pill) {
-      pill.innerText = nowOn ? 'ON' : 'OFF';
-      pill.style.background = nowOn ? '#25D366' : '#e2e8f0';
-      pill.style.color = nowOn ? '#fff' : '#111b21';
-    }
   }, true);
 
-  // Settings khulte hi pill ko permanent status ke mutabiq green (ON) rakhein
-  setInterval(function() {
-    var pill = document.getElementById('bio-status-pill');
-    if (pill) {
-      var nowOn = localStorage.getItem(bioKey) === '1';
-      pill.innerText = nowOn ? 'ON' : 'OFF';
-      pill.style.background = nowOn ? '#25D366' : '#e2e8f0';
-      pill.style.color = nowOn ? '#fff' : '#111b21';
-    }
-  }, 500);
-
-  // 2. Lock Screen dikhane aur Biometric sensor trigger karne ka function
-  function showLockAndTriggerBio() {
+  // Lock screen dikhane ka function
+  function triggerAppLock() {
     if (localStorage.getItem(bioKey) !== '1') return;
     if (document.getElementById('wa-bio-overlay')) return;
 
     var overlay = document.createElement('div');
     overlay.id = 'wa-bio-overlay';
-    overlay.style.cssText = 'position:fixed;inset:0;background:#075E54;color:#fff;z-index:99999999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;font-family:sans-serif;text-align:center;padding:20px;';
+    overlay.style.cssText = 'position:fixed;inset:0;background:#075E54;color:#fff;z-index:999999999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;font-family:sans-serif;text-align:center;padding:20px;';
     overlay.innerHTML =
-      '<div style="width:74px;height:74px;border-radius:50%;background:rgba(255,255,255,0.12);display:flex;align-items:center;justify-content:center;font-size:38px;">👆</div>' +
+      '<div style="width:76px;height:76px;border-radius:50%;background:rgba(255,255,255,0.14);display:flex;align-items:center;justify-content:center;font-size:40px;">👆</div>' +
       '<h2 style="margin:0;font-size:22px;">Whatsup Locked</h2>' +
-      '<p style="margin:0;opacity:0.85;font-size:14px;">Touch fingerprint sensor to unlock</p>' +
-      '<button type="button" id="wa-bio-touch-btn" style="background:#25D366;color:#fff;border:none;padding:13px 28px;border-radius:26px;font-size:15px;font-weight:700;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,0.25);">👆 Touch Biometric</button>' +
-      '<button type="button" id="wa-pin-fallback-btn" style="background:transparent;color:#d9fdd3;border:1px solid rgba(255,255,255,0.35);padding:8px 18px;border-radius:20px;font-size:12px;cursor:pointer;">Use 4-Digit PIN</button>';
+      '<p style="margin:0;opacity:0.9;font-size:14px;">Touch Biometric button to verify & unlock</p>' +
+      '<button type="button" id="wa-bio-touch-btn" style="background:#25D366;color:#fff;border:none;padding:14px 30px;border-radius:26px;font-size:16px;font-weight:700;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,0.3);">👆 Touch Biometric</button>' +
+      '<button type="button" id="wa-pin-fallback-btn" style="background:transparent;color:#d9fdd3;border:1px solid rgba(255,255,255,0.4);padding:8px 18px;border-radius:20px;font-size:12px;cursor:pointer;">Use 4-Digit PIN</button>';
     document.body.appendChild(overlay);
 
-    async function verifyFingerprint() {
+    document.getElementById('wa-bio-touch-btn').onclick = async function() {
       var savedCred = localStorage.getItem(credKey);
       if (window.PublicKeyCredential && savedCred) {
         try {
@@ -4514,17 +4508,6 @@ document.body.style.width = '100%';
           return;
         } catch (err) {}
       }
-      // Agar phone browser sensor block kare toh PIN mang kar unlock karein
-      var entered = prompt('Apna 4-Digit Backup PIN darj karein:');
-      if (entered && entered.trim() === localStorage.getItem(pinKey)) {
-        overlay.remove();
-      } else if (entered !== null) {
-        alert('❌ Ghalat PIN!');
-      }
-    }
-
-    document.getElementById('wa-bio-touch-btn').onclick = verifyFingerprint;
-    document.getElementById('wa-pin-fallback-btn').onclick = function() {
       var entered = prompt('Apna 4-Digit Backup PIN darj karein:');
       if (entered && entered.trim() === localStorage.getItem(pinKey)) {
         overlay.remove();
@@ -4533,20 +4516,24 @@ document.body.style.width = '100%';
       }
     };
 
-    // Screen on hote hi automatically Biometric prompt trigger karein
-    setTimeout(verifyFingerprint, 300);
+    document.getElementById('wa-pin-fallback-btn').onclick = function() {
+      var entered = prompt('Apna 4-Digit Backup PIN darj karein:');
+      if (entered && entered.trim() === localStorage.getItem(pinKey)) {
+        overlay.remove();
+      } else if (entered !== null) {
+        alert('❌ Ghalat PIN!');
+      }
+    };
   }
 
-  // 3. App kholne par aur Mobile ki screen OFF -> ON (visibilitychange) hone par lock lagayein
-  window.addEventListener('load', showLockAndTriggerBio);
+  // Page load, screen off/on (visibilitychange), aur window blur par lock lagayein
+  if (localStorage.getItem(bioKey) === '1') triggerAppLock();
   document.addEventListener('visibilitychange', function() {
-    if (document.visibilityState === 'hidden') {
-      // Jaise hi mobile screen off ho ya app minimize ho, lock ready kar dein
-      if (localStorage.getItem(bioKey) === '1') showLockAndTriggerBio();
-    } else if (document.visibilityState === 'visible') {
-      // Screen wapas ON hote hi Biometric prompt samne layein
-      showLockAndTriggerBio();
-    }
+    if (document.hidden && localStorage.getItem(bioKey) === '1') triggerAppLock();
+  });
+  window.addEventListener('pagehide', triggerAppLock);
+  window.addEventListener('blur', function() {
+    if (localStorage.getItem(bioKey) === '1') triggerAppLock();
   });
 })();
 </script>
