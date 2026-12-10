@@ -4103,5 +4103,111 @@ document.body.style.width = '100%';
     display: none !important;
   }
 </style>
+<script>
+// Complete Biometric App Lock (Settings Button + Lock Screen)
+(function() {
+  var meUser = (typeof ME !== 'undefined' && ME) ? ME : (document.querySelector('.logo')?.innerText.trim() || 'user');
+  var bioKey = 'bio_lock_' + meUser;
+
+  // 1. Settings screen ke andar Biometric Lock button lagayein
+  function injectBioSetting() {
+    var sb = document.getElementById('settings-box');
+    if (!sb || document.getElementById('main-bio-row')) return;
+
+    var items = Array.from(sb.querySelectorAll('div'));
+    var anchor = items.find(function(el) {
+      return el.children.length > 0 && el.innerText && (el.innerText.includes('Privacy') || el.innerText.includes('Account'));
+    });
+    var parentList = anchor ? anchor.parentElement : sb;
+
+    var row = document.createElement('div');
+    row.id = 'main-bio-row';
+    row.style.cssText = 'display:flex;justify-content:space-between;align-items:center;padding:14px 16px;border-bottom:1px solid #f0f2f5;cursor:pointer;background:#fff;';
+    var isOn = localStorage.getItem(bioKey) === '1';
+    row.innerHTML =
+      '<div style="display:flex;align-items:center;gap:14px;">' +
+        '<span style="font-size:20px;">👆</span>' +
+        '<div><div style="font-weight:600;font-size:15px;color:#111b21;">Biometric App Lock</div><div style="font-size:12px;color:#667781;">Fingerprint / Face ID security</div></div>' +
+      '</div>' +
+      '<span id="bio-status-pill" style="background:' + (isOn ? '#25D366' : '#e2e8f0') + ';color:' + (isOn ? '#fff' : '#111b21') + ';padding:4px 12px;border-radius:12px;font-size:12px;font-weight:700;">' + (isOn ? 'ON' : 'OFF') + '</span>';
+
+    row.onclick = async function(e) {
+      e.stopPropagation();
+      var cur = localStorage.getItem(bioKey) === '1';
+      if (!cur) {
+        if (!window.PublicKeyCredential) {
+          localStorage.setItem(bioKey, '1');
+          alert('✅ Biometric / App Lock ON ho gaya!');
+        } else {
+          try {
+            await navigator.credentials.create({
+              publicKey: {
+                challenge: new Uint8Array(16),
+                rp: { name: 'Whatsup Security' },
+                user: { id: new Uint8Array(16), name: meUser, displayName: meUser },
+                pubKeyCredParams: [{ type: 'public-key', alg: -7 }],
+                authenticatorSelection: { authenticatorAttachment: 'platform', userVerification: 'required' },
+                timeout: 30000
+              }
+            });
+            localStorage.setItem(bioKey, '1');
+            alert('✅ Fingerprint / Face ID Lock ON ho gaya!');
+          } catch (err) {
+            alert('❌ Biometric verify nahi ho saka.');
+          }
+        }
+      } else {
+        localStorage.removeItem(bioKey);
+        alert('Biometric Lock OFF kar diya gaya.');
+      }
+      var pill = document.getElementById('bio-status-pill');
+      var nowOn = localStorage.getItem(bioKey) === '1';
+      if (pill) {
+        pill.innerText = nowOn ? 'ON' : 'OFF';
+        pill.style.background = nowOn ? '#25D366' : '#e2e8f0';
+        pill.style.color = nowOn ? '#fff' : '#111b21';
+      }
+    };
+
+    if (anchor && anchor.nextSibling) parentList.insertBefore(row, anchor.nextSibling);
+    else parentList.appendChild(row);
+  }
+  setInterval(injectBioSetting, 600);
+
+  // 2. Agar Biometric Lock ON hai toh Sign In / App khulte hi Lock Screen dikhayein
+  if (localStorage.getItem(bioKey) === '1' && !sessionStorage.getItem('bio_unlocked_' + meUser)) {
+    var lockScreen = document.createElement('div');
+    lockScreen.id = 'bio-lock-screen';
+    lockScreen.style.cssText = 'position:fixed;inset:0;background:#075E54;color:#fff;z-index:9999999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;font-family:sans-serif;text-align:center;padding:20px;';
+    lockScreen.innerHTML =
+      '<div style="font-size:52px;">🔒</div>' +
+      '<h2 style="margin:0;">Whatsup Locked</h2>' +
+      '<p style="margin:0;opacity:0.85;font-size:14px;">Fingerprint ya Face ID se unlock karein</p>' +
+      '<button type="button" id="unlock-bio-btn" style="background:#25D366;color:#fff;border:none;padding:12px 24px;border-radius:24px;font-size:15px;font-weight:700;cursor:pointer;">👆 Unlock with Biometric</button>';
+    document.body.appendChild(lockScreen);
+
+    document.getElementById('unlock-bio-btn').onclick = async function() {
+      if (!window.PublicKeyCredential) {
+        sessionStorage.setItem('bio_unlocked_' + meUser, '1');
+        lockScreen.remove();
+        return;
+      }
+      try {
+        await navigator.credentials.get({
+          publicKey: {
+            challenge: new Uint8Array(16),
+            userVerification: 'required',
+            timeout: 30000
+          }
+        });
+        sessionStorage.setItem('bio_unlocked_' + meUser, '1');
+        lockScreen.remove();
+      } catch (e) {
+        alert('❌ Verification fail! Dobara try karein.');
+      }
+    };
+  }
+})();
+</script>
 </body>
 </html>
