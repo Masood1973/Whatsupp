@@ -730,5 +730,29 @@ def asset_links():
         "sha256_cert_fingerprints": ["3F:D7:E4:94:36:D0:3B:66:FA:3C:BC:E6:1C:69:12:BF:47:9A:43:21:7F:E9:63:85:DD:75:EA:E2:18:B4:C5:47"]
       }
     }]""", 200, {"Content-Type": "application/json"}
+@app.route("/api/e2e_key", methods=["GET", "POST"])
+def e2e_key_api():
+    if "user" not in session:
+        return jsonify({"error": "unauthorized"}), 401
+    me = session["user"]
+    with get_db() as conn:
+        with conn.cursor() as cur:
+            cur.execute("CREATE TABLE IF NOT EXISTS user_e2e_keys (username TEXT PRIMARY KEY, pub_key TEXT NOT NULL)")
+            if request.method == "POST":
+                pk = (request.json or {}).get("pub_key", "")
+                if pk:
+                    cur.execute(
+                        "INSERT INTO user_e2e_keys (username, pub_key) VALUES (%s, %s) ON CONFLICT (username) DO UPDATE SET pub_key = EXCLUDED.pub_key",
+                        (me, pk)
+                    )
+                conn.commit()
+                return jsonify({"ok": 1})
+            target = request.args.get("user", "")
+            cur.execute("SELECT pub_key FROM user_e2e_keys WHERE username = %s", (target,))
+            row = cur.fetchone()
+            conn.commit()
+            if not row:
+                return jsonify({"pub_key": ""})
+            return jsonify({"pub_key": row["pub_key"] if isinstance(row, dict) else row[0]})
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=5000)
