@@ -5771,5 +5771,95 @@ window.WA_LANG = (function() {
   }, true);
 })();
 </script>
+<script>
+// Complete App-Wide Dictionary Patch (Translates Remaining Settings, Modals & Placeholders)
+(function() {
+  var extraDict = {
+    ur: {
+      'Account': 'اکاؤنٹ', 'Security notifications, change number': 'سیکیورٹی اطلاعات، نمبر تبدیل کریں',
+      'Privacy': 'پرائیویسی', 'Block contacts, disappearing messages': 'بلاک رابطے، غائب ہونے والے پیغامات',
+      'Blocked accounts': 'بلاک اکاؤنٹس',
+      'Biometric App Lock': 'بایومیٹرک ایپ لاک', 'Fingerprint / Face ID + PIN': 'فنگر پرنٹ / فیس آئی ڈی + پن',
+      'Avatar': 'اوتار', 'Create, edit, profile photo': 'بنائیں، ترمیم کریں، پروفائل تصویر',
+      'Lists': 'فہرستیں', 'Manage people and groups': 'لوگوں اور گروپس کا نظم کریں',
+      'Notifications': 'اطلاعات', 'Message, group & call tones': 'پیغام، گروپ اور کال کی آوازیں',
+      'Custom Ringtones & Tones': 'کسٹم رنگ ٹونز اور آوازیں', 'Message tone, Call ringtone & MP3 upload': 'میسج ٹون، کال رنگ ٹون اور MP3 اپ لوڈ',
+      'Storage and data': 'اسٹوریج اور ڈیٹا', 'Network usage, auto-download': 'نیٹ ورک کا استعمال، آٹو ڈاؤن لوڈ',
+      'App language': 'ایپ کی زبان', 'English (device\'s language)': 'اردو (منتخب زبان)',
+      'Help': 'مدد', 'Help center, contact us, privacy policy': 'ہیلپ سینٹر، ہم سے رابطہ کریں، پرائیویسی پالیسی',
+      'Invite a friend': 'دوست کو مدعو کریں',
+      'Search': 'تلاش کریں', 'Search...': 'تلاش کریں...', 'Type a message': 'پیغام لکھیں', 'Message': 'پیغام',
+      'Profile': 'پروفائل', 'Name': 'نام', 'About': 'تعارف', 'Save': 'محفوظ کریں', 'Cancel': 'منسوخ کریں', 'Delete': 'حذف کریں', 'Clear chat': 'چیٹ صاف کریں', 'Block': 'بلاک کریں', 'Unblock': 'ان بلاک کریں'
+    },
+    ar: {
+      'Account': 'الحساب', 'Security notifications, change number': 'إشعارات الأمان، تغيير الرقم',
+      'Privacy': 'الخصوصية', 'Block contacts, disappearing messages': 'جهات الاتصال المحظورة، الرسائل ذاتية الاختفاء',
+      'Blocked accounts': 'الحسابات المحظورة',
+      'Biometric App Lock': 'قفل التطبيق بالبصمة', 'Fingerprint / Face ID + PIN': 'بصمة الإصبع / الوجه + رمز PIN',
+      'Notifications': 'الإشعارات', 'Message, group & call tones': 'نغمات الرسائل والمجموعات والمكالمات',
+      'Custom Ringtones & Tones': 'نغمات الرنين المخصصة', 'Message tone, Call ringtone & MP3 upload': 'نغمة الرسائل والمكالمات وتحميل MP3',
+      'Storage and data': 'التخزين والبيانات', 'Network usage, auto-download': 'استخدام الشبكة، التنزيل التلقائي',
+      'App language': 'لغة التطبيق',
+      'Help': 'المساعدة', 'Help center, contact us, privacy policy': 'مركز المساعدة، اتصل بنا، سياسة الخصوصية',
+      'Invite a friend': 'دعوة صديق',
+      'Search': 'بحث', 'Search...': 'بحث...', 'Type a message': 'اكتب رسالة', 'Message': 'رسالة',
+      'Profile': 'الملف الشخصي', 'Name': 'الاسم', 'About': 'الأخبار', 'Save': 'حفظ', 'Cancel': 'إلغاء', 'Delete': 'حذف', 'Clear chat': 'مسح الدردشة', 'Block': 'حظر', 'Unblock': 'إلغاء الحظر'
+    },
+    hi: {
+      'Account': 'अकाउंट', 'Security notifications, change number': 'सुरक्षा सूचनाएं, नंबर बदलें',
+      'Privacy': 'प्राइवेसी', 'Block contacts, disappearing messages': 'ब्लॉक कॉन्टैक्ट्स, गायब होने वाले मैसेज',
+      'Blocked accounts': 'ब्लॉक किए गए अकाउंट',
+      'Biometric App Lock': 'बायोमेट्रिक ऐप लॉक', 'Fingerprint / Face ID + PIN': 'फिंगरप्रिंट / फेस आईडी + पिन',
+      'Notifications': 'नोटिफिकेशन', 'Message, group & call tones': 'मैसेज, ग्रुप और कॉल टोन',
+      'Custom Ringtones & Tones': 'कस्टम रिंगटोन और टोन', 'Message tone, Call ringtone & MP3 upload': 'मैसेज टोन, कॉल रिंगटोन और MP3 अपलोड',
+      'Storage and data': 'स्टोरेज और डेटा', 'Network usage, auto-download': 'नेटवर्क उपयोग, ऑटो-डाउनलोड',
+      'App language': 'ऐप की भाषा',
+      'Help': 'मदद', 'Help center, contact us, privacy policy': 'सहायता केंद्र, संपर्क करें, गोपनीयता नीति',
+      'Invite a friend': 'दोस्त को आमंत्रित करें',
+      'Search': 'खोजें', 'Search...': 'खोजें...', 'Type a message': 'मैसेज लिखें', 'Message': 'मैसेज',
+      'Profile': 'प्रोफ़ाइल', 'Name': 'नाम', 'About': 'परिचय', 'Save': 'सहेजें', 'Cancel': 'रद्द करें', 'Delete': 'हटाएं', 'Clear chat': 'चैट साफ़ करें', 'Block': 'ब्लॉक करें', 'Unblock': 'अनब्लॉक करें'
+    }
+  };
+
+  setInterval(function() {
+    var code = localStorage.getItem('wa_ui_lang') || 'en';
+    var map = extraDict[code];
+
+    // Translate all text nodes
+    var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null, false);
+    var node;
+    while ((node = walker.nextNode())) {
+      var p = node.parentElement;
+      if (!p) continue;
+      var orig = p.getAttribute('data-orig-ext');
+      var cur = node.nodeValue.trim();
+      if (!orig && cur) {
+        p.setAttribute('data-orig-ext', cur);
+        orig = cur;
+      }
+      if (!orig) continue;
+      if (code === 'en' || !map) {
+        if (cur !== orig && extraDict.ur[orig]) node.nodeValue = node.nodeValue.replace(cur, orig);
+      } else if (map[orig] && cur !== map[orig]) {
+        node.nodeValue = node.nodeValue.replace(cur, map[orig]);
+      }
+    }
+
+    // Translate input placeholders (Search, Type a message, etc.)
+    document.querySelectorAll('input[placeholder]').forEach(function(inp) {
+      var origPh = inp.getAttribute('data-orig-ph');
+      if (!origPh) {
+        inp.setAttribute('data-orig-ph', inp.placeholder);
+        origPh = inp.placeholder;
+      }
+      if (code === 'en' || !map) {
+        inp.placeholder = origPh;
+      } else if (map[origPh]) {
+        inp.placeholder = map[origPh];
+      }
+    });
+  }, 450);
+})();
+</script>
 <body>
 </html>
