@@ -5099,5 +5099,22 @@ if (sig.id) window._seenSigIds[sig.id] = true;
   }, 1200);
 })();
 </script>
+<script>
+// Instant 0-Delay Call Trigger (Bina ICE Gathering Wait Kiye)
+(function() {
+  var origStart = window.startCall;
+  window.startCall = function(peer, kind) {
+    var target = peer || (typeof active !== 'undefined' ? active : '');
+    if (target) {
+      fetch('/api/call', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ to: target, type: 'offer', data: JSON.stringify({ instant: true, kind: kind || 'audio' }) })
+      }).catch(function(){});
+    }
+    if (typeof origStart === 'function') return origStart.apply(this, arguments);
+  };
+})();
+</script>
 </body>
 </html>
