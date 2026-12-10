@@ -615,6 +615,18 @@ def handle_contact_request():
                 cur.execute("UPDATE contact_requests SET status='rejected' WHERE sender=%s AND receiver=%s", (sender, me))
         conn.commit()
     return jsonify({"ok": 1})
+def find_user_table(cur):
+    cur.execute("""
+        SELECT table_name FROM information_schema.columns
+        WHERE table_schema = 'public' AND column_name IN ('username', 'password')
+        GROUP BY table_name HAVING COUNT(DISTINCT column_name) = 2
+        LIMIT 1
+    """)
+    res = cur.fetchone()
+    if not res:
+        return "users"
+    return res["table_name"] if isinstance(res, dict) else res[0]
+
 @app.route("/send_fp_otp", methods=["POST"])
 def send_fp_otp():
     import random
@@ -625,7 +637,8 @@ def send_fp_otp():
     try:
         with get_db() as conn:
             with conn.cursor() as cur:
-                cur.execute("SELECT * FROM users WHERE username = %s", (uname,))
+                tbl = find_user_table(cur)
+                cur.execute(f"SELECT * FROM {tbl} WHERE username = %s", (uname,))
                 row = cur.fetchone()
                 if not row:
                     return jsonify({"ok": False, "msg": "❌ Yeh username maujood nahi hai."})
@@ -640,7 +653,8 @@ def send_fp_otp():
                         pass
                 return jsonify({"ok": True, "msg": "✅ Aap ka Reset OTP hai: " + otp})
     except Exception as e:
-        return jsonify({"ok": False, "msg": "❌ Server error: " + str(e)})
+        return jsonify({"ok": False, "msg": "❌ Error: " + str(e)})
+
 @app.route("/reset_password", methods=["POST"])
 def reset_password():
     d = request.json or {}
@@ -655,13 +669,17 @@ def reset_password():
     if saved_otp and otp != saved_otp:
         return jsonify({"ok": False, "msg": "❌ Ghalat OTP! Dobara check karein."}), 400
 
-    with get_db() as conn:
-        with conn.cursor() as cur:
-            cur.execute("SELECT 1 FROM users WHERE username = %s", (uname,))
-            if not cur.fetchone():
-                return jsonify({"ok": False, "msg": "❌ Yeh username maujood nahi hai."}), 404
-            cur.execute("UPDATE users SET password = %s WHERE username = %s", (new_pw, uname))
-        conn.commit()
-    return jsonify({"ok": True, "msg": "✅ Password tabdeel ho gaya! Ab Sign In karein."})
+    try:
+        with get_db() as conn:
+            with conn.cursor() as cur:
+                tbl = find_user_table(cur)
+                cur.execute(f"SELECT 1 FROM {tbl} WHERE username = %s", (uname,))
+                if not cur.fetchone():
+                    return jsonify({"ok": False, "msg": "❌ Yeh username maujood nahi hai."}), 404
+                cur.execute(f"UPDATE {tbl} SET password = %s WHERE username = %s", (new_pw, uname))
+            conn.commit()
+        return jsonify({"ok": True, "msg": "✅ Password tabdeel ho gaya! Ab Sign In karein."})
+    except Exception as e:
+        return jsonify({"ok": False, "msg": "❌ Error: " + str(e)}), 500
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=5000)
