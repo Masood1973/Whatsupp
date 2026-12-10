@@ -5037,6 +5037,9 @@ setInterval(function() {
 
         rows.forEach(function(sig) {
           if (!sig || !sig.type) return;
+window._seenSigIds = window._seenSigIds || {};
+if (sig.id && window._seenSigIds[sig.id]) return;
+if (sig.id) window._seenSigIds[sig.id] = true;
 
           // 1. Incoming Offer (Audio ya Video Call)
           if (sig.type === 'offer') {
