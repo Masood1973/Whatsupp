@@ -678,5 +678,50 @@ def reset_password():
         return jsonify({"ok": True, "msg": "✅ Password tabdeel ho gaya! Ab naye password se Sign In karein."})
     except Exception as e:
         return jsonify({"ok": False, "msg": "❌ Error: " + str(e)}), 500
+@app.route("/manifest.json")
+def pwa_manifest():
+    return jsonify({
+        "name": "Whatsup",
+        "short_name": "Whatsup",
+        "start_url": "/",
+        "display": "standalone",
+        "background_color": "#075E54",
+        "theme_color": "#075E54",
+        "orientation": "portrait",
+        "icons": [
+            {"src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable"},
+            {"src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}
+        ]
+    })
+
+@app.route("/sw.js")
+def pwa_sw():
+    js = """
+    self.addEventListener('install', e => self.skipWaiting());
+    self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
+    self.addEventListener('fetch', e => {
+      if (e.request.method !== 'GET') return;
+      e.respondWith(fetch(e.request).catch(() => caches.match(e.request)));
+    });
+    """
+    return js, 200, {"Content-Type": "application/javascript"}
+
+def make_solid_png(size):
+    import zlib, struct
+    w = h = size
+    row = b'\x00' + (b'\x25\xd3\x66\xff' * w)
+    raw = row * h
+    def chunk(tag, data):
+        return struct.pack("!I", len(data)) + tag + data + struct.pack("!I", zlib.crc32(tag + data) & 0xffffffff)
+    ihdr = struct.pack("!IIBBBBB", w, h, 8, 6, 0, 0, 0)
+    return b'\x89PNG\r\n\x1a\n' + chunk(b'IHDR', ihdr) + chunk(b'IDAT', zlib.compress(raw, 9)) + chunk(b'IEND', b'')
+
+@app.route("/icon-192.png")
+def pwa_icon_192():
+    return make_solid_png(192), 200, {"Content-Type": "image/png"}
+
+@app.route("/icon-512.png")
+def pwa_icon_512():
+    return make_solid_png(512), 200, {"Content-Type": "image/png"}
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=5000)
