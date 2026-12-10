@@ -5027,45 +5027,73 @@ setInterval(function() {
 })();
 </script>
 <script>
-// Live Incoming Call Signal Poller (Receiver Screen Par Call Pop-up & Ring Kholein)
+// Exact Array-Compatible Call Signal Poller (Matches Your app.py List Response)
 (function() {
-  var lastOfferStr = '';
-
   setInterval(function() {
     fetch('/api/call')
-      .then(function(r) { return r.ok ? r.json() : null; })
-      .then(function(sig) {
-        if (!sig || !sig.type) return;
+      .then(function(r) { return r.ok ? r.json() : []; })
+      .then(function(rows) {
+        if (!Array.isArray(rows) || rows.length === 0) return;
 
-        // 1. Incoming Call Offer aaye toh receiver ki screen par Call Box kholein
-        if (sig.type === 'offer' && sig.data && sig.data !== lastOfferStr) {
-          lastOfferStr = sig.data;
-          window._incOffer = sig.data;
-          window._incKind = sig.kind || 'audio';
-          if (typeof callPeer !== 'undefined') callPeer = sig.from || sig.sender || '';
-          window.callPeer = sig.from || sig.sender || '';
+        rows.forEach(function(sig) {
+          if (!sig || !sig.type) return;
 
-          var box = document.getElementById('call-box');
-          var peerEl = document.getElementById('call-peer');
-          var statEl = document.getElementById('call-stat');
-          var accBtn = document.getElementById('acc-btn');
+          // 1. Incoming Offer (Audio ya Video Call)
+          if (sig.type === 'offer') {
+            var kind = 'audio';
+            try {
+              var parsed = JSON.parse(sig.data || '{}');
+              if (parsed.sdp && parsed.sdp.includes('m=video')) kind = 'video';
+            } catch (e) {}
 
-          if (box) box.style.setProperty('display', 'flex', 'important');
-          if (peerEl) peerEl.innerText = window.callPeer || 'Incoming Caller';
-          if (statEl) statEl.innerText = 'Incoming ' + (window._incKind === 'video' ? 'Video' : 'Audio') + ' Call...';
-          if (accBtn) accBtn.style.setProperty('display', 'inline-block', 'important');
-        }
+            window._incOffer = sig.data;
+            window._incKind = kind;
+            if (typeof callPeer !== 'undefined') callPeer = sig.sender;
+            window.callPeer = sig.sender;
 
-        // 2. Call Cut / Reject ho jaye toh screen band karein
-        if (sig.type === 'end' || sig.type === 'reject') {
-          lastOfferStr = '';
-          var box2 = document.getElementById('call-box');
-          if (box2) box2.style.display = 'none';
-          if (typeof endCall === 'function') try { endCall(true); } catch (e) {}
-        }
+            var box = document.getElementById('call-box');
+            var peerEl = document.getElementById('call-peer');
+            var statEl = document.getElementById('call-stat');
+            var accBtn = document.getElementById('acc-btn');
+
+            if (box) box.style.setProperty('display', 'flex', 'important');
+            if (peerEl) peerEl.innerText = sig.sender || 'Incoming Caller';
+            if (statEl) statEl.innerText = 'Incoming ' + (kind === 'video' ? 'Video' : 'Audio') + ' Call...';
+            if (accBtn) accBtn.style.setProperty('display', 'inline-block', 'important');
+          }
+
+          // 2. Caller ne Call Receive (Answer) ki
+          else if (sig.type === 'answer') {
+            var statEl2 = document.getElementById('call-stat');
+            if (statEl2) statEl2.innerText = 'Connected';
+            if (typeof pc !== 'undefined' && pc && sig.data) {
+              pc.setRemoteDescription(new RTCSessionDescription(JSON.parse(sig.data))).catch(function(){});
+            }
+          }
+
+          // 3. ICE Candidate (Audio/Video Stream Connect)
+          else if (sig.type === 'ice' && sig.data) {
+            var cand = null;
+            try { cand = new RTCIceCandidate(JSON.parse(sig.data)); } catch (e) {}
+            if (cand) {
+              if (typeof pc !== 'undefined' && pc && pc.remoteDescription) {
+                pc.addIceCandidate(cand).catch(function(){});
+              } else if (typeof pendingIce !== 'undefined' && Array.isArray(pendingIce)) {
+                pendingIce.push(cand);
+              }
+            }
+          }
+
+          // 4. Call End / Reject
+          else if (sig.type === 'end' || sig.type === 'reject') {
+            var box2 = document.getElementById('call-box');
+            if (box2) box2.style.display = 'none';
+            if (typeof endCall === 'function') try { endCall(true); } catch (e) {}
+          }
+        });
       })
       .catch(function() {});
-  }, 1500);
+  }, 1200);
 })();
 </script>
 </body>
