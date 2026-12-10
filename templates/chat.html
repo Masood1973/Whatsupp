@@ -4102,5 +4102,41 @@ document.body.style.width = '100%';
     transform: translateX(-50%) !important;
   }
 </style>
+<style>
+  #fp-links-box, #fp-modal, a[id="fp-open-link"] { display: none !important; }
+  html, body {
+    margin: 0 !important;
+    padding: 0 !important;
+    width: 100% !important;
+    max-width: 100vw !important;
+    overflow-x: hidden !important;
+    background: #d1d7db !important;
+    display: block !important;
+  }
+  body > div:first-of-type {
+    width: 100% !important;
+    max-width: 480px !important;
+    margin: 0 auto !important;
+    min-height: 100vh !important;
+    background: #efeae2 !important;
+    position: relative !important;
+  }
+  .bottom-nav, nav, [style*="bottom: 0"], [style*="bottom:0"] {
+    width: 100% !important;
+    max-width: 480px !important;
+    left: 50% !important;
+    transform: translateX(-50%) !important;
+  }
+</style>
+<script>
+  function cleanChatLayout() {
+    document.querySelectorAll('#fp-links-box, #fp-modal').forEach(function(el) { el.remove(); });
+    Array.from(document.querySelectorAll('body > div')).forEach(function(div) {
+      if (div.innerText && div.innerText.includes('Forgot Password?')) div.remove();
+    });
+  }
+  cleanChatLayout();
+  setInterval(cleanChatLayout, 400);
+</script>
 </body>
 </html>
