@@ -3988,5 +3988,146 @@ applyChatWallpaper();
   }
 })();
 </script>
+<script>
+// Direct Forgot Password & "Already have an account? Sign In" on Login Card
+(function() {
+  function attachLoginExtras() {
+    if (document.getElementById('fp-links-box')) return;
+    // "Verify & Sign In" button ka parent white card pakrein
+    var btns = Array.from(document.querySelectorAll('button'));
+    var verifyBtn = btns.find(function(b) { return b.innerText.includes('Verify') || b.innerText.includes('Sign'); });
+    var card = verifyBtn ? verifyBtn.parentElement : document.body;
+
+    var linksBox = document.createElement('div');
+    linksBox.id = 'fp-links-box';
+    linksBox.style.cssText = 'margin-top:16px;text-align:center;font-size:14px;display:flex;flex-direction:column;gap:10px;font-family:sans-serif;';
+    linksBox.innerHTML =
+      '<a href="javascript:void(0)" id="fp-open-link" style="color:#075E54;font-weight:700;text-decoration:none;">🔑 Forgot Password?</a>' +
+      '<div style="color:#54656f;">Already have an account? <a href="javascript:void(0)" id="switch-signin-link" style="color:#25D366;font-weight:700;text-decoration:none;">Sign In</a></div>';
+    card.appendChild(linksBox);
+
+    document.getElementById('switch-signin-link').onclick = function() {
+      var allEls = Array.from(document.querySelectorAll('div, button, span, a'));
+      var signInTab = allEls.find(function(el) { return el.children.length === 0 && el.innerText.trim() === 'Sign In'; });
+      if (signInTab) signInTab.click();
+      var firstInp = document.querySelector('input');
+      if (firstInp) firstInp.focus();
+    };
+
+    var modal = document.createElement('div');
+    modal.id = 'fp-modal';
+    modal.style.cssText = 'display:none;position:fixed;inset:0;background:rgba(0,0,0,0.6);z-index:999999;align-items:center;justify-content:center;padding:16px;font-family:sans-serif;';
+    modal.innerHTML =
+      '<div style="background:#fff;width:100%;max-width:350px;border-radius:16px;padding:20px;box-shadow:0 10px 30px rgba(0,0,0,0.3);">' +
+        '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">' +
+          '<h3 style="margin:0;color:#075E54;font-size:18px;">🔑 Reset Password</h3>' +
+          '<span id="fp-close" style="cursor:pointer;font-size:20px;color:#8696a0;">✕</span>' +
+        '</div>' +
+        '<input id="fp-user" placeholder="1. Enter User name" style="width:100%;padding:10px;border:1px solid #ddd;border-radius:10px;margin-bottom:8px;box-sizing:border-box;">' +
+        '<button type="button" id="fp-send-otp" style="width:100%;padding:10px;background:#0d7a72;color:#fff;border:none;border-radius:10px;font-weight:700;margin-bottom:8px;cursor:pointer;">Send OTP</button>' +
+        '<input id="fp-otp" placeholder="2. Enter OTP" style="width:100%;padding:10px;border:1px solid #ddd;border-radius:10px;margin-bottom:8px;box-sizing:border-box;">' +
+        '<input id="fp-new-pw" type="password" placeholder="3. New Password" style="width:100%;padding:10px;border:1px solid #ddd;border-radius:10px;margin-bottom:12px;box-sizing:border-box;">' +
+        '<button type="button" id="fp-submit" style="width:100%;padding:11px;background:#25D366;color:#fff;border:none;border-radius:10px;font-weight:700;cursor:pointer;">Update Password</button>' +
+      '</div>';
+    document.body.appendChild(modal);
+
+    document.getElementById('fp-open-link').onclick = function() { modal.style.display = 'flex'; };
+    document.getElementById('fp-close').onclick = function() { modal.style.display = 'none'; };
+
+    document.getElementById('fp-send-otp').onclick = function() {
+      var u = document.getElementById('fp-user').value.trim();
+      if (!u) return alert('Pehle User name likhein');
+      var mainUserInp = document.querySelector('input');
+      if (mainUserInp) mainUserInp.value = u;
+      var mainOtpBtn = Array.from(document.querySelectorAll('button')).find(function(b) { return b.innerText.includes('Send OTP'); });
+      if (mainOtpBtn) mainOtpBtn.click();
+    };
+
+    document.getElementById('fp-submit').onclick = function() {
+      var u = document.getElementById('fp-user').value.trim();
+      var otp = document.getElementById('fp-otp').value.trim();
+      var npw = document.getElementById('fp-new-pw').value.trim();
+      fetch('/reset_password', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username: u, otp: otp, new_password: npw })
+      }).then(function(r) { return r.json(); }).then(function(res) {
+        alert(res.msg);
+        if (res.ok) modal.style.display = 'none';
+      });
+    };
+  }
+  attachLoginExtras();
+  setTimeout(attachLoginExtras, 500);
+})();
+</script>
+<script>
+// Biometric App Lock directly inside Main Settings List
+(function() {
+  var meUser = (typeof ME !== 'undefined' && ME) ? ME : (document.querySelector('.logo')?.innerText.trim() || '');
+  var bioKey = 'bio_lock_' + meUser;
+
+  setInterval(function() {
+    var sb = document.getElementById('settings-box');
+    if (!sb || document.getElementById('main-bio-row')) return;
+
+    // Settings mein Privacy ya App language ke neeche Biometric Row add karein
+    var items = Array.from(sb.querySelectorAll('div'));
+    var anchor = items.find(function(el) { return el.innerText && el.innerText.includes('Privacy'); });
+    var parentList = anchor ? anchor.parentElement : sb;
+
+    var row = document.createElement('div');
+    row.id = 'main-bio-row';
+    row.style.cssText = 'display:flex;justify-content:space-between;align-items:center;padding:14px 16px;border-bottom:1px solid #f0f2f5;cursor:pointer;background:#fff;';
+    var isOn = localStorage.getItem(bioKey) === '1';
+    row.innerHTML =
+      '<div style="display:flex;align-items:center;gap:14px;">' +
+        '<span style="font-size:20px;">👆</span>' +
+        '<div><div style="font-weight:600;font-size:15px;color:#111b21;">Biometric App Lock</div><div style="font-size:12px;color:#667781;">Fingerprint / Face ID security</div></div>' +
+      '</div>' +
+      '<span id="bio-status-pill" style="background:' + (isOn ? '#25D366' : '#e2e8f0') + ';color:' + (isOn ? '#fff' : '#111b21') + ';padding:4px 12px;border-radius:12px;font-size:12px;font-weight:700;">' + (isOn ? 'ON' : 'OFF') + '</span>';
+
+    row.onclick = async function() {
+      var cur = localStorage.getItem(bioKey) === '1';
+      if (!cur) {
+        if (!window.PublicKeyCredential) {
+          localStorage.setItem(bioKey, '1');
+          alert('✅ Biometric / Screen Lock ON ho gaya!');
+        } else {
+          try {
+            await navigator.credentials.create({
+              publicKey: {
+                challenge: new Uint8Array(16),
+                rp: { name: 'Whatsup Security' },
+                user: { id: new Uint8Array(16), name: meUser, displayName: meUser },
+                pubKeyCredParams: [{ type: 'public-key', alg: -7 }],
+                authenticatorSelection: { authenticatorAttachment: 'platform', userVerification: 'required' },
+                timeout: 30000
+              }
+            });
+            localStorage.setItem(bioKey, '1');
+            alert('✅ Fingerprint / Face ID Lock ON ho gaya!');
+          } catch (e) {
+            alert('❌ Biometric verify nahi ho saka.');
+          }
+        }
+      } else {
+        localStorage.removeItem(bioKey);
+        alert('Biometric Lock OFF kar diya gaya.');
+      }
+      var pill = document.getElementById('bio-status-pill');
+      var nowOn = localStorage.getItem(bioKey) === '1';
+      if (pill) {
+        pill.innerText = nowOn ? 'ON' : 'OFF';
+        pill.style.background = nowOn ? '#25D366' : '#e2e8f0';
+        pill.style.color = nowOn ? '#fff' : '#111b21';
+      }
+    };
+
+    if (anchor && anchor.nextSibling) parentList.insertBefore(row, anchor.nextSibling);
+    else parentList.appendChild(row);
+  }, 600);
+})();
+</script>
 </body>
 </html>
