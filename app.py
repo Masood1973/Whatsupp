@@ -627,10 +627,8 @@ def find_user_table_and_pw_col(cur):
     if isinstance(res, dict):
         return res["table_name"], res["column_name"]
     return res[0], res[1]
-
 @app.route("/send_fp_otp", methods=["POST"])
 def send_fp_otp():
-    import random
     d = request.json or {}
     uname = (d.get("username") or "").strip()
     if not uname:
@@ -643,19 +641,13 @@ def send_fp_otp():
                 row = cur.fetchone()
                 if not row:
                     return jsonify({"ok": False, "msg": "❌ Yeh username maujood nahi hai."})
-                otp = str(random.randint(100000, 999999))
-                session["otp"] = otp
-                email_val = row.get("email") if isinstance(row, dict) else None
-                if email_val:
-                    try:
-                        send_otp_email(email_val, otp)
-                        return jsonify({"ok": True, "msg": "✅ OTP aap ke email (" + email_val + ") par bhej diya gaya hai!"})
-                    except Exception:
-                        pass
-                return jsonify({"ok": True, "msg": "✅ Aap ka Reset OTP hai: " + otp})
+                email_val = row.get("email") if isinstance(row, dict) else ""
+                if not email_val:
+                    return jsonify({"ok": False, "msg": "❌ Is account ke saath koi email registered nahi hai."})
+                status_msg = send_otp(email_val)
+                return jsonify({"ok": True, "msg": "✅ " + status_msg})
     except Exception as e:
         return jsonify({"ok": False, "msg": "❌ Error: " + str(e)})
-
 @app.route("/reset_password", methods=["POST"])
 def reset_password():
     from werkzeug.security import generate_password_hash
