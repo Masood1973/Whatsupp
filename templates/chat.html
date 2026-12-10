@@ -5582,36 +5582,25 @@ window.WA_BC = (function() {
 })();
 </script>
 <script>
-// Add Icons to ALL 9 Items in Side Menu (#top-menu)
+// Stop Menu Flickering Instantly & Lock Static Icons
 (function() {
-  var iconMap = {
-    'new group': '👥',
-    'new community': '🌐',
-    'broadcast lists': '📢',
-    'linked devices': '💻',
-    'starred': '⭐',
-    'read all': '✅',
-    'events': '📅',
-    'settings': '⚙️',
-    'logout': '🚪'
-  };
-
-  setInterval(function() {
+  var tm = document.getElementById('top-menu');
+  if (!tm) return;
+  tm.innerHTML =
+    '<div class="menu-item" onclick="menuAction(\'New group\')">👥 New group</div>' +
+    '<div class="menu-item" onclick="menuAction(\'New community\')">🌐 New community</div>' +
+    '<div class="menu-item" onclick="menuAction(\'Broadcast lists\')">📢 Broadcast lists</div>' +
+    '<div class="menu-item" onclick="menuAction(\'Linked devices\')">💻 Linked devices</div>' +
+    '<div class="menu-item" onclick="menuAction(\'Starred\')">⭐ Starred</div>' +
+    '<div class="menu-item" onclick="menuAction(\'Read all\')">✅ Read all</div>' +
+    '<div class="menu-item" onclick="menuAction(\'Events\')">📅 Events</div>' +
+    '<div class="menu-item" onclick="menuAction(\'Settings\')">⚙️ Settings</div>' +
+    '<a class="menu-item" href="/logout" style="color:#ef4444">🚪 Logout</a>';
+  new MutationObserver(function(muts, obs) {
+    obs.disconnect();
     var extra = document.getElementById('menu-new-bc');
     if (extra) extra.remove();
-
-    var tm = document.getElementById('top-menu');
-    if (!tm) return;
-    tm.querySelectorAll('.menu-item').forEach(function(item) {
-      var raw = (item.textContent || '').trim();
-      var lower = raw.toLowerCase();
-      Object.keys(iconMap).forEach(function(k) {
-        if (lower === k) {
-          item.textContent = iconMap[k] + ' ' + raw;
-        }
-      });
-    });
-  }, 300);
+  }).observe(tm, { childList: true, subtree: true, characterData: true });
 })();
 </script>
 </body>
