@@ -723,5 +723,15 @@ def pwa_icon_192():
 @app.route("/icon-512.png")
 def pwa_icon_512():
     return make_solid_png(512), 200, {"Content-Type": "image/png"}
+@app.route("/.well-known/assetlinks.json")
+def asset_links():
+    return """[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "com.onrender.whatsup_udah.twa",
+        "sha256_cert_fingerprints": ["3F:D7:E4:94:36:D0:3B:66:FA:3C:BC:E6:1C:69:12:BF:47:9A:43:21:7F:E9:63:85:DD:75:EA:E2:18:B4:C5:47"]
+      }
+    }]""", 200, {"Content-Type": "application/json"}
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=5000)
