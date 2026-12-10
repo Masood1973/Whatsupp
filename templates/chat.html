@@ -5581,5 +5581,42 @@ window.WA_BC = (function() {
   };
 })();
 </script>
+<script>
+// Add Clean Icons to Every Item in Top-Right Side Menu (⋮)
+(function() {
+  var iconMap = {
+    'new group': '👥',
+    'new broadcast': '📢',
+    'linked devices': '💻',
+    'starred': '⭐',
+    'starred messages': '⭐',
+    'settings': '⚙️',
+    'sound': '🔔',
+    'mute': '🔇',
+    'logout': '🚪',
+    'log out': '🚪'
+  };
+
+  setInterval(function() {
+    var tm = document.getElementById('top-menu');
+    if (!tm) return;
+    tm.querySelectorAll('.menu-item').forEach(function(item) {
+      if (item.getAttribute('data-icon-done')) return;
+      var raw = (item.textContent || '').trim();
+      var lower = raw.toLowerCase();
+      var matchedIcon = null;
+
+      Object.keys(iconMap).forEach(function(k) {
+        if (lower.includes(k)) matchedIcon = iconMap[k];
+      });
+
+      if (matchedIcon && !raw.startsWith(matchedIcon)) {
+        item.textContent = matchedIcon + ' ' + raw;
+      }
+      item.setAttribute('data-icon-done', '1');
+    });
+  }, 400);
+})();
+</script>
 </body>
 </html>
