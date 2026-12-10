@@ -4209,5 +4209,36 @@ document.body.style.width = '100%';
   }
 })();
 </script>
+<script>
+// Settings Menu Click & Display Unlock Fix
+(function() {
+  // 1. Pehle kisi bhi CSS tag mein jo "body > div:not(.app-wrap)" laga hai usay hata dein
+  document.querySelectorAll('style').forEach(function(st) {
+    if (st.innerHTML && st.innerHTML.includes('body > div:not(.app-wrap)')) {
+      st.remove();
+    }
+  });
+
+  // 2. Settings par click hote hi har haal mein Settings screen kholein
+  document.addEventListener('click', function(e) {
+    var el = e.target.closest('.menu-item, div, button, span, a');
+    if (!el) return;
+    var txt = (el.innerText || '').trim();
+    if (txt === 'Settings' || txt === '⚙️ Settings') {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      var tm = document.getElementById('top-menu');
+      if (tm) tm.style.display = 'none';
+
+      var sb = document.getElementById('settings-box');
+      if (sb) {
+        sb.style.cssText = 'display:flex !important;flex-direction:column;position:fixed;inset:0;margin:0 auto;width:100%;max-width:480px;height:100dvh;background:#f0f2f5;z-index:99999 !important;overflow-y:auto;';
+      } else {
+        alert('Settings box ID nahi mili—apni file mein Settings div ka code check karein.');
+      }
+    }
+  }, true);
+})();
+</script>
 </body>
 </html>
