@@ -14,7 +14,7 @@ async function menuAction(n) {
     let g = prompt('Group ka naam:');
     if (g && g.trim()) openChat('Comm: ' + g.trim());
   } else if (n === 'Read all') {
-    await sb.from('messages').update({ seen: true }).eq('receiver', ME).eq('seen', false);
+    await sbReq(`messages?receiver=eq.${encodeURIComponent(ME)}&seen=eq.false`, "PATCH", { seen: true });
     loadUsers();
     toast('✓✓ All read');
   }
@@ -25,12 +25,10 @@ function sendFile(inp) {
   if (!f || !active) return;
   let r = new FileReader();
   r.onload = async e => {
-    await sb.from('messages').insert([{
-      sender: ME,
-      receiver: active,
+    await sbReq("messages", "POST", [{
+      sender: ME, receiver: active,
       msg_type: f.type.startsWith('image/') ? 'image' : 'file',
-      file_data: e.target.result,
-      file_name: f.name
+      file_data: e.target.result, file_name: f.name
     }]);
     inp.value = '';
     loadMsgs();
@@ -50,12 +48,9 @@ async function toggleRec() {
         let b = new Blob(audioChunks, { type: 'audio/webm' });
         let r = new FileReader();
         r.onload = async e => {
-          await sb.from('messages').insert([{
-            sender: ME,
-            receiver: active,
-            msg_type: 'audio',
-            file_data: e.target.result,
-            file_name: 'voice.webm'
+          await sbReq("messages", "POST", [{
+            sender: ME, receiver: active,
+            msg_type: 'audio', file_data: e.target.result, file_name: 'voice.webm'
           }]);
           loadMsgs();
         };
@@ -66,9 +61,7 @@ async function toggleRec() {
       isRec = true;
       btn.style.background = '#ef4444';
       btn.innerText = '⏹';
-    } catch (e) {
-      alert('Mic permission allow karein!');
-    }
+    } catch (e) { alert('Mic permission allow karein!'); }
   } else {
     recorder.stop();
     isRec = false;
@@ -80,25 +73,28 @@ async function toggleRec() {
 async function clearChat() {
   if (!active || !confirm("Chat clear karein?")) return;
   if (active.startsWith("Comm: ")) {
-    await sb.from('messages').delete().eq('receiver', active);
+    await sbReq(`messages?receiver=eq.${encodeURIComponent(active)}`, "DELETE");
   } else {
-    await sb.from('messages').delete().or(`and(sender.eq.${ME},receiver.eq.${active}),and(sender.eq.${active},receiver.eq.${ME})`);
+    const u1 = encodeURIComponent(ME), u2 = encodeURIComponent(active);
+    await sbReq(`messages?or=(and(sender.eq.${u1},receiver.eq.${u2}),and(sender.eq.${u2},receiver.eq.${u1}))`, "DELETE");
   }
   lastM = -1;
   loadMsgs();
 }
 
 async function loadStatus() {
-  const { data: s } = await sb.from('statuses').select('*').order('id', { ascending: false }).limit(30);
-  document.getElementById('status-list').innerHTML = (s && s.length)
-    ? s.map(x => `<div class="user-item"><div><b>⭕ ${x.username}</b><div style="font-size:14px;margin-top:4px">${x.text}</div></div></div>`).join('')
-    : '<p style="color:#777">Koi status nahi.</p>';
+  try {
+    const s = await sbReq("statuses?order=id.desc&limit=30");
+    document.getElementById('status-list').innerHTML = (s && s.length)
+      ? s.map(x => `<div class="user-item"><div><b>⭕ ${x.username}</b><div style="font-size:14px;margin-top:4px">${x.text}</div></div></div>`).join('')
+      : '<p style="color:#777">Koi status nahi.</p>';
+  } catch (e) {}
 }
 
 async function postStatus() {
   let i = document.getElementById('st-input');
   if (!i.value.trim()) return;
-  await sb.from('statuses').insert([{ username: ME, text: i.value.trim() }]);
+  await sbReq("statuses", "POST", [{ username: ME, text: i.value.trim() }]);
   i.value = '';
   loadStatus();
 }
