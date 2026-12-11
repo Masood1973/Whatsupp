@@ -6585,5 +6585,26 @@ setInterval(function() {
   }
 }, 300);
 </script>
+<script>
+// Restore Active User's Real Display Name in Chat Header (Fixes "Chat" Overwrite Bug)
+setInterval(function() {
+  var activeUser = window.active || (typeof active !== 'undefined' ? active : '');
+  if (!activeUser) return;
+
+  var headerNameEl = document.getElementById('chat-name') || document.getElementById('peer-name') || document.querySelector('#wa-right-pane h3, #wa-right-pane .chat-title, .chat-head h3, .chat-head b');
+  if (!headerNameEl) return;
+
+  // Purane translator lock ko hatayein taake user ka naam overwrite na ho
+  headerNameEl.removeAttribute('data-wa-orig');
+
+  var curTxt = (headerNameEl.textContent || '').trim();
+  if (curTxt === 'Chat' || curTxt === 'چیٹس' || curTxt === 'الدردشات' || curTxt === 'चैट्स' || !curTxt) {
+    var list = (typeof usersData !== 'undefined' && Array.isArray(usersData)) ? usersData : [];
+    var found = list.find(function(u) { return u && u.username === activeUser; });
+    var realName = found ? (found.display_name || found.username) : activeUser.replace(/^Comm:\s*/, '');
+    headerNameEl.textContent = realName;
+  }
+}, 250);
+</script>
 <body>
 </html>
