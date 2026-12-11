@@ -9,6 +9,27 @@ app.secret_key = "whatsup_otp_secret_99"
 app.config["MAX_CONTENT_LENGTH"] = 16 * 1024 * 1024
 DATABASE_URL = os.environ.get("DATABASE_URL")
 
+import os
+
+def generate_bot_reply(user_text: str) -> str:
+    api_key = os.environ.get("GEMINI_API_KEY")
+    if api_key:
+        try:
+            from google import genai
+            client = genai.Client(api_key=api_key)
+            res = client.models.generate_content(
+                model="gemini-2.5-flash",
+                contents=f"Reply briefly and helpfully in the user's language: {user_text}",
+            )
+            if res.text:
+                return res.text.strip()
+        except Exception as exc:
+            print("AI Bot error:", exc)
+
+    q = user_text.lower()
+    if any(w in q for w in ("hi", "hello", "salam", "assalam")):
+        return "Assalam-o-Alaikum! Main Whatsup AI hoon. Main aapki kya madad kar sakta hoon?"
+    return f"Aapne kaha: '{user_text}'. (Real AI ke liye Render par GEMINI_API_KEY lagayein)."
 def get_db():
     return psycopg.connect(DATABASE_URL, row_factory=dict_row)
 
