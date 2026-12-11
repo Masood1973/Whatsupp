@@ -1,15 +1,23 @@
-// APNI SUPABASE KEYS YAHAN PASTE KAREIN:
 const SUPABASE_URL = "https://ifkmvaeswrvefdlyvgdf.supabase.co";
 const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imlma212YWVzd3J2ZWZkbHl2Z2RmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY3ODc1MTEsImV4cCI6MjExMjM2MzUxMX0.qpGS9el7Um99NUjRkodPWAq8d-ucymmJOlZx01mRYyc";
 
-const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+let sb = null;
+function initSupabase(cb) {
+  if (sb) return cb();
+  if (window.supabase) { sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY); return cb(); }
+  const s = document.createElement('script');
+  s.src = "https://unpkg.com" + "@supabase/supabase-js@2";
+  s.onload = () => { sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY); cb(); };
+  s.onerror = () => showAlert("Internet ya Supabase CDN load nahi hua!");
+  document.head.appendChild(s);
+}
 
 let ME = localStorage.getItem("whatsup_user") || "";
 let active = null, lastM = 0, usersData = [], curFilter = 'all';
 let favs = JSON.parse(localStorage.getItem('favs') || '[]');
 let comms = JSON.parse(localStorage.getItem('comms') || '["Whatsup Official Community"]');
 
-window.onload = () => { if (ME) initApp(); };
+window.onload = () => { initSupabase(() => { if (ME) initApp(); }); };
 
 function showAlert(msg, isErr = true) {
   const el = document.getElementById("auth-alert");
@@ -25,36 +33,41 @@ function showAuthTab(t) {
   document.querySelectorAll('.tab')[1].classList.toggle('active', t === 'up');
 }
 
-async function handleSignUp(e) {
+function handleSignUp(e) {
   e.preventDefault();
-  const name = document.getElementById('up-name').value.trim();
-  const email = document.getElementById('up-email').value.trim();
-  const phone = document.getElementById('up-phone').value.trim();
-  const username = document.getElementById('up-u').value.trim();
-  const password = document.getElementById('up-p').value.trim();
+  initSupabase(async () => {
+    const name = document.getElementById('up-name').value.trim();
+    const email = document.getElementById('up-email').value.trim();
+    const phone = document.getElementById('up-phone').value.trim();
+    const username = document.getElementById('up-u').value.trim();
+    const password = document.getElementById('up-p').value.trim();
 
-  const { error } = await sb.from('users_v2').insert([{ name, email, phone, username, password }]);
-  if (error) { showAlert("Error: Username pehle se maujood hai ya database issue hai."); return; }
-  ME = username;
-  localStorage.setItem("whatsup_user", ME);
-  initApp();
+    const { error } = await sb.from('users_v2').insert([{ name, email, phone, username, password }]);
+    if (error) { showAlert("Error: " + error.message); return; }
+    ME = username;
+    localStorage.setItem("whatsup_user", ME);
+    initApp();
+  });
 }
 
-async function handleSignIn(e) {
+function handleSignIn(e) {
   e.preventDefault();
-  const u = document.getElementById('in-u').value.trim();
-  const p = document.getElementById('in-p').value.trim();
+  initSupabase(async () => {
+    const u = document.getElementById('in-u').value.trim();
+    const p = document.getElementById('in-p').value.trim();
 
-  const { data, error } = await sb.from('users_v2')
-    .select('*')
-    .or(`username.eq.${u},phone.eq.${u}`)
-    .eq('password', p)
-    .maybeSingle();
+    const { data, error } = await sb.from('users_v2')
+      .select('*')
+      .or(`username.eq.${u},phone.eq.${u}`)
+      .eq('password', p)
+      .maybeSingle();
 
-  if (error || !data) { showAlert("Username ya Password ghalat hai!"); return; }
-  ME = data.username;
-  localStorage.setItem("whatsup_user", ME);
-  initApp();
+    if (error) { showAlert("Error: " + error.message); return; }
+    if (!data) { showAlert("Username ya Password ghalat hai!"); return; }
+    ME = data.username;
+    localStorage.setItem("whatsup_user", ME);
+    initApp();
+  });
 }
 
 function logout() { localStorage.removeItem("whatsup_user"); location.reload(); }
