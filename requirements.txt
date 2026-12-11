@@ -2,3 +2,5 @@ Flask
 gunicorn
 psycopg[binary]
 psycopg2-binary
+echo "google-genai" >> requirements.txt
+pip install google-genai
