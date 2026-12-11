@@ -6110,5 +6110,276 @@ window.WA_LANG = (function() {
   setInterval(buildWhatsAppWebLayout, 400);
 })();
 </script>
+<style>
+  /* Desktop Only (>= 769px) - Mobile Screen 100% Untouched! */
+  @media (min-width: 769px) {
+    html, body {
+      margin: 0 !important;
+      padding: 0 !important;
+      width: 100vw !important;
+      height: 100dvh !important;
+      background: #eae6df !important;
+      overflow: hidden !important;
+    }
+
+    .app-wrap {
+      width: 100vw !important;
+      max-width: 100vw !important;
+      height: 100dvh !important;
+      margin: 0 !important;
+      border-radius: 0 !important;
+      display: flex !important;
+      flex-direction: row !important;
+      background: #efeae2 !important;
+      position: relative !important;
+    }
+
+    #wa-icon-rail {
+      width: 60px !important;
+      min-width: 60px !important;
+      height: 100% !important;
+      background: #f0f2f5 !important;
+      border-right: 1px solid #d1d7db !important;
+      display: flex !important;
+      flex-direction: column !important;
+      align-items: center !important;
+      justify-content: space-between !important;
+      padding: 14px 0 !important;
+      box-sizing: border-box !important;
+      z-index: 30 !important;
+    }
+
+    .wa-rail-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      cursor: pointer;
+      color: #54656f;
+      margin-bottom: 10px;
+      transition: background 0.15s;
+    }
+    .wa-rail-btn:hover, .wa-rail-btn.active {
+      background: #d9fdd3;
+      color: #075E54;
+    }
+
+    #wa-mid-pane {
+      width: 380px !important;
+      min-width: 340px !important;
+      max-width: 400px !important;
+      height: 100% !important;
+      background: #ffffff !important;
+      border-right: 1px solid #d1d7db !important;
+      display: flex !important;
+      flex-direction: column !important;
+      position: relative !important;
+      z-index: 15 !important;
+      overflow: hidden !important;
+    }
+
+    #wa-right-pane {
+      flex: 1 !important;
+      width: auto !important;
+      height: 100% !important;
+      display: flex !important;
+      flex-direction: column !important;
+      position: relative !important;
+      background: #efeae2 !important;
+      overflow: hidden !important;
+    }
+
+    /* Right Chat Window ko poori right-side width (100%) dein */
+    #wa-right-pane > div {
+      width: 100% !important;
+      max-width: 100% !important;
+      height: 100% !important;
+      left: 0 !important;
+      right: 0 !important;
+      margin: 0 !important;
+      transform: none !important;
+    }
+
+    #settings-box, #prof-modal, #acc-modal, #priv-modal, #lang-modal,
+    #linked-dev-modal, #bc-create-modal, #bc-chat-screen {
+      position: absolute !important;
+      left: 0 !important;
+      top: 0 !important;
+      transform: none !important;
+      width: 100% !important;
+      max-width: 100% !important;
+      height: 100% !important;
+    }
+
+    #wa-desktop-welcome {
+      position: absolute;
+      inset: 0;
+      background: #f0f2f5;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 30px;
+      color: #54656f;
+      z-index: 2;
+      border-bottom: 6px solid #25D366;
+    }
+  }
+</style>
+<script>
+// PART 2: Desktop 3-Column Controller & 100% Mobile Restore
+(function() {
+  var hiddenNavCache = null;
+
+  function triggerBottomTab(tabName) {
+    var pool = hiddenNavCache ? Array.from(hiddenNavCache.querySelectorAll('*')) : Array.from(document.querySelectorAll('div, button, span, a'));
+    var btn = pool.find(function(el) {
+      return el.children.length <= 2 && el.textContent && el.textContent.trim().toLowerCase() === tabName.toLowerCase();
+    });
+    if (btn) {
+      btn.click();
+      return;
+    }
+    if (typeof switchTab === 'function') switchTab(tabName.toLowerCase());
+    if (typeof showTab === 'function') showTab(tabName.toLowerCase());
+  }
+
+  function restoreMobileLayout() {
+    var wrap = document.querySelector('.app-wrap');
+    var rail = document.getElementById('wa-icon-rail');
+    var mid = document.getElementById('wa-mid-pane');
+    var right = document.getElementById('wa-right-pane');
+    var wel = document.getElementById('wa-desktop-welcome');
+    if (wel) wel.remove();
+    if (rail) rail.remove();
+    if (hiddenNavCache && wrap) {
+      hiddenNavCache.style.display = '';
+      wrap.appendChild(hiddenNavCache);
+      hiddenNavCache = null;
+    }
+    if (wrap && mid) {
+      Array.from(mid.children).forEach(function(ch) { wrap.appendChild(ch); });
+      mid.remove();
+    }
+    if (wrap && right) {
+      Array.from(right.children).forEach(function(ch) { wrap.appendChild(ch); });
+      right.remove();
+    }
+  }
+
+  function syncDesktopLayout() {
+    if (window.innerWidth < 769) {
+      restoreMobileLayout();
+      return;
+    }
+
+    var wrap = document.querySelector('.app-wrap');
+    if (!wrap) return;
+
+    var rail = document.getElementById('wa-icon-rail');
+    var midPane = document.getElementById('wa-mid-pane');
+    var rightPane = document.getElementById('wa-right-pane');
+
+    if (!rail || !midPane || !rightPane) {
+      rail = document.createElement('div');
+      rail.id = 'wa-icon-rail';
+      rail.innerHTML =
+        '<div style="display:flex;flex-direction:column;align-items:center;">' +
+          '<div class="wa-rail-btn active" id="rail-chats" title="Chats">💬</div>' +
+          '<div class="wa-rail-btn" id="rail-updates" title="Updates">⭕</div>' +
+          '<div class="wa-rail-btn" id="rail-comm" title="Communities">👥</div>' +
+          '<div class="wa-rail-btn" id="rail-calls" title="Calls">📞</div>' +
+        '</div>' +
+        '<div style="display:flex;flex-direction:column;align-items:center;">' +
+          '<div class="wa-rail-btn" id="rail-settings" title="Settings">⚙️</div>' +
+          '<div class="wa-rail-btn" id="rail-profile" title="Profile" style="background:#075E54;color:#fff;font-size:15px;font-weight:700;">👤</div>' +
+        '</div>';
+
+      midPane = document.createElement('div');
+      midPane.id = 'wa-mid-pane';
+
+      rightPane = document.createElement('div');
+      rightPane.id = 'wa-right-pane';
+
+      var children = Array.from(wrap.children);
+      children.forEach(function(ch) {
+        var txt = (ch.innerText || '').toLowerCase();
+        var id = (ch.id || '').toLowerCase();
+        if (!ch.querySelector('#user-list') && txt.includes('chats') && txt.includes('updates') && txt.includes('calls')) {
+          hiddenNavCache = ch;
+          ch.style.display = 'none';
+          document.body.appendChild(ch);
+        } else if (id.includes('chat-win') || id.includes('chat-box') || id.includes('msg-screen') || ch.querySelector('#messages')) {
+          rightPane.appendChild(ch);
+        } else {
+          midPane.appendChild(ch);
+        }
+      });
+
+      wrap.appendChild(rail);
+      wrap.appendChild(midPane);
+      wrap.appendChild(rightPane);
+
+      function setRailActive(id) {
+        rail.querySelectorAll('.wa-rail-btn').forEach(function(b) { b.classList.remove('active'); });
+        var el = document.getElementById(id);
+        if (el) el.classList.add('active');
+      }
+
+      document.getElementById('rail-chats').onclick = function() { setRailActive('rail-chats'); triggerBottomTab('Chats'); };
+      document.getElementById('rail-updates').onclick = function() { setRailActive('rail-updates'); triggerBottomTab('Updates'); };
+      document.getElementById('rail-comm').onclick = function() { setRailActive('rail-comm'); triggerBottomTab('Communities'); };
+      document.getElementById('rail-calls').onclick = function() { setRailActive('rail-calls'); triggerBottomTab('Calls'); };
+      document.getElementById('rail-settings').onclick = function() {
+        setRailActive('rail-settings');
+        if (typeof menuAction === 'function') menuAction('Settings');
+      };
+      document.getElementById('rail-profile').onclick = function() {
+        setRailActive('rail-profile');
+        var pm = document.getElementById('prof-modal');
+        if (pm) pm.style.display = 'flex';
+        else if (typeof menuAction === 'function') menuAction('Settings');
+      };
+    }
+
+    var welcome = document.getElementById('wa-desktop-welcome');
+    if (!welcome) {
+      welcome = document.createElement('div');
+      welcome.id = 'wa-desktop-welcome';
+      welcome.innerHTML =
+        '<div style="width:84px;height:84px;border-radius:50%;background:#d9fdd3;color:#075E54;display:flex;align-items:center;justify-content:center;font-size:42px;margin-bottom:16px;">💬</div>' +
+        '<h2 style="margin:0 0 8px;color:#111b21;font-weight:500;">Whatsup Web</h2>' +
+        '<p style="margin:0;max-width:400px;font-size:14px;line-height:1.5;">Select a chat, update, community, or call from the left side to view it here.</p>' +
+        '<div style="margin-top:24px;font-size:12px;color:#8696a0;">🔒 End-to-end encrypted</div>';
+      rightPane.insertBefore(welcome, rightPane.firstChild);
+    }
+
+    var chatView = Array.from(rightPane.children).find(function(el) {
+      return el.id !== 'wa-desktop-welcome' && (el.querySelector('#messages') || el.id.includes('chat'));
+    });
+
+    if (chatView) {
+      var hasActiveChat = Boolean(window.active || (typeof active !== 'undefined' && active));
+      if (hasActiveChat || window.getComputedStyle(chatView).display !== 'none') {
+        chatView.style.setProperty('display', 'flex', 'important');
+        chatView.style.setProperty('position', 'relative', 'important');
+        chatView.style.setProperty('width', '100%', 'important');
+        chatView.style.setProperty('max-width', '100%', 'important');
+        chatView.style.setProperty('height', '100%', 'important');
+        welcome.style.display = 'none';
+      } else {
+        welcome.style.display = 'flex';
+      }
+    }
+  }
+
+  window.addEventListener('resize', syncDesktopLayout);
+  setInterval(syncDesktopLayout, 400);
+})();
+</script>
 <body>
 </html>
