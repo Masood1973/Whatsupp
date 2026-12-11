@@ -6606,5 +6606,33 @@ setInterval(function() {
   }
 }, 250);
 </script>
+<script>
+// Stretch Every Parent Wrapper of Typing Bar All the Way to Right Edge on Desktop
+setInterval(function() {
+  if (window.innerWidth < 769) return;
+  var rp = document.getElementById('wa-right-pane');
+  if (!rp) return;
+  var inp = rp.querySelector('input[type="text"], textarea, #msg-inp');
+  if (!inp) return;
+
+  var el = inp;
+  while (el && el !== rp) {
+    if (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA') {
+      el.style.setProperty('flex', '1', 'important');
+      el.style.setProperty('width', '100%', 'important');
+      el.style.setProperty('max-width', 'none', 'important');
+    } else if (el.tagName === 'DIV' || el.tagName === 'FORM') {
+      el.style.setProperty('max-width', 'none', 'important');
+      // Agar container footer bar ya pill box hai toh poori width dein
+      if (el.offsetWidth > 250) {
+        el.style.setProperty('width', '100%', 'important');
+        el.style.setProperty('flex', '1', 'important');
+        el.style.setProperty('box-sizing', 'border-box', 'important');
+      }
+    }
+    el = el.parentElement;
+  }
+}, 250);
+</script>
 <body>
 </html>
