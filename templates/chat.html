@@ -6381,5 +6381,110 @@ window.WA_LANG = (function() {
   setInterval(syncDesktopLayout, 400);
 })();
 </script>
+<style>
+  @media (min-width: 769px) {
+    /* 1. Typing bar ko poori right screen tak lamba karein */
+    #wa-right-pane form,
+    #wa-right-pane [class*="inp"],
+    #wa-right-pane [id*="inp"],
+    #wa-right-pane [class*="foot"],
+    #wa-right-pane [id*="foot"] {
+      width: 100% !important;
+      max-width: 100% !important;
+      box-sizing: border-box !important;
+    }
+    #wa-right-pane input[type="text"],
+    #wa-right-pane #msg-inp {
+      flex: 1 !important;
+      width: 100% !important;
+      max-width: 100% !important;
+    }
+
+    /* 2. Neeche wali purani Bottom Bar (Chats, Updates, Communities, Calls) ko 100% chhupa dein */
+    body > div:not(.app-wrap):not(#wa-icon-rail):not(#live-msg-popup):not(#anon-req-banner),
+    .bnav, .bottom-nav, #bnav, [class*="nav"] {
+      max-width: 100% !important;
+    }
+  }
+</style>
+
+<script>
+// Fix 1: Hide Bottom Bar on Desktop | Fix 2: Connect Communities & Calls Rail Icons | Fix 3: Stretch Typing Bar
+(function() {
+  function fixDesktopControls() {
+    if (window.innerWidth < 769) return;
+
+    // 1. Neeche wali purani bottom bar dhoondh kar hide karein (par us ke buttons ko cache mein rakhein)
+    Array.from(document.querySelectorAll('div, nav, footer')).forEach(function(el) {
+      if (el.id === 'wa-icon-rail' || el.id === 'wa-mid-pane' || el.id === 'wa-right-pane' || el.closest('#wa-icon-rail')) return;
+      if (el.querySelector('#user-list') || el.querySelector('#messages')) return;
+      var t = (el.innerText || '').toLowerCase();
+      if (t.includes('chats') && t.includes('updates') && t.includes('communities') && t.includes('calls') && el.offsetHeight > 0 && el.offsetHeight < 100) {
+        window._origBottomBar = el;
+        el.style.setProperty('display', 'none', 'important');
+      }
+    });
+
+    // 2. Typing bar ke parent container ko full width (100%) dein
+    var msgInp = document.getElementById('msg-inp') || document.querySelector('#wa-right-pane input[placeholder*="Message"], #wa-right-pane input[placeholder*="پیغام"]');
+    if (msgInp && msgInp.parentElement) {
+      msgInp.parentElement.style.setProperty('width', '100%', 'important');
+      msgInp.parentElement.style.setProperty('max-width', '100%', 'important');
+      msgInp.parentElement.style.setProperty('flex', '1', 'important');
+      if (msgInp.parentElement.parentElement) {
+        msgInp.parentElement.parentElement.style.setProperty('width', '100%', 'important');
+        msgInp.parentElement.parentElement.style.setProperty('max-width', '100%', 'important');
+      }
+    }
+
+    // 3. Left Rail ke 4 buttons ko original hidden bar ke buttons se direct click karwayein
+    function clickHiddenNav(word) {
+      if (!window._origBottomBar) return false;
+      var target = Array.from(window._origBottomBar.querySelectorAll('*')).find(function(x) {
+        return x.children.length <= 2 && x.textContent && x.textContent.trim().toLowerCase() === word;
+      });
+      if (target) {
+        target.click();
+        return true;
+      }
+      return false;
+    }
+
+    var rChats = document.getElementById('rail-chats');
+    var rUpdates = document.getElementById('rail-updates');
+    var rComm = document.getElementById('rail-comm');
+    var rCalls = document.getElementById('rail-calls');
+
+    if (rChats) rChats.onclick = function() {
+      document.querySelectorAll('.wa-rail-btn').forEach(function(b) { b.classList.remove('active'); });
+      rChats.classList.add('active');
+      clickHiddenNav('chats');
+    };
+    if (rUpdates) rUpdates.onclick = function() {
+      document.querySelectorAll('.wa-rail-btn').forEach(function(b) { b.classList.remove('active'); });
+      rUpdates.classList.add('active');
+      clickHiddenNav('updates');
+    };
+    if (rComm) rComm.onclick = function() {
+      document.querySelectorAll('.wa-rail-btn').forEach(function(b) { b.classList.remove('active'); });
+      rComm.classList.add('active');
+      if (!clickHiddenNav('communities')) {
+        // Agar middle pane mein "Communities" filter pill hai toh usay click karein
+        var pill = Array.from(document.querySelectorAll('#wa-mid-pane *')).find(function(x) {
+          return x.children.length === 0 && x.textContent && x.textContent.trim().toLowerCase() === 'communities';
+        });
+        if (pill) pill.click();
+      }
+    };
+    if (rCalls) rCalls.onclick = function() {
+      document.querySelectorAll('.wa-rail-btn').forEach(function(b) { b.classList.remove('active'); });
+      rCalls.classList.add('active');
+      clickHiddenNav('calls');
+    };
+  }
+
+  setInterval(fixDesktopControls, 400);
+})();
+</script>
 <body>
 </html>
