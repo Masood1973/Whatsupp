@@ -55,10 +55,72 @@ with get_db() as conn:
 @app.route("/icon-512.png")
 def app_icon():
     return send_from_directory("static", "logo.png")
-
 @app.route("/sw.js")
 def sw():
-    return Response("self.addEventListener('fetch', function(e){});", mimetype="application/javascript")
+    sw_code = """
+const CACHE_NAME = 'whatsup-static-v1';
+const STATIC_ASSETS = [
+  '/',
+  '/manifest.json',
+  '/icon-192.png',
+  '/icon-512.png'
+];
+
+self.addEventListener('install', (event) => {
+  event.waitUntil(
+    caches.open(CACHE_NAME).then((cache) => cache.addAll(STATIC_ASSETS))
+  );
+  self.skipWaiting();
+});
+
+self.addEventListener('activate', (event) => {
+  event.waitUntil(
+    caches.keys().then((keys) =>
+      Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
+    )
+  );
+  self.clients.claim();
+});
+
+self.addEventListener('fetch', (event) => {
+  const { request } = event;
+  const url = new URL(request.url);
+
+  if (request.method !== 'GET' || url.origin !== self.location.origin) return;
+
+  if (url.pathname.startsWith('/api/') || url.pathname.includes('/messages') || url.pathname.includes('/view_once')) {
+    return;
+  }
+
+  if (/\\.(png|jpg|jpeg|svg|ico|css|js|json)$/i.test(url.pathname)) {
+    event.respondWith(
+      caches.match(request).then((cached) => {
+        return cached || fetch(request).then((res) => {
+          const clone = res.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(request, clone));
+          return res;
+        });
+      })
+    );
+    return;
+  }
+
+  if (request.mode === 'navigate') {
+    event.respondWith(
+      fetch(request)
+        .then((res) => {
+          const clone = res.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(request, clone));
+          return res;
+        })
+        .catch(() => caches.match(request).then((cached) => cached || caches.match('/')))
+    );
+  }
+});
+"""
+    res = Response(sw_code, mimetype="application/javascript")
+    res.headers["Cache-Control"] = "no-cache"
+    return res
 
 @app.route("/manifest.json")
 def manifest():
