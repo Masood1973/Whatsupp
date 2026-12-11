@@ -185,5 +185,39 @@
         setInterval(loadMessages, 3000);
         loadUsers();
     </script>
+<script>
+html, body, .chat-container {
+  width: 100%;
+  max-width: 100vw;
+  overflow-x: hidden;
+  box-sizing: border-box;
+}
+<script>
+.input-bar {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  max-width: 100%;
+  padding: 8px;
+  gap: 6px;
+  box-sizing: border-box;
+}
+
+.message-input-wrapper {
+  display: flex;
+  align-items: center;
+  flex: 1;          /* Takes remaining space */
+  min-width: 0;     /* Critical: allows input to shrink below default width */
+}
+
+.message-input-wrapper input {
+  width: 100%;
+  min-width: 0;
+}
+
+.mic-button, .timer-icon {
+  flex-shrink: 0;   /* Prevents the circular buttons from squishing */
+}
+</script>
 </body>
 </html>
