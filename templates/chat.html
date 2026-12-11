@@ -6555,5 +6555,35 @@ window.WA_LANG = (function() {
   }, 300);
 })();
 </script>
+<script>
+// Force Stretch Typing Bar Pill & Container Across Full Right Window on Desktop
+setInterval(function() {
+  if (window.innerWidth < 769) return;
+  var rp = document.getElementById('wa-right-pane');
+  if (!rp) return;
+  var inp = rp.querySelector('input[type="text"], textarea, #msg-inp');
+  if (!inp) return;
+
+  // Input ko flex: 1 dein
+  inp.style.setProperty('flex', '1', 'important');
+  inp.style.setProperty('width', '100%', 'important');
+  inp.style.setProperty('max-width', 'none', 'important');
+
+  // Input ke upar wale 3 parent containers (pill + footer bar) ko 100% stretch karein
+  var p1 = inp.parentElement;
+  if (p1 && rp.contains(p1)) {
+    p1.style.setProperty('flex', '1', 'important');
+    p1.style.setProperty('width', '100%', 'important');
+    p1.style.setProperty('max-width', 'none', 'important');
+  }
+  var p2 = p1 ? p1.parentElement : null;
+  if (p2 && rp.contains(p2)) {
+    p2.style.setProperty('width', '100%', 'important');
+    p2.style.setProperty('max-width', 'none', 'important');
+    p2.style.setProperty('padding', '8px 14px', 'important');
+    p2.style.setProperty('box-sizing', 'border-box', 'important');
+  }
+}, 300);
+</script>
 <body>
 </html>
