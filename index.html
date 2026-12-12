@@ -2123,5 +2123,37 @@ window.addEventListener('load', function() {
   }
 </style>
 <script>
+<script>
+// Ensure Clicking Any Contact Always Switches & Opens That Contact's Chat Immediately
+(function() {
+  var origOpenChat = window.openChat;
+  window.openChat = function(u) {
+    if (!u) return;
+    window.OTHER = u;
+    if (typeof OTHER !== 'undefined') OTHER = u;
+    if (typeof lastM !== 'undefined') lastM = 0;
+
+    var titleEl = document.getElementById('ctitle');
+    if (titleEl) titleEl.innerText = u;
+
+    var msgsEl = document.getElementById('messages');
+    if (msgsEl) msgsEl.innerHTML = ''; // Purani chat foran clear karein
+
+    var cb = document.getElementById('chat-box');
+    if (cb) {
+      cb.style.setProperty('display', 'flex', 'important');
+      cb.style.setProperty('visibility', 'visible', 'important');
+      cb.style.setProperty('pointer-events', 'auto', 'important');
+    }
+
+    if (typeof origOpenChat === 'function') {
+      try { origOpenChat.call(this, u); } catch (e) {}
+    }
+    if (typeof loadMsgs === 'function') {
+      loadMsgs();
+    }
+  };
+})();
+</script>
 </body>
 </html>
