@@ -1630,16 +1630,37 @@ window.addEventListener('load', function() {
 });
 </script>
 <script>
-setTimeout(function() {
-  if (window.innerWidth < 769) return;
-  var inp = document.getElementById('minput');
-  if (!inp) return;
-  var bar = inp.closest('.inp') || inp.parentElement;
-  var chatW = window.innerWidth - 420;
-  var w = Math.round(chatW * 0.75);
-  bar.style.cssText = 'position:fixed !important;bottom:14px !important;left:' + (420 + (chatW - w)/2) + 'px !important;width:' + w + 'px !important;display:flex !important;align-items:center !important;gap:8px !important;z-index:99999 !important;';
-  inp.style.cssText = 'flex:1 !important;min-width:0 !important;';
-}, 1000);
+(function() {
+  function applyCompactBar() {
+    if (window.innerWidth < 769) return;
+    var inp = document.getElementById('minput');
+    var chatBox = document.getElementById('chat-box');
+    if (!inp) return;
+    var bar = inp.closest('.inp') || inp.parentElement;
+    if (!bar) return;
+
+    // Jab tak koi chat open na ho, typing bar chhupi rahe
+    var isChatVisible = chatBox && window.getComputedStyle(chatBox).display !== 'none';
+    if (!isChatVisible) {
+      bar.style.setProperty('display', 'none', 'important');
+      return;
+    }
+
+    var chatW = window.innerWidth - 420;
+    var w = Math.round(chatW * 0.75); // Exact 75% (9-inch ratio)
+    var leftPos = 420 + Math.round((chatW - w) / 2);
+
+    bar.style.cssText = 'position:fixed !important;bottom:14px !important;left:' + leftPos + 'px !important;width:' + w + 'px !important;display:flex !important;align-items:center !important;gap:8px !important;background:transparent !important;border:none !important;box-shadow:none !important;padding:0 !important;z-index:99999 !important;';
+    inp.style.cssText = 'flex:1 !important;min-width:0 !important;background:#ffffff !important;border-radius:24px !important;padding:11px 16px !important;border:1px solid #d1d7db !important;box-shadow:0 1px 3px rgba(0,0,0,0.12) !important;font-size:15px !important;';
+  }
+
+  applyCompactBar();
+  window.addEventListener('resize', applyCompactBar);
+  document.addEventListener('click', function() {
+    setTimeout(applyCompactBar, 30);
+    setTimeout(applyCompactBar, 200);
+  });
+})();
 </script>
 </body>
 </html>
