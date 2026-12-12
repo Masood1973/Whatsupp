@@ -227,7 +227,8 @@
       <button id="send-btn" class="cbtn" style="display:none" onclick="sendMsg()">➤</button>
     </div>
   </div>
-        try { await db(`messages?receiver=eq.${encodeURIComponent(ME)}&seen=eq.false`, "PATCH", { seen: true }); } catch (err) {}
+  <script>
+  try { await db(`messages?receiver=eq.${encodeURIComponent(ME)}&seen=eq.false`, "PATCH", { seen: true }); } catch (err) {}
         loadUsers(); toast("✓✓ All messages marked as read!");
       }
       else if (action === "Starred") { goTab(0); setFilter("fav", document.querySelectorAll(".chip").item(1)); toast("⭐ Showing Starred chats"); }
