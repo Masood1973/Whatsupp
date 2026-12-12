@@ -278,3 +278,7 @@ document.addEventListener('click', function(e) {
     window.handleMenu(e, action);
   }
 }, true);
+// Keep Settings Page & All Settings Modals Always Above Whatsup & Chat Windows
+document.head.insertAdjacentHTML('beforeend',
+  '<style>#settings-page, #set-profile, #set-account, #set-privacy, #set-appearance, #set-lang, #set-tones { z-index: 2147483647 !important; }</style>'
+);
