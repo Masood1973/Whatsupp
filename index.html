@@ -1597,46 +1597,5 @@ setInterval(function() {
   document.addEventListener('click', function() { setTimeout(setupDesktopOnce, 60); });
 })();
 </script>
-<style>
-  @media (min-width: 769px) {
-    /* 1. Left Vertical Icon Rail (0px se 60px) */
-    #wa-vertical-rail, #home .nav {
-      position: fixed !important;
-      top: 0 !important;
-      left: 0 !important;
-      width: 60px !important;
-      height: 100dvh !important;
-      z-index: 1000 !important;
-    }
-
-    /* 2. Middle Whatsup List (Exact 60px se 420px) */
-    #home {
-      display: flex !important;
-      flex-direction: column !important;
-      position: fixed !important;
-      top: 0 !important;
-      left: 60px !important;
-      width: 360px !important;
-      max-width: 360px !important;
-      height: 100dvh !important;
-      margin: 0 !important;
-      z-index: 500 !important;
-    }
-
-    /* 3. Sirf Asli User Chat Window Right Side Par (Exact 420px se aakhir tak) */
-    #chat-box {
-      position: fixed !important;
-      top: 0 !important;
-      left: 420px !important;
-      right: 0 !important;
-      width: calc(100vw - 420px) !important;
-      max-width: calc(100vw - 420px) !important;
-      height: 100dvh !important;
-      margin: 0 !important;
-      transform: none !important;
-      z-index: 600 !important;
-    }
-  }
-</style>
 </body>
 </html>
