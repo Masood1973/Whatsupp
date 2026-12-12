@@ -232,6 +232,7 @@
     function closeMenus(e) { const m = document.getElementById("top-menu"); if (m && !e.target.closest(".top-icons") && !e.target.closest("#top-menu")) m.style.display = "none"; }
 
     async function handleMenu(e, action) {
+        async function handleMenu(e, action) {
       if (e) e.stopPropagation();
       document.getElementById("top-menu").style.display = "none";
       if (action === "Logout") { localStorage.removeItem("wu_me"); location.reload(); }
@@ -242,8 +243,10 @@
       else if (action === "Read all") { await db(`messages?receiver=eq.${encodeURIComponent(ME)}&seen=eq.false`, "PATCH", { seen: true }); loadUsers(); toast("✓✓ All marked read"); }
       else if (action === "Starred") { goTab(0); setFilter("fav", document.querySelectorAll(".chip").item(1)); }
       else if (action === "Clear call log") { callLogs = new Array(); localStorage.setItem("wu_calls", "[]"); renderCalls(); toast("Call log cleared"); }
-      else { alert("📌 " + action + "\n\nLogged in as: " + ME); }
+      else if (action === "Settings") { openSettings(); }
+      else { toast("📌 " + action + " opened"); }
     }
+
     function setFilter(f, el) { curFilter = f; document.querySelectorAll(".chip").forEach(c => c.classList.remove("active")); if (el) el.classList.add("active"); renderUsers(); }
     function toggleFav(e, u) { e.stopPropagation(); favs = favs.includes(u) ? favs.filter(x => x !== u) : favs.concat(u); localStorage.setItem("wu_favs", JSON.stringify(favs)); renderUsers(); }
 
@@ -318,5 +321,6 @@
 
     if (ME) initApp();
   </script>
+  <script src="settings.js"></script>
 </body>
 </html>
