@@ -697,3 +697,18 @@ document.head.insertAdjacentHTML('beforeend',
 
   if (typeof renderComms === 'function') renderComms();
 })();
+// Force Render Screenshot Communities View Whenever Communities Tab Opens
+(function() {
+  var origGoTab = window.goTab;
+  window.goTab = function(idx) {
+    if (typeof origGoTab === 'function') origGoTab(idx);
+    if (idx === 2 && typeof window.renderComms === 'function') {
+      window.renderComms();
+    }
+  };
+  document.addEventListener('click', function(e) {
+    if (e.target.closest('.nav-btn') && (e.target.closest('.nav-btn').textContent || '').indexOf('Communities') !== -1) {
+      setTimeout(function() { if (typeof window.renderComms === 'function') window.renderComms(); }, 20);
+    }
+  });
+})();
