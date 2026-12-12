@@ -534,5 +534,31 @@
 })();
 </script>
 </script>
+<style>
+  /* 1. Settings & Modals ko bilkul top (0px) se barabar chipka dein */
+  #settings-box, #prof-modal, #acc-modal, #priv-modal, #lang-modal, #linked-dev-modal, #bc-create-modal {
+    top: 0px !important;
+    height: 100dvh !important;
+    z-index: 999999 !important;
+  }
+
+  /* 2. Mobile screen par Typing Box / Bar ko hamesha bottom par visible rakhein */
+  @media (max-width: 768px) {
+    #wa-input-bar, .chat-foot, .inp-wrap, #msg-form {
+      position: fixed !important;
+      bottom: 0px !important;
+      left: 50% !important;
+      transform: translateX(-50%) !important;
+      width: 100% !important;
+      max-width: 480px !important;
+      display: flex !important;
+      z-index: 9999 !important;
+    }
+    #wa-input-bar input, #msg-inp {
+      display: block !important;
+      flex: 1 !important;
+    }
+  }
+</style>
 </body>
 </html>
