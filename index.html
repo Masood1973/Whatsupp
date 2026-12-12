@@ -1597,38 +1597,37 @@ setInterval(function() {
   document.addEventListener('click', function() { setTimeout(setupDesktopOnce, 60); });
 })();
 </script>
-<style>
-  @media (min-width: 769px) {
-    /* Typing bar ko 100% (12 inch) se 75% (9 inch) par set karein + Icons saath move honge */
-    #chat-box .inp,
-    #wa-compact-bar,
-    #wa-input-bar,
-    div:has(> #minput) {
-      position: fixed !important;
-      bottom: 14px !important;
-      left: calc(420px + ((100vw - 420px) / 2)) !important;
-      right: auto !important;
-      transform: translateX(-50%) !important;
-      width: calc((100vw - 420px) * 0.75) !important;
-      max-width: calc((100vw - 420px) * 0.75) !important;
-      min-width: 300px !important;
-      display: flex !important;
-      align-items: center !important;
-      gap: 8px !important;
-      margin: 0 !important;
-      box-sizing: border-box !important;
-    }
+<script>
+// Lock Typing Bar to 75% Width (12-inch -> 9-inch ratio) + Keep Icons Attached
+window.addEventListener('load', function() {
+  function shrinkTypingBar() {
+    if (window.innerWidth < 769) return;
+    var inp = document.getElementById('minput');
+    var bar = inp ? inp.parentElement : null;
+    if (!bar) return;
 
-    div:has(> #minput) #minput {
-      flex: 1 !important;
-      width: auto !important;
-      min-width: 0 !important;
-    }
+    var chatWidth = window.innerWidth - 420;
+    var barWidth = Math.round(chatWidth * 0.75); // 75% (9 inch out of 12 inch)
 
-    div:has(> #minput) .cbtn {
-      flex-shrink: 0 !important;
-    }
+    bar.style.setProperty('position', 'fixed', 'important');
+    bar.style.setProperty('bottom', '14px', 'important');
+    bar.style.setProperty('left', (420 + (chatWidth - barWidth) / 2) + 'px', 'important');
+    bar.style.setProperty('right', 'auto', 'important');
+    bar.style.setProperty('transform', 'none', 'important');
+    bar.style.setProperty('width', barWidth + 'px', 'important');
+    bar.style.setProperty('max-width', barWidth + 'px', 'important');
+    bar.style.setProperty('display', 'flex', 'important');
+    bar.style.setProperty('align-items', 'center', 'important');
+    bar.style.setProperty('gap', '8px', 'important');
+
+    inp.style.setProperty('flex', '1', 'important');
+    inp.style.setProperty('min-width', '0', 'important');
   }
-</style>
+
+  shrinkTypingBar();
+  window.addEventListener('resize', shrinkTypingBar);
+  document.addEventListener('click', function() { setTimeout(shrinkTypingBar, 50); });
+});
+</script>
 </body>
 </html>
