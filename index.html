@@ -2155,5 +2155,43 @@ window.addEventListener('load', function() {
   };
 })();
 </script>
+<script>
+// Direct Contact Card Click Switcher (Bypasses Any Overwritten openChat Function)
+(function() {
+  document.addEventListener('click', function(e) {
+    var card = e.target.closest('.user-item');
+    if (!card || e.target.closest('[onclick*="toggleFav"]')) return;
+
+    // Card ke andar likha username / contact name nikalein
+    var boldEl = card.querySelector('b');
+    var name = boldEl ? boldEl.textContent.trim() : '';
+    if (!name) return;
+
+    // 1. Global variables update karein
+    window.OTHER = name;
+    if (typeof OTHER !== 'undefined') OTHER = name;
+    if (typeof lastM !== 'undefined') lastM = 0;
+
+    // 2. Chat Header aur Purane Messages foran update karein
+    var ctitle = document.getElementById('ctitle');
+    if (ctitle) ctitle.innerText = name;
+
+    var msgs = document.getElementById('messages');
+    if (msgs) msgs.innerHTML = '<div style="text-align:center;color:#667781;padding:20px;">Loading chat...</div>';
+
+    var cb = document.getElementById('chat-box');
+    if (cb) {
+      cb.style.setProperty('display', 'flex', 'important');
+      cb.style.setProperty('visibility', 'visible', 'important');
+      cb.style.setProperty('pointer-events', 'auto', 'important');
+    }
+
+    // 3. Naye contact ke messages server se mangwayein
+    if (typeof loadMsgs === 'function') {
+      loadMsgs();
+    }
+  }, true);
+})();
+</script>
 </body>
 </html>
