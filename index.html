@@ -1599,7 +1599,7 @@ setInterval(function() {
 </script>
 <style>
   @media (min-width: 769px) {
-    /* Chahe bar ki ID #wa-compact-bar ho, #wa-input-bar ho ya .inp — sab ko ek saath 520px par lock karein */
+    /* Typing bar ko 100% (12 inch) se 75% (9 inch) par set karein + Icons saath move honge */
     #chat-box .inp,
     #wa-compact-bar,
     #wa-input-bar,
@@ -1609,9 +1609,9 @@ setInterval(function() {
       left: calc(420px + ((100vw - 420px) / 2)) !important;
       right: auto !important;
       transform: translateX(-50%) !important;
-      width: 520px !important;
-      min-width: 0 !important;
-      max-width: calc(100vw - 460px) !important;
+      width: calc((100vw - 420px) * 0.75) !important;
+      max-width: calc((100vw - 420px) * 0.75) !important;
+      min-width: 300px !important;
       display: flex !important;
       align-items: center !important;
       gap: 8px !important;
@@ -1621,7 +1621,7 @@ setInterval(function() {
 
     div:has(> #minput) #minput {
       flex: 1 !important;
-      width: 100% !important;
+      width: auto !important;
       min-width: 0 !important;
     }
 
