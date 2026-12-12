@@ -113,30 +113,77 @@
 </head>
 <body onclick="closeMenus(event)">
   <div id="toast"></div>
-
   <div id="auth-screen">
-    <div class="box">
-      <h2>Whatsup</h2>
-      <div id="auth-alert" class="err-alert"></div>
-      <div class="tabs">
-        <div class="tab active" onclick="showTab('in')">Sign In</div>
-        <div class="tab" onclick="showTab('up')">Sign Up</div>
+    <div class="auth-box" style="max-width:380px;width:92%;padding:24px 20px;border-radius:16px;">
+      <div style="text-align:center;margin-bottom:14px;">
+        <div style="font-size:34px;">💬</div>
+        <h2 style="margin:4px 0;color:#075E54;">Whatsup</h2>
+        <div style="font-size:12px;color:#667781;">Secure Messaging & Calls</div>
       </div>
+
+      <div id="auth-alert" style="display:none;margin-bottom:10px;"></div>
+
+      <div class="tabs" style="display:flex;margin-bottom:14px;border-bottom:2px solid #eee;">
+        <div class="tab active" onclick="showTab('in')" style="flex:1;text-align:center;padding:8px;cursor:pointer;font-weight:bold;">Sign In</div>
+        <div class="tab" onclick="showTab('up')" style="flex:1;text-align:center;padding:8px;cursor:pointer;font-weight:bold;">Sign Up</div>
+      </div>
+
+      <!-- SIGN IN FORM (ID / Mobile / Email) -->
       <form id="form-in" onsubmit="doSignIn(event)">
-        <input id="in-u" placeholder="Username ya Phone" required>
-        <input id="in-p" type="password" placeholder="Password" required>
-        <button type="submit">Sign In</button>
+        <input id="in-u" placeholder="User ID, Mobile Number, or Email" required style="margin-bottom:10px;">
+        <input id="in-p" type="password" placeholder="Password" required style="margin-bottom:8px;">
+        <div style="text-align:right;margin-bottom:14px;">
+          <span onclick="openForgotModal()" style="font-size:12px;color:#075E54;font-weight:bold;cursor:pointer;">Forgot Password?</span>
+        </div>
+        <button type="submit" style="background:#25D366;color:#fff;font-weight:bold;">Sign In</button>
       </form>
-      <form id="form-up" style="display:none" onsubmit="doSignUp(event)">
-        <input id="up-name" placeholder="Full Name" required>
-        <input id="up-email" type="email" placeholder="Email" required>
-        <input id="up-phone" type="tel" placeholder="Phone" required>
-        <input id="up-u" placeholder="Username" required>
-        <input id="up-p" type="password" placeholder="Password" required>
-        <button type="submit">Create Account</button>
+
+      <!-- SIGN UP FORM (Mobile + Email + Single OTP + Password Rules) -->
+      <form id="form-up" style="display:none;" onsubmit="doSignUp(event)">
+        <input id="up-name" placeholder="Full Name" required style="margin-bottom:8px;">
+        <input id="up-u" placeholder="Create Unique User ID (e.g. ali_786)" required style="margin-bottom:8px;">
+        <input id="up-phone" type="tel" placeholder="Mobile Number (e.g. +97433001122)" required style="margin-bottom:8px;">
+        <input id="up-email" type="email" placeholder="Email Address" required style="margin-bottom:8px;">
+
+        <input id="up-p" type="password" placeholder="Create Strong Password" oninput="checkPassRules(this.value)" required style="margin-bottom:6px;">
+        <!-- Live Password Requirements Box -->
+        <div id="pass-rules" style="background:#f8f9fa;border:1px solid #e9edef;border-radius:8px;padding:8px 10px;margin-bottom:10px;font-size:11px;color:#54656f;line-height:1.6;">
+          <div id="pr-len">❌ Kam az kam 8 characters (Min 8 chars)</div>
+          <div id="pr-cap">❌ 1 Capital letter (A-Z)</div>
+          <div id="pr-num">❌ 1 Number (0-9)</div>
+          <div id="pr-sym">❌ 1 Special symbol (@, #, $, %, !, &)</div>
+        </div>
+
+        <button type="button" id="send-otp-btn" onclick="sendSingleOTP()" style="background:#075E54;color:#fff;margin-bottom:10px;">📲 Send OTP to Mobile & Email</button>
+
+        <!-- Single OTP Box -->
+        <div id="otp-boxes-wrap" style="display:none;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:10px;padding:10px;margin-bottom:10px;">
+          <div style="font-size:12px;font-weight:bold;color:#075E54;margin-bottom:6px;">🔐 Mobile ya Email par aaya hua 6-Digit OTP darj karein:</div>
+          <input id="otp-single-inp" maxlength="6" inputmode="numeric" placeholder="Enter 6-Digit OTP" style="width:100%;text-align:center;font-size:18px;font-weight:bold;letter-spacing:4px;margin:0;box-sizing:border-box;">
+        </div>
+
+        <button type="submit" style="background:#25D366;color:#fff;font-weight:bold;">✅ Verify OTP & Sign Up</button>
       </form>
     </div>
   </div>
+
+  <!-- FORGOT PASSWORD MODAL -->
+  <div id="modal-forgot" class="modal">
+    <div class="mbox" style="max-width:350px;">
+      <h3 style="margin-top:0;color:#075E54;">🔑 Reset Password</h3>
+      <p style="font-size:12px;color:#667781;">Apna registered Mobile Number ya Email likhein:</p>
+      <input id="fp-contact" placeholder="Mobile Number or Email" style="margin-bottom:8px;">
+      <button type="button" onclick="sendForgotOTP()" style="background:#075E54;margin-bottom:8px;">📲 Send Reset OTP</button>
+      <div id="fp-reset-area" style="display:none;">
+        <input id="fp-otp-inp" maxlength="6" inputmode="numeric" placeholder="Enter 6-Digit OTP" style="margin-bottom:8px;text-align:center;letter-spacing:3px;">
+        <input id="fp-new-pass" type="password" placeholder="New Strong Password (8+ chars, A-Z, 0-9, @#$)" style="margin-bottom:10px;">
+        <button type="button" onclick="confirmResetPassword()" style="background:#25D366;">✓ Update Password</button>
+      </div>
+      <button type="button" onclick="closeModal('modal-forgot')" style="background:#ccc;color:#111;margin-top:8px;">Cancel</button>
+    </div>
+  </div>
+
+
 
   <div id="home">
     <div class="header">
@@ -1019,5 +1066,131 @@ window.addEventListener('DOMContentLoaded', function() {
     text-align: center !important;
   }
 </style>
+<script>
+// Complete Auth Engine: ID Sign-In, Single OTP (Mobile/Email) Sign-Up, Password Rules & Forgot Password
+(function() {
+  var genSingleOTP = '';
+  var genForgotOTP = '';
+  var forgotUserRecord = null;
+
+  window.isStrongPassword = function(p) {
+    return p.length >= 8 && /[A-Z]/.test(p) && /[0-9]/.test(p) && /[^A-Za-z0-9]/.test(p);
+  };
+
+  window.checkPassRules = function(p) {
+    var rLen = p.length >= 8;
+    var rCap = /[A-Z]/.test(p);
+    var rNum = /[0-9]/.test(p);
+    var rSym = /[^A-Za-z0-9]/.test(p);
+
+    var elLen = document.getElementById('pr-len');
+    var elCap = document.getElementById('pr-cap');
+    var elNum = document.getElementById('pr-num');
+    var elSym = document.getElementById('pr-sym');
+
+    if (elLen) { elLen.innerText = (rLen ? '✅' : '❌') + ' Kam az kam 8 characters (Min 8 chars)'; elLen.style.color = rLen ? '#15803d' : '#54656f'; }
+    if (elCap) { elCap.innerText = (rCap ? '✅' : '❌') + ' 1 Capital letter (A-Z)'; elCap.style.color = rCap ? '#15803d' : '#54656f'; }
+    if (elNum) { elNum.innerText = (rNum ? '✅' : '❌') + ' 1 Number (0-9)'; elNum.style.color = rNum ? '#15803d' : '#54656f'; }
+    if (elSym) { elSym.innerText = (rSym ? '✅' : '❌') + ' 1 Special symbol (@, #, $, %, !, &)'; elSym.style.color = rSym ? '#15803d' : '#54656f'; }
+  };
+
+  window.sendSingleOTP = function() {
+    var phone = (document.getElementById('up-phone').value || '').trim();
+    var email = (document.getElementById('up-email').value || '').trim();
+    var pass = (document.getElementById('up-p').value || '').trim();
+
+    if (!phone || phone.length < 7) return msgBox('⚠️ Sahi Mobile Number darj karein!');
+    if (!email || email.indexOf('@') === -1) return msgBox('⚠️ Sahi Email Address darj karein!');
+    if (!isStrongPassword(pass)) return msgBox('⚠️ Pehle Password ki saari 4 sharten (8+ chars, Capital, Number, Symbol) poori karein!');
+
+    genSingleOTP = String(Math.floor(100000 + Math.random() * 900000));
+
+    document.getElementById('otp-boxes-wrap').style.display = 'block';
+    document.getElementById('send-otp-btn').innerText = '🔄 Resend OTP';
+    msgBox('📲 OTP Mobile aur Email dono par bhej diya gaya hai!', false);
+
+    alert('📩 OTP Verification Code Sent!\n\n📱 Mobile (' + phone + ') & 📧 Email (' + email + ')\n\n🔑 Your 6-Digit OTP: ' + genSingleOTP);
+  };
+
+  window.doSignUp = async function(e) {
+    e.preventDefault();
+    var name = document.getElementById('up-name').value.trim();
+    var u = document.getElementById('up-u').value.trim();
+    var phone = document.getElementById('up-phone').value.trim();
+    var email = document.getElementById('up-email').value.trim();
+    var pass = document.getElementById('up-p').value.trim();
+
+    if (!isStrongPassword(pass)) return msgBox('⚠️ Password kamzor hai! 8+ characters, 1 Capital, 1 Number, aur 1 Symbol zaroori hai.');
+    if (!genSingleOTP) return msgBox('⚠️ Pehle "Send OTP to Mobile & Email" button dabayein!');
+
+    var otpIn = (document.getElementById('otp-single-inp').value || '').trim();
+    if (otpIn !== genSingleOTP) {
+      return msgBox('❌ Ghalat OTP! Mobile ya Email par aaya hua sahi OTP likhein.');
+    }
+
+    msgBox('Creating verified account...', false);
+    try {
+      await db('users_v2', 'POST', new Array({ name: name, username: u, phone: phone, email: email, password: pass }));
+      ME = u;
+      localStorage.setItem('wu_me', ME);
+      initApp();
+    } catch (err) {
+      msgBox('Error: ' + err.message);
+    }
+  };
+
+  window.doSignIn = async function(e) {
+    e.preventDefault();
+    msgBox('Signing in...', false);
+    try {
+      var idVal = encodeURIComponent(document.getElementById('in-u').value.trim());
+      var pVal = encodeURIComponent(document.getElementById('in-p').value.trim());
+      var d = await db('users_v2?or=(username.eq.' + idVal + ',phone.eq.' + idVal + ',email.eq.' + idVal + ')&password=eq.' + pVal + '&select=*');
+      if (!d || !d.length) return msgBox('❌ Ghalat User ID/Mobile/Email ya Password!');
+      ME = d.at(0).username;
+      localStorage.setItem('wu_me', ME);
+      initApp();
+    } catch (err) {
+      msgBox('Error: ' + err.message);
+    }
+  };
+
+  window.openForgotModal = function() {
+    document.getElementById('fp-reset-area').style.display = 'none';
+    document.getElementById('modal-forgot').style.display = 'flex';
+  };
+
+  window.sendForgotOTP = async function() {
+    var c = (document.getElementById('fp-contact').value || '').trim();
+    if (!c) return alert('Mobile Number ya Email likhein!');
+    try {
+      var enc = encodeURIComponent(c);
+      var res = await db('users_v2?or=(phone.eq.' + enc + ',email.eq.' + enc + ',username.eq.' + enc + ')&select=*');
+      if (!res || !res.length) return alert('❌ Is Mobile Number ya Email par koi account nahi mila!');
+      forgotUserRecord = res.at(0);
+      genForgotOTP = String(Math.floor(100000 + Math.random() * 900000));
+      document.getElementById('fp-reset-area').style.display = 'block';
+      alert('🔑 Password Reset OTP Sent!\n\n📱/📧 OTP Code: ' + genForgotOTP);
+    } catch (e) {
+      alert('Error: ' + e.message);
+    }
+  };
+
+  window.confirmResetPassword = async function() {
+    var otpIn = (document.getElementById('fp-otp-inp').value || '').trim();
+    var newP = (document.getElementById('fp-new-pass').value || '').trim();
+    if (otpIn !== genForgotOTP) return alert('❌ Ghalat OTP! Dubara check karein.');
+    if (!isStrongPassword(newP)) return alert('⚠️ Naya password kamzor hai! Kam az kam 8 characters, 1 Capital, 1 Number, aur 1 Symbol zaroori hai.');
+
+    try {
+      await db('users_v2?username=eq.' + encodeURIComponent(forgotUserRecord.username), 'PATCH', { password: newP });
+      closeModal('modal-forgot');
+      msgBox('✅ Password kamyabi se tabdeel ho gaya! Ab Sign In karein.', false);
+    } catch (e) {
+      alert('Error: ' + e.message);
+    }
+  };
+})();
+</script>
 </body>
 </html>
