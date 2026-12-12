@@ -2280,5 +2280,28 @@ window.addEventListener('load', function() {
   window.addEventListener('load', lockTypingBar);
 })();
 </script>
+<script>
+// Freeze Left Whatsup Window (#home), Right Chat Box (#chat-box) & Typing Bar on Click
+(function() {
+  function freezeAllWindows() {
+    if (window.innerWidth < 769) return;
+    var homeEl = document.getElementById('home');
+    var chatEl = document.getElementById('chat-box');
+    var barEl = document.querySelector('#chat-box .inp');
+
+    if (homeEl) {
+      homeEl.style.setProperty = function() {};
+    }
+    if (chatEl) {
+      chatEl.style.setProperty = function() {};
+    }
+    if (barEl) {
+      barEl.style.setProperty = function() {};
+    }
+  }
+  freezeAllWindows();
+  window.addEventListener('load', freezeAllWindows);
+})();
+</script>
 </body>
 </html>
