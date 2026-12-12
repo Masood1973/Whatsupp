@@ -502,10 +502,27 @@
   </script>
 
   <script src="script.js"></script>
-  <script src="settings.js"></script>
+  <script src="Settings.js"></script>
   <script src="features.js"></script>
   <script src="tab.js"></script>
   <script src="themes-lang.js"></script>
+  <script>
+    // Open Settings Automatically on Mouse Hover Over "Settings" in 3-Dots Menu
+    document.addEventListener('mouseover', function(e) {
+      var item = e.target.closest('#top-menu .menu-item');
+      if (!item || (item.textContent || '').indexOf('Settings') === -1) return;
+      var m = document.getElementById('top-menu');
+      if (m) m.style.display = 'none';
+      var sp = document.getElementById('settings-page');
+      if (sp) {
+        sp.style.cssText = 'display:flex !important;position:fixed !important;inset:0 !important;width:100vw !important;height:100dvh !important;background:#ffffff !important;color:#111b21 !important;z-index:2147483647 !important;flex-direction:column !important;overflow-y:auto !important;';
+        sp.querySelectorAll('.user-item').forEach(function(row) {
+          row.style.cssText = 'display:flex !important;align-items:center !important;justify-content:space-between !important;padding:14px 18px !important;border-bottom:1px solid #f0f2f5 !important;color:#111b21 !important;opacity:1 !important;visibility:visible !important;cursor:pointer !important;';
+        });
+      }
+    });
+  </script>
+
 <style>
   @media (min-width: 769px) {
     /* 1. Left-Most Vertical Sidebar Rail (0px se 60px) */
