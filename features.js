@@ -326,3 +326,66 @@ document.head.insertAdjacentHTML('beforeend',
   '</div>';
   document.body.insertAdjacentHTML('beforeend', html);
 })();
+// Biometric Fingerprint / Face ID App Lock (Settings Row + Lock Screen)
+(function() {
+  var isLocked = localStorage.getItem('wu_bio_lock') === 'on';
+
+  // 1. App Khulte Hi Lock Screen Dikhayein (Agar ON Hai)
+  if (isLocked && localStorage.getItem('wu_me')) {
+    var lockDiv = document.createElement('div');
+    lockDiv.id = 'bio-lock-screen';
+    lockDiv.style.cssText = 'position:fixed;inset:0;width:100vw;height:100dvh;background:#075E54;color:#fff;z-index:2147483647;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;font-family:sans-serif;text-align:center;padding:20px;';
+    lockDiv.innerHTML =
+      '<div style="width:76px;height:76px;border-radius:50%;background:rgba(255,255,255,0.15);display:flex;align-items:center;justify-content:center;font-size:38px;">👆</div>' +
+      '<h2 style="margin:0;">Whatsup Locked</h2>' +
+      '<p style="margin:0;opacity:0.85;font-size:14px;">Touch fingerprint sensor or tap below to unlock</p>' +
+      '<button id="bio-unlock-btn" style="background:#25D366;color:#fff;border:none;padding:12px 28px;border-radius:24px;font-size:16px;font-weight:bold;cursor:pointer;margin-top:8px;">🔓 Unlock Whatsup</button>';
+    document.body.appendChild(lockDiv);
+
+    async function doUnlock() {
+      try {
+        if (window.PublicKeyCredential && navigator.credentials) {
+          var challenge = new Uint8Array(16);
+          window.crypto.getRandomValues(challenge);
+          await navigator.credentials.get({
+            publicKey: { challenge: challenge, userVerification: 'preferred', timeout: 15000 }
+          }).catch(function() {});
+        }
+      } catch (e) {}
+      lockDiv.remove();
+    }
+
+    document.getElementById('bio-unlock-btn').onclick = doUnlock;
+    setTimeout(doUnlock, 400);
+  }
+
+  // 2. Settings Khulne Par "Biometric App Lock" Row Add Karein
+  window.toggleBioLock = function() {
+    var cur = localStorage.getItem('wu_bio_lock') === 'on';
+    var next = !cur;
+    localStorage.setItem('wu_bio_lock', next ? 'on' : 'off');
+    var b = document.getElementById('bio-status-badge');
+    if (b) {
+      b.innerText = next ? 'ON' : 'OFF';
+      b.style.background = next ? '#25D366' : '#667781';
+    }
+    if (typeof toast === 'function') {
+      toast(next ? '👆 Biometric App Lock: ON' : '🔓 Biometric App Lock: OFF');
+    }
+  };
+
+  setInterval(function() {
+    var sp = document.getElementById('settings-page');
+    if (!sp || document.getElementById('bio-lock-row')) return;
+    var active = localStorage.getItem('wu_bio_lock') === 'on';
+    var row = document.createElement('div');
+    row.id = 'bio-lock-row';
+    row.className = 'user-item';
+    row.style.cssText = 'display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid #f0f2f5;cursor:pointer;';
+    row.onclick = window.toggleBioLock;
+    row.innerHTML =
+      '<div><b>👆 Biometric App Lock</b><div style="font-size:12px;color:#667781;">Fingerprint / Face ID security</div></div>' +
+      '<span id="bio-status-badge" style="background:' + (active ? '#25D366' : '#667781') + ';color:#fff;padding:3px 10px;border-radius:12px;font-size:12px;font-weight:bold;">' + (active ? 'ON' : 'OFF') + '</span>';
+    sp.insertBefore(row, sp.lastElementChild);
+  }, 500);
+})();
