@@ -133,3 +133,17 @@ function toggleBioLock() {
     }
   };
 })();
+// Open Settings Automatically When Mouse Hovers Over "Settings" in 3-Dots Menu
+document.addEventListener('mouseover', function(e) {
+  var item = e.target.closest('#top-menu .menu-item');
+  if (!item) return;
+  if ((item.textContent || '').indexOf('Settings') !== -1) {
+    var m = document.getElementById('top-menu');
+    if (m) m.style.display = 'none';
+    if (typeof window.openSettings === 'function') {
+      window.openSettings();
+    } else if (typeof window.handleMenu === 'function') {
+      window.handleMenu(e, 'Settings');
+    }
+  }
+});
