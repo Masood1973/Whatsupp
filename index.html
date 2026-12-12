@@ -1786,5 +1786,23 @@ window.addEventListener('load', function() {
     }
   }
 </style>
+<script>
+// Lock #chat-box Position Forever on PC (Prevents Any Old Script From Moving "← Tahir" or "hello")
+(function() {
+  function freezeChatBox() {
+    var cb = document.getElementById('chat-box');
+    if (!cb || window.innerWidth < 769) return;
+    var origSetProp = cb.style.setProperty.bind(cb.style);
+    cb.style.setProperty = function(prop, val, prio) {
+      if (prop === 'left' || prop === 'width' || prop === 'max-width' || prop === 'transform') {
+        return; // Purane scripts ko left/width badalne se rok dein!
+      }
+      return origSetProp(prop, val, prio);
+    };
+  }
+  freezeChatBox();
+  window.addEventListener('load', freezeChatBox);
+})();
+</script>
 </body>
 </html>
