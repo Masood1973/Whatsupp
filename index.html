@@ -3,28 +3,24 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#25D366">
   <title>Whatsup</title>
   <link rel="stylesheet" href="style.css">
-  <script src="https://unpkg.com"></script>
 </head>
-<body onclick="handleBodyClick(event)">
-  <div id="toast"></div>
-
+<body>
   <div id="auth-screen">
     <div class="box">
       <h2>Whatsup</h2>
       <div id="auth-alert" class="err-alert"></div>
       <div class="tabs">
-        <div class="tab active" onclick="showAuthTab('in')">Sign In</div>
-        <div class="tab" onclick="showAuthTab('up')">Sign Up</div>
+        <div class="tab active" onclick="showTab('in')">Sign In</div>
+        <div class="tab" onclick="showTab('up')">Sign Up</div>
       </div>
-      <form id="form-in" onsubmit="handleSignIn(event)">
+      <form id="form-in" onsubmit="doSignIn(event)">
         <input id="in-u" placeholder="Username ya Phone" required>
         <input id="in-p" type="password" placeholder="Password" required>
         <button type="submit">Sign In</button>
       </form>
-      <form id="form-up" style="display:none" onsubmit="handleSignUp(event)">
+      <form id="form-up" style="display:none" onsubmit="doSignUp(event)">
         <input id="up-name" placeholder="Full Name" required>
         <input id="up-email" type="email" placeholder="Email" required>
         <input id="up-phone" type="tel" placeholder="Phone" required>
@@ -35,86 +31,112 @@
     </div>
   </div>
 
-  <div id="home">
+  <div id="home" style="display:none;flex-direction:column;height:100vh;background:#fff">
     <div class="header">
       <span class="logo">Whatsup</span>
-      <div class="top-icons">
-        <span onclick="document.getElementById('modal').style.display='flex'">➕</span>
-        <span onclick="toggleMenu(event)" style="font-weight:bold;padding:0 4px">⋮</span>
-      </div>
-      <div id="top-menu" class="menu-drop">
-        <div class="menu-item" onclick="menuAction('New group')">New group</div>
-        <div class="menu-item" onclick="menuAction('New community')">New community</div>
-        <div class="menu-item" onclick="menuAction('Read all')">Read all</div>
-        <div class="menu-item" onclick="logout()" style="color:#ef4444;border-top:1px solid #eee">Logout (<span id="me-label"></span>)</div>
-      </div>
+      <span onclick="localStorage.clear();location.reload()" style="cursor:pointer;font-size:14px">Logout (<b id="me-name"></b>)</span>
     </div>
-
-    <div id="tab-chats" style="display:flex;flex-direction:column;flex:1;overflow:hidden">
-      <div class="search-wrap"><input type="text" id="search-inp" onkeyup="renderUsers()" placeholder="🔍 Search users..."></div>
-      <div class="chips">
-        <div class="chip active" onclick="setFilter('all',this)">All</div>
-        <div class="chip" onclick="setFilter('fav',this)">Favorites ⭐</div>
-        <div class="chip" onclick="setFilter('comm',this)">Communities</div>
-        <div class="chip" onclick="setFilter('unread',this)">Unread <span id="unread-chip"></span></div>
+    <div style="padding:15px;flex:1;display:flex;flex-direction:column">
+      <div style="display:flex;gap:8px;margin-bottom:12px">
+        <input id="chat-to" placeholder="Jis se baat karni hai uska Username likhein..." style="margin:0">
+        <button onclick="openChat()" style="width:auto;margin:0;padding:0 16px">Chat</button>
       </div>
-      <div id="user-list" class="list-area"></div>
-      <button class="fab" onclick="document.getElementById('modal').style.display='flex'">+</button>
-    </div>
-
-    <div id="tab-updates" class="list-area" style="display:none;padding:12px">
-      <div style="display:flex;gap:8px;margin-bottom:14px">
-        <input id="st-input" placeholder="Apna status likhein..." style="flex:1;margin:0;border-radius:20px">
-        <button onclick="postStatus()" style="width:auto;margin:0;padding:0 16px;border-radius:20px">Post</button>
-      </div>
-      <h4 style="margin:6px 0;color:#54656f">Recent Updates</h4>
-      <div id="status-list"></div>
-    </div>
-
-    <div id="tab-communities" class="list-area" style="display:none;padding:14px">
-      <div class="user-item" onclick="menuAction('New community')" style="background:#f0f2f5;border-radius:12px">
-        <div><b>👥 New Community</b><div style="font-size:12px;color:#667781">Apni community aur groups banayein</div></div>
-        <span style="font-size:20px;color:#25D366;font-weight:bold">+</span>
-      </div>
-      <h4 style="margin:14px 0 6px;color:#54656f">Your Communities</h4>
-      <div id="comm-list"></div>
-    </div>
-
-    <div class="nav">
-      <div class="nav-btn active" onclick="switchTab('chats',this)"><div class="nav-ic">💬</div><span>Chats</span></div>
-      <div class="nav-btn" onclick="switchTab('updates',this)"><div class="nav-ic">⭕</div><span>Updates</span></div>
-      <div class="nav-btn" onclick="switchTab('communities',this)"><div class="nav-ic">👥</div><span>Communities</span></div>
-    </div>
-  </div>
-
-  <div id="modal" class="modal">
-    <div class="mbox">
-      <h3>Nayi Chat</h3>
-      <input id="new-u" placeholder="Username likhein">
-      <div style="display:flex;gap:8px;margin-top:8px">
-        <button onclick="document.getElementById('modal').style.display='none'" style="background:#ccc;color:#111">Cancel</button>
-        <button onclick="startChat()">Chat</button>
+      <div id="chat-area" style="display:none;flex:1;flex-direction:column">
+        <div style="background:#f0f2f5;padding:8px 12px;border-radius:8px;margin-bottom:8px;font-weight:bold" id="chat-with"></div>
+        <div id="msgs" style="flex:1;overflow-y:auto;background:#efeae2;padding:10px;border-radius:8px;margin-bottom:8px;display:flex;flex-direction:column;gap:6px"></div>
+        <div style="display:flex;gap:6px">
+          <input id="msg-txt" placeholder="Message likhein..." style="margin:0" onkeypress="if(event.key==='Enter')sendMsg()">
+          <button onclick="sendMsg()" style="width:auto;margin:0;padding:0 18px">Send</button>
+        </div>
       </div>
     </div>
   </div>
 
-  <div id="chat-box">
-    <div class="header">
-      <span onclick="back()" style="font-size:20px;cursor:pointer">←</span>
-      <strong id="ctitle"></strong>
-      <span onclick="clearChat()" style="font-size:14px;cursor:pointer">🗑 Clear</span>
-    </div>
-    <div id="messages"></div>
-    <div class="inp">
-      <input type="file" id="file-inp" style="display:none" onchange="sendFile(this)">
-      <button class="cbtn" style="background:#54656f" onclick="document.getElementById('file-inp').click()">📎</button>
-      <input type="text" id="minput" placeholder="Message" oninput="toggleBtn()" onkeypress="if(event.key==='Enter')send()">
-      <button id="mic-btn" class="cbtn" onclick="toggleRec()">🎤</button>
-      <button id="send-btn" class="cbtn" style="display:none" onclick="send()">➤</button>
-    </div>
-  </div>
+  <script>
+    const PID = "ifkmvaeswrvefdlyvgdf";
+    const KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imlma212YWVzd3J2ZWZkbHl2Z2RmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY3ODc1MTEsImV4cCI6MjExMjM2MzUxMX0.qpGS9el7Um99NUjRkodPWAq8d-ucymmJOlZx01mRYyc";
+    const API = "https://" + PID + ".supabase.co/rest/v1/";
+    let ME = localStorage.getItem("wu_me") || "";
+    let OTHER = "", timer = null;
 
-  <script src="script.js"></script>
-  <script src="features.js"></script>
+    function msgBox(t, err=true) {
+      const a = document.getElementById("auth-alert");
+      a.className = err ? "err-alert" : "msg-alert";
+      a.innerText = t; a.style.display = "block";
+    }
+    function showTab(t) {
+      document.getElementById("form-in").style.display = t==="in"?"block":"none";
+      document.getElementById("form-up").style.display = t==="up"?"block":"none";
+      document.querySelectorAll(".tab")[0].classList.toggle("active", t==="in");
+      document.querySelectorAll(".tab")[1].classList.toggle("active", t==="up");
+    }
+    async function db(path, method="GET", body=null) {
+      const r = await fetch(API + path, {
+        method,
+        headers: { "apikey": KEY, "Authorization": "Bearer " + KEY, "Content-Type": "application/json", "Prefer": "return=representation" },
+        body: body ? JSON.stringify(body) : null
+      });
+      const txt = await r.text();
+      const d = txt ? JSON.parse(txt) : null;
+      if (!r.ok) throw new Error((d && d.message) || "HTTP " + r.status);
+      return d;
+    }
+    async function doSignUp(e) {
+      e.preventDefault();
+      msgBox("Account ban raha hai...", false);
+      try {
+        const u = document.getElementById("up-u").value.trim();
+        await db("users_v2", "POST", [{
+          name: document.getElementById("up-name").value.trim(),
+          email: document.getElementById("up-email").value.trim(),
+          phone: document.getElementById("up-phone").value.trim(),
+          username: u,
+          password: document.getElementById("up-p").value.trim()
+        }]);
+        ME = u; localStorage.setItem("wu_me", ME); startHome();
+      } catch (err) { msgBox("Error: " + err.message); }
+    }
+    async function doSignIn(e) {
+      e.preventDefault();
+      msgBox("Sign in ho raha hai...", false);
+      try {
+        const u = encodeURIComponent(document.getElementById("in-u").value.trim());
+        const p = encodeURIComponent(document.getElementById("in-p").value.trim());
+        const d = await db(`users_v2?username=eq.${u}&password=eq.${p}&select=*`);
+        if (!d || !d.length) return msgBox("Username ya password ghalat hai!");
+        ME = d[0].username; localStorage.setItem("wu_me", ME); startHome();
+      } catch (err) { msgBox("Error: " + err.message); }
+    }
+    function startHome() {
+      document.getElementById("auth-screen").style.display = "none";
+      document.getElementById("home").style.display = "flex";
+      document.getElementById("me-name").innerText = ME;
+    }
+    function openChat() {
+      OTHER = document.getElementById("chat-to").value.trim();
+      if (!OTHER) return;
+      document.getElementById("chat-area").style.display = "flex";
+      document.getElementById("chat-with").innerText = "Chat: " + OTHER;
+      loadMsgs();
+      if (timer) clearInterval(timer);
+      timer = setInterval(loadMsgs, 3000);
+    }
+    async function loadMsgs() {
+      if (!OTHER) return;
+      const u1 = encodeURIComponent(ME), u2 = encodeURIComponent(OTHER);
+      const d = await db(`messages?or=(and(sender.eq.${u1},receiver.eq.${u2}),and(sender.eq.${u2},receiver.eq.${u1}))&order=id.asc`);
+      document.getElementById("msgs").innerHTML = (d||[]).map(m =>
+        `<div class="msg ${m.sender===ME?'me':'other'}"><b>${m.sender}:</b> ${m.text}</div>`
+      ).join("");
+    }
+    async function sendMsg() {
+      const t = document.getElementById("msg-txt").value.trim();
+      if (!t || !OTHER) return;
+      document.getElementById("msg-txt").value = "";
+      await db("messages", "POST", [{ sender: ME, receiver: OTHER, text: t }]);
+      loadMsgs();
+    }
+    if (ME) startHome();
+  </script>
 </body>
 </html>
