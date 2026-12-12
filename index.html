@@ -1357,5 +1357,125 @@ setInterval(function() {
   setInterval(filterPcPills, 500);
 })();
 </script>
+<style>
+  /* FINAL MASTER LOCK: Zero Overlap & Zero Flicker on PC (>= 769px) */
+  @media (min-width: 769px) {
+    /* 1. Left Rail: Exact 0px se 60px */
+    #wa-vertical-rail {
+      position: fixed !important;
+      top: 0 !important;
+      left: 0 !important;
+      width: 60px !important;
+      height: 100dvh !important;
+      z-index: 1000 !important;
+    }
+
+    /* 2. Middle Whatsup List: Exact 60px se 420px (Width = 360px) */
+    .app-wrap {
+      position: fixed !important;
+      top: 0 !important;
+      left: 60px !important;
+      width: 360px !important;
+      min-width: 360px !important;
+      max-width: 360px !important;
+      height: 100dvh !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      border-right: 1px solid #d1d7db !important;
+      overflow-x: hidden !important;
+      z-index: 500 !important;
+      box-sizing: border-box !important;
+    }
+
+    /* 3. Right User Chat Window: Exact 420px se aakhir tak (0px Overlap!) */
+    body > div:not(.app-wrap):not(#wa-vertical-rail):not(#wa-rail-bottom):not(#live-msg-popup):not(#wa-safe-mobile-bar):not(#settings-box):not([id*="modal"]) {
+      left: 420px !important;
+      width: calc(100vw - 420px) !important;
+      max-width: calc(100vw - 420px) !important;
+      margin: 0 !important;
+      transform: none !important;
+      box-sizing: border-box !important;
+    }
+  }
+</style>
+
+<script>
+// Kill All Old Flickering Layout Timers & Lock Exact Non-Overlapping Boundaries Once
+(function() {
+  // Purane sabhi background intervals ko ek baar saaf karein
+  var highestId = window.setInterval(function(){}, 99999);
+  for (var i = 1; i <= highestId; i++) {
+    window.clearInterval(i);
+  }
+
+  function applyCleanLayout() {
+    if (window.innerWidth < 769) return;
+    var wrap = document.querySelector('.app-wrap');
+    if (wrap) {
+      wrap.style.setProperty('left', '60px', 'important');
+      wrap.style.setProperty('width', '360px', 'important');
+      wrap.style.setProperty('max-width', '360px', 'important');
+    }
+
+    // Filter tabs: Sirf All, Unread, Communities, + rakhein
+    document.querySelectorAll('.app-wrap button, .app-wrap div, .app-wrap span').forEach(function(el) {
+      if (el.children.length > 0) return;
+      var t = (el.textContent || '').trim().toLowerCase();
+      if (t === 'favorites' || t === 'favourite' || t === 'people' || t === 'peoples') {
+        el.style.setProperty('display', 'none', 'important');
+      }
+    });
+
+    // Right chat window ko exact 420px par lock karein
+    var videoIcon = Array.from(document.querySelectorAll('span, button, div')).find(function(el) {
+      var t = (el.textContent || '').trim();
+      return el.offsetParent !== null && (t === '📹' || t === '🗑');
+    });
+    if (videoIcon) {
+      var chatScreen = videoIcon;
+      while (chatScreen.parentElement && chatScreen.parentElement !== document.body && !chatScreen.parentElement.classList.contains('app-wrap')) {
+        chatScreen = chatScreen.parentElement;
+      }
+      if (chatScreen && chatScreen !== document.body) {
+        chatScreen.style.setProperty('position', 'fixed', 'important');
+        chatScreen.style.setProperty('top', '0', 'important');
+        chatScreen.style.setProperty('left', '420px', 'important');
+        chatScreen.style.setProperty('width', 'calc(100vw - 420px)', 'important');
+        chatScreen.style.setProperty('max-width', 'calc(100vw - 420px)', 'important');
+        chatScreen.style.setProperty('z-index', '600', 'important');
+      }
+    }
+
+    // Typing bar ko exact 432px par lock karein
+    var clipBtn = Array.from(document.querySelectorAll('button, span, div')).find(function(el) {
+      return el.children.length === 0 && el.textContent && el.textContent.trim() === '📎';
+    });
+    if (clipBtn && clipBtn.parentElement && clipBtn.parentElement.offsetParent !== null) {
+      clipBtn.parentElement.style.setProperty('left', '432px', 'important');
+      clipBtn.parentElement.style.setProperty('right', '14px', 'important');
+      clipBtn.parentElement.style.setProperty('width', 'auto', 'important');
+    }
+  }
+
+  applyCleanLayout();
+  window.addEventListener('resize', applyCleanLayout);
+  document.addEventListener('click', function() { setTimeout(applyCleanLayout, 50); });
+})();
+</script>
+<style>
+  @media (min-width: 769px) {
+    /* Typing bar ko thoda chhota aur balanced width dein */
+    #wa-input-bar,
+    body > div:has(#msg-inp),
+    div:has(> input[placeholder*="Message"]) {
+      left: 440px !important;
+      right: 20px !important;
+      width: calc(100vw - 460px) !important;
+      max-width: 760px !important;
+      margin: 0 auto !important;
+      bottom: 12px !important;
+    }
+  }
+</style>
 </body>
 </html>
