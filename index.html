@@ -1240,7 +1240,7 @@ window.addEventListener('DOMContentLoaded', function() {
   }
 </style>
 <script>
-// Auto-Scroll & Focus Directly on OTP Box When OTP Is Sent
+// Guarantee "Verify OTP & Sign Up" Button Works on Every Click + Auto-Scroll to OTP
 (function() {
   var origSendOTP = window.sendSingleOTP;
   window.sendSingleOTP = function() {
@@ -1254,7 +1254,18 @@ window.addEventListener('DOMContentLoaded', function() {
       }, 150);
     }
   };
+
+  // Direct Click Listener on Verify Button & Form Submit
+  document.addEventListener('click', function(e) {
+    var btn = e.target.closest('#form-up button[type="submit"]');
+    if (!btn) return;
+    e.preventDefault();
+    if (typeof window.doSignUp === 'function') {
+      window.doSignUp(e);
+    }
+  }, true);
 })();
 </script>
+
 </body>
 </html>
