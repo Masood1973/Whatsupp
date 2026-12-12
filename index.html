@@ -2231,5 +2231,54 @@ window.addEventListener('load', function() {
   }, true);
 })();
 </script>
+<style>
+  @media (min-width: 769px) {
+    /* Typing bar ko har click par hilne (collapse/expand) se 100% rokein */
+    #chat-box .inp {
+      position: fixed !important;
+      bottom: 0px !important;
+      left: clamp(310px, 31.1vw, 420px) !important;
+      right: 0px !important;
+      width: calc(100vw - clamp(310px, 31.1vw, 420px)) !important;
+      max-width: none !important;
+      transform: none !important;
+      display: flex !important;
+      align-items: center !important;
+      gap: 10px !important;
+      background: #f0f2f5 !important;
+      border-top: 1px solid #d1d7db !important;
+      padding: 10px 16px !important;
+      margin: 0px !important;
+      box-sizing: border-box !important;
+      transition: none !important;
+    }
+    #chat-box .inp #minput {
+      flex: 1 !important;
+      width: auto !important;
+      min-width: 0 !important;
+      background: #ffffff !important;
+      border-radius: 22px !important;
+      padding: 10px 16px !important;
+      border: 1px solid #e9edef !important;
+      box-shadow: none !important;
+      transition: none !important;
+    }
+  }
+</style>
+
+<script>
+// Freeze Typing Bar Styles so Clicking Blank Space Cannot Collapse or Expand It
+(function() {
+  function lockTypingBar() {
+    var bar = document.querySelector('#chat-box .inp');
+    var inp = document.getElementById('minput');
+    if (!bar || window.innerWidth < 769) return;
+    bar.style.setProperty = function() {};
+    if (inp) inp.style.setProperty = function() {};
+  }
+  lockTypingBar();
+  window.addEventListener('load', lockTypingBar);
+})();
+</script>
 </body>
 </html>
