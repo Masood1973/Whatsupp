@@ -560,5 +560,41 @@
     }
   }
 </style>
+<script>
+// Force Show Typing Box on Mobile When Inside Any Chat
+setInterval(function() {
+  if (window.innerWidth > 768) return;
+
+  var inp = document.getElementById('msg-inp') || document.querySelector('input[placeholder*="Message"], input[placeholder*="پیغام"], input[placeholder*="رسالة"]');
+  if (!inp) return;
+
+  var bar = document.getElementById('wa-input-bar') || inp.closest('form') || inp.parentElement.parentElement || inp.parentElement;
+  var msgBox = document.getElementById('messages');
+  var isChatOpen = (window.active || (typeof active !== 'undefined' && active)) || (msgBox && msgBox.offsetParent !== null);
+
+  if (isChatOpen) {
+    if (bar && bar.parentElement !== document.body) {
+      document.body.appendChild(bar);
+    }
+    if (bar) {
+      bar.style.setProperty('display', 'flex', 'important');
+      bar.style.setProperty('visibility', 'visible', 'important');
+      bar.style.setProperty('opacity', '1', 'important');
+      bar.style.setProperty('position', 'fixed', 'important');
+      bar.style.setProperty('bottom', '0px', 'important');
+      bar.style.setProperty('left', '50%', 'important');
+      bar.style.setProperty('transform', 'translateX(-50%)', 'important');
+      bar.style.setProperty('width', '100%', 'important');
+      bar.style.setProperty('max-width', '480px', 'important');
+      bar.style.setProperty('z-index', '99999', 'important');
+    }
+    inp.style.setProperty('display', 'block', 'important');
+    inp.style.setProperty('visibility', 'visible', 'important');
+    inp.style.setProperty('flex', '1', 'important');
+  } else if (bar) {
+    bar.style.setProperty('display', 'none', 'important');
+  }
+}, 250);
+</script>
 </body>
 </html>
