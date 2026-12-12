@@ -597,7 +597,7 @@ setInterval(function() {
 }, 250);
 </script>
 <script>
-// Pull Original Typing Bar Out to document.body on Mobile So Nothing Can Hide It
+// Pull Original Typing Bar Out to document.body on Mobile & Keep File Input Hidden
 setInterval(function() {
   if (window.innerWidth > 768) return;
 
@@ -609,7 +609,6 @@ setInterval(function() {
   var bar = clipBtn.parentElement;
   if (!bar) return;
 
-  // Check karein ke chat header ("←" ya "📹") screen par khula hai ya nahi
   var isChatOpen = Array.from(document.querySelectorAll('span, button, div')).some(function(el) {
     var t = (el.textContent || '').trim();
     return el.offsetParent !== null && (t === '←' || t === '📹' || t === '🗑') && el.getBoundingClientRect().top < 100;
@@ -620,7 +619,13 @@ setInterval(function() {
       document.body.appendChild(bar);
     }
     bar.style.cssText = 'display:flex !important;visibility:visible !important;opacity:1 !important;position:fixed !important;bottom:8px !important;left:8px !important;right:8px !important;width:auto !important;max-width:480px !important;margin:0 auto !important;z-index:2147483647 !important;background:transparent !important;align-items:center !important;gap:8px !important;';
-    var inp = bar.querySelector('input');
+
+    var fileInp = bar.querySelector('input[type="file"]');
+    if (fileInp) {
+      fileInp.style.setProperty('display', 'none', 'important');
+    }
+
+    var inp = bar.querySelector('input[type="text"], input:not([type="file"])');
     if (inp) {
       inp.style.cssText = 'display:block !important;visibility:visible !important;flex:1 !important;min-width:0 !important;background:#fff !important;padding:11px 14px !important;border-radius:24px !important;border:1px solid #ccc !important;font-size:15px !important;';
     }
