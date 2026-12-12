@@ -1753,6 +1753,16 @@ window.addEventListener('load', function() {
       z-index: 600 !important;
       box-sizing: border-box !important;
     }
+
+    /* ← Tahir Header aur Message Bubbles ko Poora Bahar Saaf Dikhayein */
+    #chat-box .header {
+      padding-left: 38px !important;
+    }
+    #chat-box #messages {
+      padding-left: 38px !important;
+      padding-right: 24px !important;
+    }
+
     /* Compact 75% (9-inch ratio) Transparent Typing Bar + Icons Attached */
     #chat-box .inp {
       position: fixed !important;
@@ -1804,17 +1814,5 @@ window.addEventListener('load', function() {
   window.addEventListener('load', freezeChatBox);
 })();
 </script>
-<style>
-  @media (min-width: 769px) {
-    /* ← Tahir header aur messages bubbles ko bilkul saaf bahar dikhayein */
-    #chat-box .header {
-      padding-left: 24px !important;
-    }
-    #chat-box #messages {
-      padding-left: 24px !important;
-      padding-right: 24px !important;
-    }
-  }
-</style>
 </body>
 </html>
