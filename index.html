@@ -597,78 +597,36 @@ setInterval(function() {
 }, 250);
 </script>
 <script>
-// Guaranteed Mobile Typing Bar (Finds Existing Bar OR Builds Working WhatsApp Bar at Bottom)
-(function() {
-  setInterval(function() {
-    if (window.innerWidth > 768) return;
-
-    var msgBox = document.getElementById('messages');
-    var isChatOpen = (window.active || (typeof active !== 'undefined' && active)) || (msgBox && msgBox.offsetParent !== null);
-    var inp = document.getElementById('msg-inp') || document.querySelector('input[placeholder*="Message"], input[placeholder*="پیغام"], input[placeholder*="رسالة"]');
-
-    // Agar asli typing bar maujood hai toh usay bilkul upar layein
-    if (inp) {
-      var bar = document.getElementById('wa-input-bar') || inp.closest('form') || inp.parentElement.parentElement || inp.parentElement;
-      if (isChatOpen && bar) {
-        if (bar.parentElement !== document.body) document.body.appendChild(bar);
-        bar.style.cssText = 'display:flex !important;visibility:visible !important;opacity:1 !important;position:fixed !important;bottom:8px !important;left:50% !important;transform:translateX(-50%) !important;width:96% !important;max-width:470px !important;z-index:2147483647 !important;background:transparent !important;align-items:center !important;gap:8px !important;';
-        inp.style.cssText = 'display:block !important;visibility:visible !important;flex:1 !important;background:#fff !important;padding:11px 14px !important;border-radius:24px !important;border:1px solid #ccc !important;font-size:15px !important;';
-      } else if (bar) {
-        bar.style.setProperty('display', 'none', 'important');
-      }
-      return;
-    }
-<script>
-// 100% Guaranteed Mobile Typing Bar (Detects Chat Header Icons 📹 📞 🗑 & Shows Input Bar)
+// Pull Original Typing Bar Out to document.body on Mobile So Nothing Can Hide It
 setInterval(function() {
   if (window.innerWidth > 768) return;
 
-  // Chat header ke right side icons (📹 ya 📞 ya 🗑) ya left arrow se chat open check karein
-  var topAreaEls = Array.from(document.querySelectorAll('span, button, div, a')).filter(function(el) {
-    if (!el.offsetParent) return false;
-    var r = el.getBoundingClientRect();
-    return r.top >= 0 && r.top < 100;
+  var clipBtn = Array.from(document.querySelectorAll('button, span, div')).find(function(el) {
+    return el.children.length === 0 && el.textContent && el.textContent.trim() === '📎';
   });
+  if (!clipBtn) return;
 
-  var isChatOpen = topAreaEls.some(function(el) {
+  var bar = clipBtn.parentElement;
+  if (!bar) return;
+
+  // Check karein ke chat header ("←" ya "📹") screen par khula hai ya nahi
+  var isChatOpen = Array.from(document.querySelectorAll('span, button, div')).some(function(el) {
     var t = (el.textContent || '').trim();
-    return t === '←' || t === '📹' || t === '🗑';
+    return el.offsetParent !== null && (t === '←' || t === '📹' || t === '🗑') && el.getBoundingClientRect().top < 100;
   });
 
-  var bar = document.getElementById('wa-safe-mobile-bar');
-  if (!isChatOpen) {
-    if (bar) bar.style.display = 'none';
-    return;
-  }
-
-  if (!bar) {
-    bar = document.createElement('div');
-    bar.id = 'wa-safe-mobile-bar';
-    bar.style.cssText = 'position:fixed;bottom:12px;left:10px;right:10px;display:flex;align-items:center;gap:8px;z-index:2147483647;';
-    bar.innerHTML =
-      '<input id="wa-safe-inp" type="text" placeholder="Message" style="flex:1;padding:12px 16px;border-radius:24px;border:1px solid #d1d7db;background:#ffffff;color:#111b21;font-size:15px;box-shadow:0 2px 8px rgba(0,0,0,0.25);outline:none;">' +
-      '<button id="wa-safe-send" type="button" style="width:46px;height:46px;border-radius:50%;border:none;background:#25D366;color:#ffffff;font-size:19px;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,0.25);flex-shrink:0;">➤</button>';
-    document.body.appendChild(bar);
-
-    function sendMobileMsg() {
-      var inp = document.getElementById('wa-safe-inp');
-      var txt = (inp.value || '').trim();
-      if (!txt) return;
-      inp.value = '';
-      var origInp = document.querySelector('input[type="text"]:not(#wa-safe-inp)');
-      var origBtn = document.querySelector('button[type="submit"], button[onclick*="send"], #send-btn');
-      if (origInp) {
-        origInp.value = txt;
-        origInp.dispatchEvent(new Event('input', { bubbles: true }));
-      }
-      if (origBtn) origBtn.click();
-      else if (typeof sendMsg === 'function') sendMsg(txt);
+  if (isChatOpen) {
+    if (bar.parentElement !== document.body) {
+      document.body.appendChild(bar);
     }
-
-    document.getElementById('wa-safe-send').onclick = sendMobileMsg;
-    document.getElementById('wa-safe-inp').onkeydown = function(e) { if (e.key === 'Enter') sendMobileMsg(); };
+    bar.style.cssText = 'display:flex !important;visibility:visible !important;opacity:1 !important;position:fixed !important;bottom:8px !important;left:8px !important;right:8px !important;width:auto !important;max-width:480px !important;margin:0 auto !important;z-index:2147483647 !important;background:transparent !important;align-items:center !important;gap:8px !important;';
+    var inp = bar.querySelector('input');
+    if (inp) {
+      inp.style.cssText = 'display:block !important;visibility:visible !important;flex:1 !important;min-width:0 !important;background:#fff !important;padding:11px 14px !important;border-radius:24px !important;border:1px solid #ccc !important;font-size:15px !important;';
+    }
+  } else {
+    bar.style.setProperty('display', 'none', 'important');
   }
-  bar.style.display = 'flex';
 }, 250);
 </script>
 </body>
