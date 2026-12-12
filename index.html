@@ -486,7 +486,6 @@
 // Mobile Phone Back Button / Gesture se Settings & Modals Band Karein
 (function() {
   var modalIds = ['settings-box', 'prof-modal', 'acc-modal', 'priv-modal', 'lang-modal', 'linked-dev-modal', 'bc-create-modal'];
-
   setInterval(function() {
     var anyOpen = modalIds.some(function(id) {
       var el = document.getElementById(id);
@@ -499,7 +498,6 @@
       window._waModalPushed = false;
     }
   }, 250);
-
   window.addEventListener('popstate', function() {
     var closedAny = false;
     modalIds.forEach(function(id) {
@@ -523,7 +521,6 @@
     height: 100dvh !important;
     z-index: 999999 !important;
   }
-
   /* 2. Mobile screen par Typing Box / Bar ko hamesha bottom par visible rakhein */
   @media (max-width: 768px) {
     #wa-input-bar, .chat-foot, .inp-wrap, #msg-form {
@@ -587,15 +584,12 @@ setInterval(function() {
     return el.children.length === 0 && el.textContent && el.textContent.trim() === '📎';
   });
   if (!clipBtn) return;
-
   var bar = clipBtn.parentElement;
   if (!bar) return;
-
   var isChatOpen = Array.from(document.querySelectorAll('span, button, div')).some(function(el) {
     var t = (el.textContent || '').trim();
     return el.offsetParent !== null && (t === '←' || t === '📹' || t === '🗑') && el.getBoundingClientRect().top < 100;
   });
-
   if (isChatOpen) {
     if (bar.parentElement !== document.body) {
       document.body.appendChild(bar);
@@ -606,7 +600,6 @@ setInterval(function() {
     if (fileInp) {
       fileInp.style.setProperty('display', 'none', 'important');
     }
-
     var inp = bar.querySelector('input[type="text"], input:not([type="file"])');
     if (inp) {
       inp.style.cssText = 'display:block !important;visibility:visible !important;flex:1 !important;min-width:0 !important;background:#fff !important;padding:11px 14px !important;border-radius:24px !important;border:1px solid #ccc !important;font-size:15px !important;';
@@ -622,7 +615,6 @@ setInterval(function() {
   var audioCtx = null;
   var prevState = {};
   var ready = false;
-
   function unlockAudio() {
     try {
       if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
@@ -664,11 +656,9 @@ setInterval(function() {
       });
     } catch (e) {}
   }
-
   function showAlertPopup(name, msg, cardEl) {
     var old = document.getElementById('live-msg-popup');
     if (old) old.remove();
-
     var pop = document.createElement('div');
     pop.id = 'live-msg-popup';
     pop.style.cssText = 'position:fixed;top:12px;left:12px;right:12px;max-width:440px;margin:0 auto;background:#075E54;color:#fff;padding:12px 16px;border-radius:14px;box-shadow:0 8px 24px rgba(0,0,0,0.4);z-index:2147483647;display:flex;align-items:center;gap:12px;cursor:pointer;font-family:sans-serif;';
@@ -678,7 +668,6 @@ setInterval(function() {
         '<div style="font-weight:700;font-size:14px;">' + name + '</div>' +
         '<div style="font-size:12px;opacity:0.95;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + msg + '</div>' +
       '</div>';
-
     pop.onclick = function() {
       pop.remove();
       if (cardEl) cardEl.click();
@@ -690,30 +679,23 @@ setInterval(function() {
   setInterval(function() {
     var uList = document.getElementById('user-list');
     if (!uList) return;
-
     var cards = Array.from(uList.children).filter(function(el) {
       return el.id !== 'bc-cards-wrap' && el.textContent && el.textContent.trim().length > 0;
     });
-
     cards.forEach(function(card, idx) {
       var pieces = Array.from(card.querySelectorAll('*'))
         .filter(function(n) { return n.children.length === 0 && n.textContent && n.textContent.trim().length > 0; })
         .map(function(n) { return n.textContent.trim(); });
-
       if (pieces.length === 0) return;
-
       // Avatar single letter ko skip kar ke asli Name aur Preview nikalein
       var filtered = pieces.filter(function(p, i) { return !(i === 0 && p.length === 1 && !/^\d+$/.test(p)); });
       var name = filtered[0] || ('Chat ' + idx);
-
       var badgeNum = 0;
       pieces.forEach(function(p) {
         if (/^\d+$/.test(p)) badgeNum = parseInt(p, 10);
       });
-
       var preview = filtered.find(function(p, i) { return i > 0 && !/^\d+$/.test(p) && !/^\d{1,2}:\d{2}/.test(p); }) || 'New message';
       if (preview.startsWith('E2E:')) preview = '🔒 Encrypted message';
-
       var prev = prevState[name];
       if (ready && prev) {
         var gotNewUnread = badgeNum > prev.badge;
@@ -725,7 +707,6 @@ setInterval(function() {
       }
       prevState[name] = { badge: badgeNum, preview: preview };
     });
-
     if (cards.length > 0) ready = true;
   }, 1500);
 })();
@@ -758,7 +739,6 @@ setInterval(function() {
     for (var j = 0; j < bytes.length; j++) bin += String.fromCharCode(bytes[j]);
     return 'data:audio/wav;base64,' + btoa(bin);
   }
-
   var bellAudio = new Audio(buildBellWavDataUri());
   bellAudio.preload = 'auto';
 
@@ -776,7 +756,6 @@ setInterval(function() {
   ['touchstart', 'click', 'keydown'].forEach(function(ev) {
     document.addEventListener(ev, primeBell, { once: true, passive: true });
   });
-
   window.playSelectedTone = function() {
     try {
       bellAudio.muted = false;
@@ -792,7 +771,6 @@ setInterval(function() {
     padding-bottom: 85px !important;
     box-sizing: border-box !important;
   }
-
   /* 2. PC / Computer Screen (>= 769px): Left Main List + Right Badi Chat Window Side-by-Side */
   @media (min-width: 769px) {
     html, body {
@@ -891,23 +869,19 @@ setInterval(function() {
       return el.offsetParent !== null && (t === '←' || t === '📹' || t === '🗑') && el.getBoundingClientRect().top < 100;
     });
   }
-
   function findClipBar() {
     var clipBtn = Array.from(document.querySelectorAll('button, span, div')).find(function(el) {
       return el.children.length === 0 && el.textContent && el.textContent.trim() === '📎';
     });
     return clipBtn ? clipBtn.parentElement : null;
   }
-
   setInterval(function() {
     var chatOpen = isChatOpenNow();
     var bar = findClipBar();
-
     // 1. Typing Bar Control (Main screen par hidden, chat open hone par visible)
     if (bar) {
       var fInp = bar.querySelector('input[type="file"]');
       if (fInp) fInp.style.setProperty('display', 'none', 'important');
-
       if (!chatOpen) {
         bar.style.setProperty('display', 'none', 'important');
       } else {
