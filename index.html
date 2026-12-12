@@ -1195,50 +1195,30 @@ window.addEventListener('DOMContentLoaded', function() {
 <style>
   #auth-screen {
     overflow-y: auto !important;
-    display: flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    padding: 10px !important;
+    padding: 24px 12px 60px !important;
     box-sizing: border-box !important;
   }
 
   #auth-screen .auth-box {
-    max-width: 360px !important;
-    width: 92% !important;
-    padding: 16px 18px !important;
-    margin: auto !important;
+    max-width: 370px !important;
+    width: 94% !important;
+    margin: 0 auto !important;
+    padding: 18px 18px !important;
   }
 
-  #auth-screen .auth-box h2 {
-    font-size: 20px !important;
-    margin: 2px 0 !important;
-  }
-
-  #auth-screen .tabs {
-    margin-bottom: 10px !important;
-  }
-
-  #auth-screen input {
-    padding: 9px 11px !important;
-    margin-bottom: 7px !important;
-    font-size: 13px !important;
-  }
-
-  #auth-screen button {
-    padding: 10px !important;
-    font-size: 14px !important;
-  }
-
-  #pass-rules {
-    display: grid !important;
-    grid-template-columns: 1fr 1fr !important;
-    gap: 2px 6px !important;
-    padding: 6px 8px !important;
-    margin-bottom: 8px !important;
-    font-size: 10.5px !important;
-    line-height: 1.45 !important;
+  @media (min-width: 769px) {
+    #auth-screen {
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      padding: 16px !important;
+    }
+    #auth-screen .auth-box {
+      margin: auto !important;
+    }
   }
 </style>
+
 <script>
 // Guarantee "Verify OTP & Sign Up" Button Works on Every Click + Auto-Scroll to OTP
 (function() {
