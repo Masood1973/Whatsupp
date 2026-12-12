@@ -117,3 +117,19 @@ function toggleBioLock() {
   document.getElementById("bio-badge").innerText = cur;
   toast("👆 Biometric App Lock: " + cur);
 }
+// Make Settings Page Full-Screen & Visible When Opened
+(function() {
+  var origOpen = window.openSettings;
+  window.openSettings = function() {
+    if (typeof origOpen === 'function') {
+      try { origOpen.apply(this, arguments); } catch (e) {}
+    }
+    var sp = document.getElementById('settings-page');
+    if (sp) {
+      sp.style.cssText = 'display:flex !important;position:fixed !important;inset:0 !important;width:100vw !important;height:100dvh !important;background:#ffffff !important;color:#111b21 !important;z-index:2147483647 !important;flex-direction:column !important;overflow-y:auto !important;';
+      sp.querySelectorAll('.user-item').forEach(function(row) {
+        row.style.cssText = 'display:flex !important;align-items:center !important;justify-content:space-between !important;padding:14px 18px !important;border-bottom:1px solid #f0f2f5 !important;color:#111b21 !important;opacity:1 !important;visibility:visible !important;cursor:pointer !important;';
+      });
+    }
+  };
+})();
