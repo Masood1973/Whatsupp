@@ -1483,26 +1483,35 @@ setInterval(function() {
   });
 })();
 </script>
-<script>
-// Stop ALL old layout timers (250ms, 300ms, 400ms, 500ms) while keeping notifications alive!
-(function() {
-  for (var id = 1; id < 5000; id++) {
-    window.clearInterval(id);
-  }
-})();
-</script>
-
 <style>
-  /* Final Static Lock (Overrides all previous styles in index.html) */
   @media (min-width: 769px) {
+    html, body {
+      margin: 0 !important;
+      padding: 0 !important;
+      width: 100vw !important;
+      height: 100dvh !important;
+      overflow: hidden !important;
+      background: #eae6df !important;
+    }
+
+    /* 1. Left Rail (0px se 60px) */
     #wa-vertical-rail {
       position: fixed !important;
       top: 0 !important;
       left: 0 !important;
       width: 60px !important;
       height: 100dvh !important;
-      z-index: 2000 !important;
+      background: #f0f2f5 !important;
+      border-right: 1px solid #d1d7db !important;
+      display: flex !important;
+      flex-direction: column !important;
+      align-items: center !important;
+      padding-top: 14px !important;
+      gap: 10px !important;
+      z-index: 1000 !important;
     }
+
+    /* 2. Middle Whatsup List (60px se 420px) */
     .app-wrap {
       position: fixed !important;
       top: 0 !important;
@@ -1511,9 +1520,16 @@ setInterval(function() {
       min-width: 360px !important;
       max-width: 360px !important;
       height: 100dvh !important;
-      z-index: 1000 !important;
+      margin: 0 !important;
+      background: #ffffff !important;
+      border-right: 1px solid #d1d7db !important;
+      overflow-y: auto !important;
+      overflow-x: hidden !important;
+      z-index: 500 !important;
     }
-    #wa-right-chat-box {
+
+    /* 3. Right User Chat Window (Exact 420px se aakhir tak) */
+    #chat-win, .chat-win, [id*="chat-box"], [id*="chat-screen"] {
       position: fixed !important;
       top: 0 !important;
       left: 420px !important;
@@ -1521,8 +1537,12 @@ setInterval(function() {
       width: calc(100vw - 420px) !important;
       max-width: calc(100vw - 420px) !important;
       height: 100dvh !important;
-      z-index: 1500 !important;
+      margin: 0 !important;
+      transform: none !important;
+      z-index: 600 !important;
     }
+
+    /* 4. Compact Typing Bar */
     #wa-compact-bar {
       position: fixed !important;
       bottom: 12px !important;
@@ -1531,9 +1551,51 @@ setInterval(function() {
       width: calc(100vw - 464px) !important;
       max-width: 720px !important;
       margin: 0 auto !important;
-      z-index: 1800 !important;
+      z-index: 900 !important;
     }
   }
 </style>
+
+<script>
+// Clean 1-Time Setup (No Loops, No Header Distortion, Restores Message Polling)
+(function() {
+  function setupDesktopOnce() {
+    if (window.innerWidth < 769) return;
+
+    var navBar = document.getElementById('wa-vertical-rail') || Array.from(document.querySelectorAll('div, nav, footer')).find(function(el) {
+      if (el.querySelector('#user-list') || el.querySelector('#messages')) return false;
+      var t = (el.innerText || '').toLowerCase();
+      return t.includes('chats') && t.includes('updates') && t.includes('communities') && t.includes('calls') && el.children.length >= 4 && el.children.length <= 6;
+    });
+    if (navBar && navBar.id !== 'wa-vertical-rail') {
+      navBar.id = 'wa-vertical-rail';
+      document.body.appendChild(navBar);
+    }
+
+    // Sirf #messages ke parent container ko right side (420px) par rakhein (header ko nahi!)
+    var msgs = document.getElementById('messages');
+    if (msgs && msgs.parentElement) {
+      var chatContainer = msgs.parentElement;
+      chatContainer.style.setProperty('position', 'fixed', 'important');
+      chatContainer.style.setProperty('top', '0', 'important');
+      chatContainer.style.setProperty('left', '420px', 'important');
+      chatContainer.style.setProperty('width', 'calc(100vw - 420px)', 'important');
+      chatContainer.style.setProperty('height', '100dvh', 'important');
+      chatContainer.style.setProperty('z-index', '600', 'important');
+    }
+
+    var clipBtn = Array.from(document.querySelectorAll('button, span, div')).find(function(el) {
+      return el.children.length === 0 && el.textContent && el.textContent.trim() === '📎';
+    });
+    if (clipBtn && clipBtn.parentElement && clipBtn.parentElement.offsetParent !== null) {
+      clipBtn.parentElement.id = 'wa-compact-bar';
+    }
+  }
+
+  window.addEventListener('load', setupDesktopOnce);
+  window.addEventListener('resize', setupDesktopOnce);
+  document.addEventListener('click', function() { setTimeout(setupDesktopOnce, 60); });
+})();
+</script>
 </body>
 </html>
