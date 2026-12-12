@@ -634,5 +634,93 @@ setInterval(function() {
   }
 }, 250);
 </script>
+<script>
+// Real-Time Incoming Message Tone + Floating Notification Popup
+(function() {
+  var audioCtx = null;
+  var prevUnread = {};
+  var initialized = false;
+
+  // Pehle tap par browser audio unlock karein
+  function unlockAudio() {
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+    } catch (e) {}
+  }
+  document.addEventListener('touchstart', unlockAudio, { once: true });
+  document.addEventListener('click', unlockAudio, { once: true });
+
+  // Clean WhatsApp-style Double-Chime Message Tone
+  function playMessageChime() {
+    if (typeof window.playSelectedTone === 'function') {
+      try { window.playSelectedTone('msg'); return; } catch (e) {}
+    }
+    try {
+      unlockAudio();
+      if (!audioCtx) return;
+      var now = audioCtx.currentTime;
+      [880, 1174.66].forEach(function(freq, i) {
+        var osc = audioCtx.createOscillator();
+        var gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, now + i * 0.11);
+        gain.gain.setValueAtTime(0.001, now + i * 0.11);
+        gain.gain.exponentialRampToValueAtTime(0.28, now + i * 0.11 + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.11 + 0.25);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now + i * 0.11);
+        osc.stop(now + i * 0.11 + 0.26);
+      });
+    } catch (e) {}
+  }
+
+  // Upar Floating Notification Popup Dikhayein
+  function showTopPopup(senderName, previewText, username) {
+    var old = document.getElementById('live-msg-popup');
+    if (old) old.remove();
+
+    var pop = document.createElement('div');
+    pop.id = 'live-msg-popup';
+    pop.style.cssText = 'position:fixed;top:12px;left:50%;transform:translateX(-50%);width:92%;max-width:440px;background:#075E54;color:#fff;padding:12px 16px;border-radius:14px;box-shadow:0 6px 20px rgba(0,0,0,0.32);z-index:2147483647;display:flex;align-items:center;gap:12px;cursor:pointer;font-family:sans-serif;';
+    pop.innerHTML =
+      '<div style="width:38px;height:38px;border-radius:50%;background:#25D366;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;">💬</div>' +
+      '<div style="flex:1;overflow:hidden;">' +
+        '<div style="font-weight:700;font-size:14px;">' + senderName + '</div>' +
+        '<div style="font-size:12px;opacity:0.92;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + previewText + '</div>' +
+      '</div>';
+
+    pop.onclick = function() {
+      pop.remove();
+      if (typeof openChat === 'function') openChat(username);
+    };
+    document.body.appendChild(pop);
+    setTimeout(function() { if (pop && pop.parentNode) pop.remove(); }, 4000);
+  }
+
+  // Har 2 second mein naye unread messages check karein
+  setInterval(function() {
+    var list = (typeof usersData !== 'undefined' && Array.isArray(usersData)) ? usersData : [];
+    var meUser = (typeof ME !== 'undefined' ? ME : '');
+    var curOpen = window.active || (typeof active !== 'undefined' ? active : '');
+
+    list.forEach(function(u) {
+      if (!u || !u.username || u.username === meUser) return;
+      var cnt = Number(u.unread || 0);
+      var oldCnt = prevUnread[u.username] || 0;
+
+      if (initialized && cnt > oldCnt && curOpen !== u.username) {
+        var preview = (u.last_msg && u.last_msg.startsWith('E2E:')) ? '🔒 New encrypted message' : (u.last_msg || 'New message');
+        playMessageChime();
+        showTopPopup(u.display_name || u.username, preview, u.username);
+      }
+      prevUnread[u.username] = cnt;
+    });
+
+    if (list.length > 0) initialized = true;
+  }, 2000);
+})();
+</script>
 </body>
 </html>
