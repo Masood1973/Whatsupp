@@ -263,7 +263,7 @@
     let OTHER = "", curTab = 0, curFilter = "all", lastM = 0;
     let usersData = new Array(), statusesData = new Array();
     let favs = JSON.parse(localStorage.getItem("wu_favs") || "[]");
-    let comms = JSON.parse(localStorage.getItem("wu_comms") || '["Whatsup Official Community"]');
+    let comms = JSON.parse(localStorage.getItem("wu_comms") || '[]');
     let callLogs = JSON.parse(localStorage.getItem("wu_calls") || "[]");
     let prevUnreadMap = {}, alertsReady = false;
 
