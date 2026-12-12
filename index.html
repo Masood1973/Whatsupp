@@ -448,5 +448,49 @@
     cursor: pointer !important;
   }
 </style>
+<style>
+  /* Hostinger free plan banner ke neeche se Settings aur Modals shuru karein taake ← arrow saaf dikhe */
+  #settings-box, #prof-modal, #acc-modal, #priv-modal, #lang-modal, #linked-dev-modal, #bc-create-modal {
+    top: 52px !important;
+    height: calc(100dvh - 52px) !important;
+    z-index: 999999 !important;
+  }
+</style>
+
+<script>
+// Mobile Phone Back Button / Swipe Gesture se Settings & Modals Band Karein
+(function() {
+  var modalIds = ['settings-box', 'prof-modal', 'acc-modal', 'priv-modal', 'lang-modal', 'linked-dev-modal', 'bc-create-modal'];
+
+  // Jab bhi koi modal khule toh browser history mein ek step add karein
+  setInterval(function() {
+    var anyOpen = modalIds.some(function(id) {
+      var el = document.getElementById(id);
+      return el && window.getComputedStyle(el).display !== 'none';
+    });
+    if (anyOpen && !window._waModalPushed) {
+      window._waModalPushed = true;
+      history.pushState({ waModalOpen: true }, '');
+    } else if (!anyOpen) {
+      window._waModalPushed = false;
+    }
+  }, 250);
+
+  // Mobile Back button dabate hi khula hua Settings/Modal band karein (app close nahi hogi!)
+  window.addEventListener('popstate', function() {
+    var closedAny = false;
+    modalIds.forEach(function(id) {
+      var el = document.getElementById(id);
+      if (el && window.getComputedStyle(el).display !== 'none') {
+        el.style.display = 'none';
+        closedAny = true;
+      }
+    });
+    if (closedAny) {
+      window._waModalPushed = false;
+    }
+  });
+})();
+</script>
 </body>
 </html>
