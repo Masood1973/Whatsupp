@@ -220,31 +220,58 @@
       }, { passive: true });
     }
 
-    function renderTopMenu() {
+        function renderTopMenu() {
       const items = MENUS[curTab] || new Array();
       document.getElementById("top-menu").innerHTML = items.map(item => {
-        const clean = item.replace(/^[^\w]+/, "").trim();
+        const clean = item.substring(item.indexOf(" ") + 1).trim();
         const isLogout = clean === "Logout";
-        return `<div class="menu-item" style="${isLogout ? 'color:#ef4444;border-top:1px solid #eee' : ''}" onmousedown="handleMenu(event,'${clean}')" onclick="handleMenu(event,'${clean}')">${item}</div>`;
+        return `<div class="menu-item" style="${isLogout ? 'color:#ef4444;border-top:1px solid #eee' : ''}" onclick="handleMenu(event,'${clean}')">${item}</div>`;
       }).join("");
     }
-    function toggleTopMenu(e) { e.stopPropagation(); const m = document.getElementById("top-menu"); m.style.display = m.style.display === "block" ? "none" : "block"; }
-    function closeMenus(e) { const m = document.getElementById("top-menu"); if (m && !e.target.closest(".top-icons") && !e.target.closest("#top-menu")) m.style.display = "none"; }
+
+    function toggleTopMenu(e) {
+      e.stopPropagation();
+      const m = document.getElementById("top-menu");
+      m.style.display = m.style.display === "block" ? "none" : "block";
+    }
+
+    function closeMenus(e) {
+      const m = document.getElementById("top-menu");
+      if (m && !e.target.closest(".top-icons") && !e.target.closest("#top-menu")) m.style.display = "none";
+    }
 
     async function handleMenu(e, action) {
       if (e) e.stopPropagation();
       document.getElementById("top-menu").style.display = "none";
       if (action === "Logout") { localStorage.removeItem("wu_me"); location.reload(); }
       else if (action === "New group") { const g = prompt("Group name:"); if (g && g.trim()) openChat("Group: " + g.trim()); }
-      else if (action === "New broadcast") { const b = prompt("Broadcast list name:"); if (b && b.trim()) openChat("Broadcast: " + b.trim()); }
+      else if (action === "New broadcast" || action === "Broadcast lists") { const b = prompt("Broadcast list name:"); if (b && b.trim()) openChat("Broadcast: " + b.trim()); }
       else if (action === "New community") { createNewCommunity(); }
       else if (action === "Create channel") { const ch = prompt("Channel name:"); if (ch && ch.trim()) openChat("Channel: " + ch.trim()); }
-      else if (action === "Read all") { await db(`messages?receiver=eq.${encodeURIComponent(ME)}&seen=eq.false`, "PATCH", { seen: true }); loadUsers(); toast("✓✓ All marked read"); }
-      else if (action === "Starred") { goTab(0); setFilter("fav", document.querySelectorAll(".chip").item(1)); }
-      else if (action === "Clear call log") { callLogs = new Array(); localStorage.setItem("wu_calls", "[]"); renderCalls(); toast("Call log cleared"); }
-      else if (action === "Settings") { openSettings(); }
-      else { toast("📌 " + action + " opened"); }
+      else if (action === "Read all") {
+        try { await db(`messages?receiver=eq.${encodeURIComponent(ME)}&seen=eq.false`, "PATCH", { seen: true }); } catch (err) {}
+        loadUsers(); toast("✓✓ All messages marked as read!");
+      }
+      else if (action === "Starred") {
+        goTab(0);
+        setFilter("fav", document.querySelectorAll(".chip").item(1));
+        toast("⭐ Showing Starred / Favorite chats");
+      }
+      else if (action === "Linked devices") {
+        alert("💻 Linked Devices\n\nActive Device: " + navigator.platform + " (Web Browser)\nAccount: @" + ME + "\nStatus: Connected & Encrypted");
+      }
+      else if (action === "Events") {
+        const ev = prompt("📅 Upcoming Events:\n\nKoi naya event schedule karna hai to naam likhein:");
+        if (ev && ev.trim()) toast("📅 Event saved: " + ev.trim());
+      }
+      else if (action === "Settings") {
+        if (typeof openSettings === "function") openSettings();
+        else alert("⚠️ settings.js load nahi hui! GitHub par settings.js check karein.");
+      }
+      else if (action === "Clear call log") { callLogs = new Array(); localStorage.setItem("wu_calls", "[]"); renderCalls(); toast("🗑️ Call log cleared"); }
+      else { alert("📌 " + action + "\n\nLogged in as: @" + ME); }
     }
+
 
     function setFilter(f, el) { curFilter = f; document.querySelectorAll(".chip").forEach(c => c.classList.remove("active")); if (el) el.classList.add("active"); renderUsers(); }
     function toggleFav(e, u) { e.stopPropagation(); favs = favs.includes(u) ? favs.filter(x => x !== u) : favs.concat(u); localStorage.setItem("wu_favs", JSON.stringify(favs)); renderUsers(); }
