@@ -695,54 +695,50 @@ window.addEventListener('DOMContentLoaded', function() {
 
     async function tryFingerprint() {
       try {
-        if (window.PublicKeyCredential && navigator.credentials) {
-          var ch = new Uint8Array(16);
-          window.crypto.getRandomValues(ch);
-          await navigator.credentials.get({ publicKey: { challenge: ch, userVerification: 'preferred', timeout: 15000 } });
+        if (!window.PublicKeyCredential || !navigator.credentials) {
+          if (typeof toast === 'function') toast('⚠️ Is browser mein Fingerprint supported nahi, PIN use karein');
+          return;
+        }
+        var ch = new Uint8Array(16);
+        window.crypto.getRandomValues(ch);
+        var credId = localStorage.getItem('wu_bio_cred_id');
+
+        // Agar pehle se device fingerprint registered nahi hai toh pehle register karein
+        if (!credId) {
+          var uid = new Uint8Array(16);
+          window.crypto.getRandomValues(uid);
+          var newCred = await navigator.credentials.create({
+            publicKey: {
+              challenge: ch,
+              rp: { name: 'Whatsup' },
+              user: { id: uid, name: localStorage.getItem('wu_me') || 'user', displayName: localStorage.getItem('wu_me') || 'User' },
+              pubKeyCredParams: [{ type: 'public-key', alg: -7 }, { type: 'public-key', alg: -257 }],
+              authenticatorSelection: { authenticatorAttachment: 'platform', userVerification: 'required' },
+              timeout: 20000
+            }
+          });
+          if (newCred && newCred.rawId) {
+            var arr = Array.from(new Uint8Array(newCred.rawId));
+            localStorage.setItem('wu_bio_cred_id', JSON.stringify(arr));
+            lockDiv.remove();
+            return;
+          }
+        } else {
+          // Registered fingerprint sensor ke zariye verify kar ke unlock karein
+          var rawArr = new Uint8Array(JSON.parse(credId));
+          await navigator.credentials.get({
+            publicKey: {
+              challenge: ch,
+              allowCredentials: [{ id: rawArr, type: 'public-key' }],
+              userVerification: 'required',
+              timeout: 20000
+            }
+          });
           lockDiv.remove();
         }
-      } catch (e) {}
-    }
-
-    document.getElementById('yellow-finger-btn').onclick = tryFingerprint;
-
-    function checkPin() {
-      var val = (document.getElementById('bio-pin-inp').value || '').trim();
-      if (val === savedPin) {
-        lockDiv.remove();
-      } else {
-        document.getElementById('bio-pin-inp').value = '';
-        if (typeof toast === 'function') toast('❌ Ghalat PIN! Dubara likhein');
+      } catch (e) {
+        if (typeof toast === 'function') toast('👆 Fingerprint verify nahi hua — PIN likhein');
       }
     }
-
-    document.getElementById('bio-pin-btn').onclick = checkPin;
-    document.getElementById('bio-pin-inp').onkeyup = function(e) {
-      if (this.value.length === 4 || e.key === 'Enter') checkPin();
-    };
-  }
-
-  // Settings mein Biometric App Lock ON karte hi 4-digit PIN set karwayein
-  document.addEventListener('click', function(e) {
-    var row = e.target.closest('#settings-page .user-item');
-    if (!row || (row.textContent || '').indexOf('Biometric App Lock') === -1) return;
-    setTimeout(function() {
-      if (localStorage.getItem('wu_bio_lock') === 'on') {
-        var curPin = localStorage.getItem('wu_bio_pin') || '1234';
-        var newPin = prompt('🔐 4-Digit App Lock PIN set karein:', curPin);
-        if (newPin && /^\d{4}$/.test(newPin.trim())) {
-          localStorage.setItem('wu_bio_pin', newPin.trim());
-          if (typeof toast === 'function') toast('✅ PIN Saved: ' + newPin.trim());
-        } else {
-          localStorage.setItem('wu_bio_pin', curPin);
-          if (typeof toast === 'function') toast('✅ Default PIN: ' + curPin);
-        }
-      }
-    }, 80);
-  });
-
-  showYellowBioLock();
-})();
-</script>
 </body>
 </html>
