@@ -1113,13 +1113,14 @@ window.addEventListener('DOMContentLoaded', function() {
   };
 
   window.doSignUp = async function(e) {
-    e.preventDefault();
-    var name = document.getElementById('up-name').value.trim();
-    var u = document.getElementById('up-u').value.trim();
-    var phone = document.getElementById('up-phone').value.trim();
-    var email = document.getElementById('up-email').value.trim();
-    var pass = document.getElementById('up-p').value.trim();
+    if (e) e.preventDefault();
+    var name = (document.getElementById('up-name').value || '').trim();
+    var u = (document.getElementById('up-u').value || '').trim();
+    var phone = (document.getElementById('up-phone').value || '').trim();
+    var email = (document.getElementById('up-email').value || '').trim();
+    var pass = (document.getElementById('up-p').value || '').trim();
 
+    if (!name || !u || !phone || !email || !pass) return msgBox('⚠️ Saari fields bharna zaroori hai!');
     if (!isStrongPassword(pass)) return msgBox('⚠️ Password kamzor hai! 8+ characters, 1 Capital, 1 Number, aur 1 Symbol zaroori hai.');
     if (!genSingleOTP) return msgBox('⚠️ Pehle "Send OTP to Mobile & Email" button dabayein!');
 
@@ -1130,14 +1131,29 @@ window.addEventListener('DOMContentLoaded', function() {
 
     msgBox('Creating verified account...', false);
     try {
-      await db('users_v2', 'POST', new Array({ name: name, username: u, phone: phone, email: email, password: pass }));
+      var res = await fetch(API + 'users_v2', {
+        method: 'POST',
+        headers: {
+          'apikey': KEY,
+          'Authorization': 'Bearer ' + KEY,
+          'Content-Type': 'application/json',
+          'Prefer': 'return=representation'
+        },
+        body: JSON.stringify(new Array({ name: name, username: u, phone: phone, email: email, password: pass }))
+      });
+      var data = await res.json();
+      if (!res.ok) {
+        return msgBox('❌ Account Error: ' + (data.message || 'Yeh User ID ya Mobile pehle se maujood hai!'));
+      }
       ME = u;
       localStorage.setItem('wu_me', ME);
+      document.getElementById('auth-screen').style.setProperty('display', 'none', 'important');
       initApp();
     } catch (err) {
-      msgBox('Error: ' + err.message);
+      msgBox('❌ Error: ' + err.message);
     }
   };
+
   window.doSignIn = async function(e) {
     if (e) e.preventDefault();
     var rawId = (document.getElementById('in-u').value || '').trim();
