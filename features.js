@@ -80,7 +80,7 @@ window.handleMenu = async function(e, action) {
       if (typeof toast === 'function') toast('🗑️ Call log cleared');
       break;
 
-          case 'Settings':
+    case 'Settings':
       if (typeof openSettings === 'function') {
         openSettings();
       }
@@ -106,6 +106,7 @@ window.handleMenu = async function(e, action) {
         if (iEl && window.ME) iEl.innerText = window.ME.charAt(0).toUpperCase();
       }
       break;
+
 
 
 // 1. Send Photo / File
