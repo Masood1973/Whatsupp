@@ -2010,5 +2010,38 @@ window.addEventListener('load', function() {
   };
 })();
 </script>
+<script>
+// Force Close #chat-box When Back Arrow (←) is Clicked & Re-open Only When User Card is Clicked
+(function() {
+  document.addEventListener('click', function(e) {
+    var target = e.target;
+    if (!target) return;
+
+    // 1. Agar Back Arrow (←) par click hua hai -> Chat Box ko har haal mein band karein!
+    var isBackArrow = (target.textContent && target.textContent.trim() === '←') || target.closest('[onclick*="backHome"]');
+    if (isBackArrow) {
+      if (typeof OTHER !== 'undefined') OTHER = '';
+      var cb = document.getElementById('chat-box');
+      if (cb) {
+        cb.style.setProperty('display', 'none', 'important');
+        cb.style.setProperty('visibility', 'hidden', 'important');
+        cb.style.setProperty('pointer-events', 'none', 'important');
+      }
+      return;
+    }
+
+    // 2. Agar kisi User / Group card par click hua hai -> Chat Box ko dobara kholein!
+    var isUserCard = target.closest('.user-item') || target.closest('[onclick*="openChat"]');
+    if (isUserCard && !target.closest('[onclick*="toggleFav"]')) {
+      var cbOpen = document.getElementById('chat-box');
+      if (cbOpen) {
+        cbOpen.style.setProperty('display', 'flex', 'important');
+        cbOpen.style.setProperty('visibility', 'visible', 'important');
+        cbOpen.style.setProperty('pointer-events', 'auto', 'important');
+      }
+    }
+  }, true); // Capture phase mein chalayein taake sab se pehle chale!
+})();
+</script>
 </body>
 </html>
