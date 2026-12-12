@@ -1339,5 +1339,23 @@ setInterval(function() {
     }
   }
 </style>
+<script>
+// PC Screen (>= 769px): Show Only All, Unread, Communities & + Filter Tabs (Hide Favorites & People)
+(function() {
+  function filterPcPills() {
+    if (window.innerWidth < 769) return;
+    var wrap = document.querySelector('.app-wrap') || document;
+    wrap.querySelectorAll('button, div, span').forEach(function(el) {
+      if (el.children.length > 0) return;
+      var txt = (el.textContent || '').trim().toLowerCase();
+      if (txt === 'favorites' || txt === 'favourite' || txt === 'people' || txt === 'peoples') {
+        el.style.setProperty('display', 'none', 'important');
+      }
+    });
+  }
+  filterPcPills();
+  setInterval(filterPcPills, 500);
+})();
+</script>
 </body>
 </html>
