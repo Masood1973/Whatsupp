@@ -1097,5 +1097,187 @@ setInterval(function() {
   setInterval(updateRailLayout, 300);
 })();
 </script>
+<style>
+  /* PC Screen (>= 769px): Clean Left Vertical Rail + Proper 60px Offset for Whatsup & All Tab */
+  @media (min-width: 769px) {
+    /* Main Whatsup Window ko 60px right shift karein taake "Whatsup" aur "All" bilkul na chhupein */
+    body > div:not(#wa-vertical-rail):not(#wa-rail-bottom):not(#live-msg-popup):not(#wa-safe-mobile-bar) {
+      box-sizing: border-box !important;
+    }
+
+    #wa-vertical-rail {
+      position: fixed !important;
+      top: 0 !important;
+      left: 0 !important;
+      bottom: 0 !important;
+      width: 60px !important;
+      height: 100dvh !important;
+      background: #f0f2f5 !important;
+      border-right: 1px solid #d1d7db !important;
+      display: flex !important;
+      flex-direction: column !important;
+      justify-content: flex-start !important;
+      align-items: center !important;
+      padding: 14px 0 70px 0 !important;
+      gap: 8px !important;
+      z-index: 9999 !important;
+      box-sizing: border-box !important;
+    }
+
+    /* Chaaron icons ke darmiyan zyada fasla (flex: 1) khatam karein */
+    #wa-vertical-rail > * {
+      flex: none !important;
+      width: 42px !important;
+      height: 42px !important;
+      min-height: 42px !important;
+      max-height: 42px !important;
+      border-radius: 50% !important;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      font-size: 20px !important;
+      cursor: pointer !important;
+      margin: 0 !important;
+      padding: 0 !important;
+    }
+
+    #wa-vertical-rail > * > *:last-child {
+      font-size: 0 !important;
+      display: none !important;
+    }
+
+    /* Left Rail ke Bilkul Neechay Gallery & Camera Icons */
+    #wa-rail-bottom {
+      position: fixed !important;
+      bottom: 12px !important;
+      left: 0 !important;
+      width: 60px !important;
+      display: flex !important;
+      flex-direction: column !important;
+      align-items: center !important;
+      gap: 10px !important;
+      z-index: 10000 !important;
+    }
+
+    .wa-rail-extra {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 19px;
+      cursor: pointer;
+      color: #54656f;
+      transition: background 0.15s;
+    }
+    .wa-rail-extra:hover {
+      background: #d9fdd3;
+    }
+  }
+</style>
+
+<script>
+// Exact Offset (No Hidden "Whatsup" / "All"), Compact Rail Spacing & Bottom Gallery/Camera Buttons
+(function() {
+  var origParent = null;
+  var origNextSibling = null;
+
+  function syncPerfectRail() {
+    var navBar = document.getElementById('wa-vertical-rail') || Array.from(document.querySelectorAll('div, nav, footer')).find(function(el) {
+      if (el.querySelector('#user-list') || el.querySelector('#messages')) return false;
+      var t = (el.innerText || '').toLowerCase();
+      return t.includes('chats') && t.includes('updates') && t.includes('communities') && t.includes('calls') && el.children.length >= 4 && el.children.length <= 6;
+    });
+
+    if (window.innerWidth >= 769) {
+      // 1. Move original 4 tabs to Left Vertical Rail
+      if (navBar && navBar.id !== 'wa-vertical-rail') {
+        origParent = navBar.parentElement;
+        origNextSibling = navBar.nextSibling;
+        navBar.id = 'wa-vertical-rail';
+        document.body.appendChild(navBar);
+      }
+
+      // 2. Main Whatsup Window ko 60px right shift karein taake "Whatsup" aur "All" poora dikhe!
+      var uList = document.getElementById('user-list');
+      if (uList) {
+        var mainContainer = uList;
+        while (mainContainer.parentElement && mainContainer.parentElement !== document.body) {
+          mainContainer = mainContainer.parentElement;
+        }
+        if (mainContainer && mainContainer !== document.body) {
+          mainContainer.style.setProperty('position', 'fixed', 'important');
+          mainContainer.style.setProperty('top', '0', 'important');
+          mainContainer.style.setProperty('left', '60px', 'important');
+          mainContainer.style.setProperty('width', '380px', 'important');
+          mainContainer.style.setProperty('max-width', '380px', 'important');
+          mainContainer.style.setProperty('height', '100dvh', 'important');
+          mainContainer.style.setProperty('margin', '0', 'important');
+        }
+      }
+
+      // 3. Left Rail ke neeche Gallery & Camera buttons add karein
+      var bottomBox = document.getElementById('wa-rail-bottom');
+      if (!bottomBox) {
+        bottomBox = document.createElement('div');
+        bottomBox.id = 'wa-rail-bottom';
+        bottomBox.innerHTML =
+          '<div class="wa-rail-extra" id="rail-gallery-btn" title="Gallery / Media">🖼️</div>' +
+          '<div class="wa-rail-extra" id="rail-camera-btn" title="Camera">📷</div>';
+        document.body.appendChild(bottomBox);
+
+        document.getElementById('rail-gallery-btn').onclick = function() {
+          var fInp = document.querySelector('input[type="file"]');
+          if (fInp) fInp.click();
+          else if (typeof toast === 'function') toast('🖼️ Pehle koi chat kholein media bhejne ke liye');
+        };
+        document.getElementById('rail-camera-btn').onclick = function() {
+          var camBtn = Array.from(document.querySelectorAll('span, button, div')).find(function(el) {
+            return el.children.length === 0 && el.textContent && el.textContent.trim() === '📷' && !el.closest('#wa-rail-bottom');
+          });
+          if (camBtn) camBtn.click();
+        };
+      }
+      bottomBox.style.display = 'flex';
+
+      // 4. Right Chat Window & Typing Bar ko 440px (60px rail + 380px list) ke baad set karein
+      var videoIcon = Array.from(document.querySelectorAll('span, button, div')).find(function(el) {
+        var t = (el.textContent || '').trim();
+        return el.offsetParent !== null && (t === '📹' || t === '🗑');
+      });
+      if (videoIcon) {
+        var chatScreen = videoIcon;
+        while (chatScreen.parentElement && chatScreen.parentElement !== document.body && !chatScreen.parentElement.classList.contains('app-wrap')) {
+          chatScreen = chatScreen.parentElement;
+        }
+        if (chatScreen && chatScreen !== document.body) {
+          chatScreen.style.setProperty('left', '440px', 'important');
+          chatScreen.style.setProperty('width', 'calc(100vw - 440px)', 'important');
+        }
+      }
+
+      var clipBtn = Array.from(document.querySelectorAll('button, span, div')).find(function(el) {
+        return el.children.length === 0 && el.textContent && el.textContent.trim() === '📎';
+      });
+      if (clipBtn && clipBtn.parentElement && clipBtn.parentElement.offsetParent !== null) {
+        clipBtn.parentElement.style.setProperty('left', '452px', 'important');
+      }
+    } else {
+      // Mobile screen par sab kuch original layout mein wapas rakhein
+      var bottomBox = document.getElementById('wa-rail-bottom');
+      if (bottomBox) bottomBox.style.display = 'none';
+      if (navBar && navBar.id === 'wa-vertical-rail') {
+        navBar.id = '';
+        navBar.removeAttribute('style');
+        if (origParent) origParent.insertBefore(navBar, origNextSibling);
+      }
+    }
+  }
+
+  window.addEventListener('resize', syncPerfectRail);
+  setInterval(syncPerfectRail, 300);
+})();
+</script>
 </body>
 </html>
