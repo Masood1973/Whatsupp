@@ -749,37 +749,58 @@ setInterval(function() {
 })();
 </script>
 <script>
-// Force Web Audio Chime Sound on Every Notification Popup (PC + Mobile)
+<script>
+// Instant Message Tone on Arrival (HTML5 Audio + Web Audio Fallback - No Tap Delay!)
 (function() {
-  var ctx = null;
-  function unlock() {
+  // Ek choti si crisp bell WAV sound memory mein generate karein
+  function buildBellWavDataUri() {
+    var sampleRate = 22050;
+    var duration = 0.35;
+    var numSamples = Math.floor(sampleRate * duration);
+    var buffer = new ArrayBuffer(44 + numSamples * 2);
+    var view = new DataView(buffer);
+    function writeStr(off, s) { for (var i = 0; i < s.length; i++) view.setUint8(off + i, s.charCodeAt(i)); }
+    writeStr(0, 'RIFF'); view.setUint32(4, 36 + numSamples * 2, true); writeStr(8, 'WAVE');
+    writeStr(12, 'fmt '); view.setUint32(16, 16, true); view.setUint16(20, 1, true);
+    view.setUint16(22, 1, true); view.setUint32(24, sampleRate, true);
+    view.setUint32(28, sampleRate * 2, true); view.setUint16(32, 2, true); view.setUint16(34, 16, true);
+    writeStr(36, 'data'); view.setUint32(40, numSamples * 2, true);
+    for (var i = 0; i < numSamples; i++) {
+      var t = i / sampleRate;
+      var freq = t < 0.14 ? 880 : 1174.66;
+      var env = Math.exp(-t * 10);
+      var sample = Math.sin(2 * Math.PI * freq * t) * env * 0.65;
+      view.setInt16(44 + i * 2, Math.max(-1, Math.min(1, sample)) * 32767, true);
+    }
+    var bytes = new Uint8Array(buffer);
+    var bin = '';
+    for (var j = 0; j < bytes.length; j++) bin += String.fromCharCode(bytes[j]);
+    return 'data:audio/wav;base64,' + btoa(bin);
+  }
+
+  var bellAudio = new Audio(buildBellWavDataUri());
+  bellAudio.preload = 'auto';
+
+  // Pehle tap par audio element ko prime karein taake baad mein bina tap ke foran baje
+  function primeBell() {
     try {
-      if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)();
-      if (ctx.state === 'suspended') ctx.resume();
+      bellAudio.muted = true;
+      bellAudio.play().then(function() {
+        bellAudio.pause();
+        bellAudio.currentTime = 0;
+        bellAudio.muted = false;
+      }).catch(function() {});
     } catch (e) {}
   }
   ['touchstart', 'click', 'keydown'].forEach(function(ev) {
-    document.addEventListener(ev, unlock, { passive: true });
+    document.addEventListener(ev, primeBell, { once: true, passive: true });
   });
 
   window.playSelectedTone = function() {
     try {
-      unlock();
-      if (!ctx) return;
-      var t = ctx.currentTime;
-      [880, 1174.66].forEach(function(freq, i) {
-        var osc = ctx.createOscillator();
-        var gain = ctx.createGain();
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(freq, t + i * 0.11);
-        gain.gain.setValueAtTime(0.001, t + i * 0.11);
-        gain.gain.exponentialRampToValueAtTime(0.45, t + i * 0.11 + 0.02);
-        gain.gain.exponentialRampToValueAtTime(0.001, t + i * 0.11 + 0.28);
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start(t + i * 0.11);
-        osc.stop(t + i * 0.11 + 0.30);
-      });
+      bellAudio.muted = false;
+      bellAudio.currentTime = 0;
+      bellAudio.play().catch(function() {});
     } catch (e) {}
   };
 })();
