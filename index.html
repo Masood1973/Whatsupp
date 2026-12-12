@@ -1,4 +1,129 @@
-  <script>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#075E54">
+  <title>Whatsup</title>
+  <link rel="stylesheet" href="style.css?v=2">
+</head>
+<body onclick="closeMenus(event)">
+  <div id="toast"></div>
+
+  <div id="auth-screen">
+    <div class="box">
+      <h2>Whatsup</h2>
+      <div id="auth-alert" class="err-alert"></div>
+      <div class="tabs">
+        <div class="tab active" onclick="showTab('in')">Sign In</div>
+        <div class="tab" onclick="showTab('up')">Sign Up</div>
+      </div>
+      <form id="form-in" onsubmit="doSignIn(event)">
+        <input id="in-u" placeholder="Username ya Phone" required>
+        <input id="in-p" type="password" placeholder="Password" required>
+        <button type="submit">Sign In</button>
+      </form>
+      <form id="form-up" style="display:none" onsubmit="doSignUp(event)">
+        <input id="up-name" placeholder="Full Name" required>
+        <input id="up-email" type="email" placeholder="Email" required>
+        <input id="up-phone" type="tel" placeholder="Phone" required>
+        <input id="up-u" placeholder="Username" required>
+        <input id="up-p" type="password" placeholder="Password" required>
+        <button type="submit">Create Account</button>
+      </form>
+    </div>
+  </div>
+
+  <div id="home">
+    <div class="header">
+      <span class="logo" id="header-title">Whatsup</span>
+      <div class="top-icons">
+        <span onclick="document.getElementById('status-cam-inp').click()">📷</span>
+        <span onclick="toggleTopMenu(event)" style="font-weight:bold;padding:0 4px">⋮</span>
+      </div>
+      <div id="top-menu" class="menu-drop"></div>
+    </div>
+
+    <div class="pages-wrap" id="swipe-area">
+      <div id="page-chats" class="page active">
+        <div class="search-wrap"><input type="text" id="search-inp" onkeyup="renderUsers()" placeholder="🔍 Search"></div>
+        <div class="chips">
+          <div class="chip active" onclick="setFilter('all',this)">All</div>
+          <div class="chip" onclick="setFilter('fav',this)">Favorites</div>
+          <div class="chip" onclick="setFilter('unread',this)">Unread <span id="unread-chip"></span></div>
+          <div class="chip" onclick="setFilter('comm',this)">Communities</div>
+          <div class="chip" onclick="setFilter('people',this)">People</div>
+          <div class="chip" onclick="openNewChatModal()">+</div>
+        </div>
+        <div id="user-list" style="flex:1;overflow-y:auto"></div>
+        <div class="fab" onclick="openNewChatModal()">💬</div>
+      </div>
+
+      <div id="page-updates" class="page">
+        <div class="search-wrap"><input type="text" id="status-search" onkeyup="renderStatuses()" placeholder="🔍 Search updates..."></div>
+        <div style="padding:12px 16px 4px;font-weight:bold">Status</div>
+        <div class="user-item" onclick="openTextStatusModal()">
+          <div style="display:flex;align-items:center;gap:12px">
+            <div class="avatar-circle"><span id="my-st-initial">M</span><div class="plus-badge">+</div></div>
+            <div><b>My status</b><div style="font-size:13px;color:#667781">Tap to add status update</div></div>
+          </div>
+        </div>
+        <div style="padding:10px 16px 4px;font-size:13px;font-weight:bold;color:#667781">Recent updates</div>
+        <div id="status-list"></div>
+        <input type="file" id="status-cam-inp" accept="image/*,video/*" style="display:none" onchange="postMediaStatus(this)">
+        <div class="fab-mini" onclick="openTextStatusModal()">✏️</div>
+        <div class="fab" onclick="document.getElementById('status-cam-inp').click()">📷</div>
+      </div>
+
+      <div id="page-communities" class="page">
+        <div class="user-item" onclick="createNewCommunity()" style="background:#f8f9fa">
+          <div style="display:flex;align-items:center;gap:12px">
+            <div class="avatar-circle" style="border-radius:12px;background:#d9fdd3;color:#075E54">👥<div class="plus-badge">+</div></div>
+            <div><b>New community</b><div style="font-size:13px;color:#667781">Bring together topic-based groups</div></div>
+          </div>
+        </div>
+        <div id="comm-list"></div>
+      </div>
+
+      <div id="page-calls" class="page">
+        <div class="user-item" onclick="toast('🔗 Call link copied!')">
+          <div style="display:flex;align-items:center;gap:12px">
+            <div class="avatar-circle" style="background:#25D366;color:#fff">🔗</div>
+            <div><b>Create call link</b><div style="font-size:13px;color:#667781">Share a link for your Whatsup call</div></div>
+          </div>
+        </div>
+        <div style="padding:10px 16px 4px;font-size:13px;font-weight:bold;color:#667781">Recent</div>
+        <div id="call-logs-list"></div>
+        <div class="fab" onclick="startQuickCall()">📞</div>
+      </div>
+    </div>
+
+    <div class="nav">
+      <div class="nav-btn active" onclick="goTab(0)"><div class="nav-pill">💬</div><span>Chats</span></div>
+      <div class="nav-btn" onclick="goTab(1)"><div class="nav-pill">⭕</div><span>Updates</span></div>
+      <div class="nav-btn" onclick="goTab(2)"><div class="nav-pill">👥</div><span>Communities</span></div>
+      <div class="nav-btn" onclick="goTab(3)"><div class="nav-pill">📞</div><span>Calls</span></div>
+    </div>
+  </div>
+
+  <div id="modal-new-chat" class="modal"><div class="mbox"><h3>New Chat</h3><input id="new-u" placeholder="Enter username..."><div style="display:flex;gap:8px;margin-top:8px"><button onclick="closeModal('modal-new-chat')" style="background:#ccc;color:#111">Cancel</button><button onclick="startNewChat()">Chat</button></div></div></div>
+  <div id="modal-text-status" class="modal"><div class="mbox" style="background:#075E54;color:#fff"><h3>✏️ Write Text Status</h3><textarea id="st-text-inp" rows="3" placeholder="Type a status..."></textarea><div style="display:flex;gap:8px;margin-top:8px"><button onclick="closeModal('modal-text-status')" style="background:rgba(255,255,255,0.2)">Cancel</button><button onclick="postTextStatus()">Post ➤</button></div></div></div>
+
+  <div id="chat-box">
+    <div class="header">
+      <div style="display:flex;align-items:center;gap:10px"><span onclick="backHome()" style="font-size:22px;cursor:pointer">←</span><strong id="ctitle"></strong></div>
+      <div style="display:flex;gap:14px;font-size:18px;cursor:pointer"><span onclick="makeCall(OTHER,'Video')">📹</span><span onclick="makeCall(OTHER,'Audio')">📞</span><span onclick="clearChat()" style="font-size:14px">🗑</span></div>
+    </div>
+    <div id="messages"></div>
+    <div class="inp">
+      <input type="file" id="file-inp" style="display:none" onchange="sendFile(this)">
+      <button class="cbtn" style="background:#54656f" onclick="document.getElementById('file-inp').click()">📎</button>
+      <input type="text" id="minput" placeholder="Message" oninput="toggleSendBtn()" onkeypress="if(event.key==='Enter')sendMsg()">
+      <button id="mic-btn" class="cbtn" onclick="toggleRec()">🎤</button>
+      <button id="send-btn" class="cbtn" style="display:none" onclick="sendMsg()">➤</button>
+    </div>
+  </div>
+<script>
     const PID = "ifkmvaeswrvefdlyvgdf";
     const KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imlma212YWVzd3J2ZWZkbHl2Z2RmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY3ODc1MTEsImV4cCI6MjExMjM2MzUxMX0.qpGS9el7Um99NUjRkodPWAq8d-ucymmJOlZx01mRYyc";
     const API = "https://" + PID + String.fromCharCode(46) + "supabase.co/rest/v1/";
