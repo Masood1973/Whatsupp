@@ -326,11 +326,11 @@ document.head.insertAdjacentHTML('beforeend',
   '</div>';
   document.body.insertAdjacentHTML('beforeend', html);
 })();
-// Biometric Fingerprint / Face ID App Lock (Settings Row + Lock Screen)
+<script>
+// Biometric Fingerprint / Face ID App Lock (100% Cache-Free in index.html)
 (function() {
   var isLocked = localStorage.getItem('wu_bio_lock') === 'on';
 
-  // 1. App Khulte Hi Lock Screen Dikhayein (Agar ON Hai)
   if (isLocked && localStorage.getItem('wu_me')) {
     var lockDiv = document.createElement('div');
     lockDiv.id = 'bio-lock-screen';
@@ -356,10 +356,8 @@ document.head.insertAdjacentHTML('beforeend',
     }
 
     document.getElementById('bio-unlock-btn').onclick = doUnlock;
-    setTimeout(doUnlock, 400);
   }
 
-  // 2. Settings Khulne Par "Biometric App Lock" Row Add Karein
   window.toggleBioLock = function() {
     var cur = localStorage.getItem('wu_bio_lock') === 'on';
     var next = !cur;
@@ -387,5 +385,6 @@ document.head.insertAdjacentHTML('beforeend',
       '<div><b>👆 Biometric App Lock</b><div style="font-size:12px;color:#667781;">Fingerprint / Face ID security</div></div>' +
       '<span id="bio-status-badge" style="background:' + (active ? '#25D366' : '#667781') + ';color:#fff;padding:3px 10px;border-radius:12px;font-size:12px;font-weight:bold;">' + (active ? 'ON' : 'OFF') + '</span>';
     sp.insertBefore(row, sp.lastElementChild);
-  }, 500);
+  }, 400);
 })();
+</script>
