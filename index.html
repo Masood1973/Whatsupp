@@ -1195,12 +1195,48 @@ window.addEventListener('DOMContentLoaded', function() {
 <style>
   #auth-screen {
     overflow-y: auto !important;
-    align-items: flex-start !important;
-    padding: 18px 0 40px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    padding: 10px !important;
+    box-sizing: border-box !important;
   }
+
   #auth-screen .auth-box {
+    max-width: 360px !important;
+    width: 92% !important;
+    padding: 16px 18px !important;
     margin: auto !important;
-    max-height: none !important;
+  }
+
+  #auth-screen .auth-box h2 {
+    font-size: 20px !important;
+    margin: 2px 0 !important;
+  }
+
+  #auth-screen .tabs {
+    margin-bottom: 10px !important;
+  }
+
+  #auth-screen input {
+    padding: 9px 11px !important;
+    margin-bottom: 7px !important;
+    font-size: 13px !important;
+  }
+
+  #auth-screen button {
+    padding: 10px !important;
+    font-size: 14px !important;
+  }
+
+  #pass-rules {
+    display: grid !important;
+    grid-template-columns: 1fr 1fr !important;
+    gap: 2px 6px !important;
+    padding: 6px 8px !important;
+    margin-bottom: 8px !important;
+    font-size: 10.5px !important;
+    line-height: 1.45 !important;
   }
 </style>
 <script>
