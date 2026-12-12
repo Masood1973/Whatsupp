@@ -1597,5 +1597,55 @@ setInterval(function() {
   document.addEventListener('click', function() { setTimeout(setupDesktopOnce, 60); });
 })();
 </script>
+<style>
+  /* 1. Har purani animation aur transition band karein taake jhilmilahat (flicker) ruk jaye */
+  * {
+    transition: none !important;
+    animation: none !important;
+  }
+
+  /* 2. PC Screen (>= 769px): Teeno Columns ko Static Pixel Lock dein (0% Movement = 0% Flicker) */
+  @media (min-width: 769px) {
+    /* Left Vertical Rail: 0px se 60px */
+    #wa-vertical-rail {
+      position: fixed !important;
+      top: 0px !important;
+      left: 0px !important;
+      width: 60px !important;
+      min-width: 60px !important;
+      max-width: 60px !important;
+      height: 100dvh !important;
+      z-index: 1000 !important;
+    }
+
+    /* Middle Whatsup List: Exact 60px se 420px (Width 360px) */
+    .app-wrap, #home {
+      position: fixed !important;
+      top: 0px !important;
+      left: 60px !important;
+      width: 360px !important;
+      min-width: 360px !important;
+      max-width: 360px !important;
+      height: 100dvh !important;
+      margin: 0 !important;
+      z-index: 500 !important;
+    }
+
+    /* Right User Chat Window: Exact 420px se aakhir tak */
+    #chat-box, #wa-right-chat-box, [id*="chat"] {
+      position: fixed !important;
+      top: 0px !important;
+      left: 420px !important;
+      right: 0px !important;
+      width: calc(100vw - 420px) !important;
+      min-width: calc(100vw - 420px) !important;
+      max-width: calc(100vw - 420px) !important;
+      height: 100dvh !important;
+      margin: 0 !important;
+      transform: none !important;
+      z-index: 600 !important;
+    }
+  }
+</style>
 </body>
 </html>
