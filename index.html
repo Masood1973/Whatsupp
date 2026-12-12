@@ -420,5 +420,33 @@
     }
   </script>
   <script src="themes-lang.js"></script>
+<style>
+  #settings-box, #prof-modal, #acc-modal, #priv-modal, #lang-modal, #linked-dev-modal, #bc-create-modal {
+    padding-top: 0 !important;
+    margin-top: 0 !important;
+    top: 0 !important;
+    z-index: 999999 !important;
+  }
+  #settings-box .header,
+  #prof-modal .header,
+  #acc-modal .header,
+  #priv-modal .header,
+  #lang-modal .header {
+    display: flex !important;
+    align-items: center !important;
+    gap: 14px !important;
+    background: #075E54 !important;
+    color: #ffffff !important;
+    padding: 14px 16px !important;
+    position: sticky !important;
+    top: 0 !important;
+    z-index: 100 !important;
+  }
+  #settings-box .header span,
+  #settings-box .header strong {
+    color: #ffffff !important;
+    cursor: pointer !important;
+  }
+</style>
 </body>
 </html>
