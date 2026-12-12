@@ -704,7 +704,6 @@ setInterval(function() {
     document.body.appendChild(pop);
     setTimeout(function() { if (pop && pop.parentNode) pop.remove(); }, 4500);
   }
-
   // Har 1.5s mein card ke andar maujood leaf elements (Name, Preview, aur Unread Number Badge) ko directly read karein
   setInterval(function() {
     var uList = document.getElementById('user-list');
@@ -747,6 +746,42 @@ setInterval(function() {
 
     if (cards.length > 0) ready = true;
   }, 1500);
+})();
+</script>
+<script>
+// Force Web Audio Chime Sound on Every Notification Popup (PC + Mobile)
+(function() {
+  var ctx = null;
+  function unlock() {
+    try {
+      if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)();
+      if (ctx.state === 'suspended') ctx.resume();
+    } catch (e) {}
+  }
+  ['touchstart', 'click', 'keydown'].forEach(function(ev) {
+    document.addEventListener(ev, unlock, { passive: true });
+  });
+
+  window.playSelectedTone = function() {
+    try {
+      unlock();
+      if (!ctx) return;
+      var t = ctx.currentTime;
+      [880, 1174.66].forEach(function(freq, i) {
+        var osc = ctx.createOscillator();
+        var gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, t + i * 0.11);
+        gain.gain.setValueAtTime(0.001, t + i * 0.11);
+        gain.gain.exponentialRampToValueAtTime(0.45, t + i * 0.11 + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + i * 0.11 + 0.28);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(t + i * 0.11);
+        osc.stop(t + i * 0.11 + 0.30);
+      });
+    } catch (e) {}
+  };
 })();
 </script>
 </body>
