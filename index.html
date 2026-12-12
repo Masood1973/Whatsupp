@@ -228,7 +228,7 @@
     </div>
   </div>
   <script>
-  try { await db(`messages?receiver=eq.${encodeURIComponent(ME)}&seen=eq.false`, "PATCH", { seen: true }); } catch (err) {}
+  try { db(`messages?receiver=eq.${encodeURIComponent(ME)}&seen=eq.false`, "PATCH", { seen: true }); } catch (err) {}
         loadUsers(); toast("✓✓ All messages marked as read!");
       }
       else if (action === "Starred") { goTab(0); setFilter("fav", document.querySelectorAll(".chip").item(1)); toast("⭐ Showing Starred chats"); }
@@ -248,7 +248,7 @@
     async function loadUsers() {
       try {
         const contacts = await db(`contacts?owner=eq.${encodeURIComponent(ME)}&select=contact`);
-        const unread = await db(`messages?receiver=eq.${encodeURIComponent(ME)}&seen=eq.false&select=sender,text`);
+        const unread = db(`messages?receiver=eq.${encodeURIComponent(ME)}&seen=eq.false&select=sender,text`);
         const set = new Set((contacts || new Array()).map(c => c.contact));
         const uMap = {}, lastTxt = {};
         (unread || new Array()).forEach(m => { set.add(m.sender); uMap[m.sender] = (uMap[m.sender] || 0) + 1; lastTxt[m.sender] = m.text; });
@@ -311,7 +311,7 @@
       if (!OTHER) return;
       try {
         let m;
-        if (OTHER.includes(":")) m = await db(`messages?receiver=eq.${encodeURIComponent(OTHER)}&order=id.asc&limit=200`);
+        if (OTHER.includes(":")) m = db(`messages?receiver=eq.${encodeURIComponent(OTHER)}&order=id.asc&limit=200`);
         else {
           await db(`messages?sender=eq.${encodeURIComponent(OTHER)}&receiver=eq.${encodeURIComponent(ME)}&seen=eq.false`, "PATCH", { seen: true });
           const u1 = encodeURIComponent(ME), u2 = encodeURIComponent(OTHER);
@@ -346,7 +346,6 @@
   </script>
 
   <script src="script.js"></script>
-  <script src="chat.js"></script>
   <script src="Settings.js"></script>
   <script src="features.js"></script>
   <script src="tab.js"></script>
