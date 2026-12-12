@@ -1629,5 +1629,17 @@ window.addEventListener('load', function() {
   document.addEventListener('click', function() { setTimeout(shrinkTypingBar, 50); });
 });
 </script>
+<script>
+setTimeout(function() {
+  if (window.innerWidth < 769) return;
+  var inp = document.getElementById('minput');
+  if (!inp) return;
+  var bar = inp.closest('.inp') || inp.parentElement;
+  var chatW = window.innerWidth - 420;
+  var w = Math.round(chatW * 0.75);
+  bar.style.cssText = 'position:fixed !important;bottom:14px !important;left:' + (420 + (chatW - w)/2) + 'px !important;width:' + w + 'px !important;display:flex !important;align-items:center !important;gap:8px !important;z-index:99999 !important;';
+  inp.style.cssText = 'flex:1 !important;min-width:0 !important;';
+}, 1000);
+</script>
 </body>
 </html>
