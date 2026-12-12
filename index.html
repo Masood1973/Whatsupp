@@ -635,91 +635,106 @@ setInterval(function() {
 }, 250);
 </script>
 <script>
-// Real-Time Incoming Message Tone + Floating Notification Popup
+// 100% Working Message Tone + Popup (Watches Chat Cards & Unread Badges Directly)
 (function() {
   var audioCtx = null;
-  var prevUnread = {};
-  var initialized = false;
+  var prevState = {};
+  var ready = false;
 
-  // Pehle tap par browser audio unlock karein
+  // Browser audio unlock on first tap
   function unlockAudio() {
     try {
       if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
       if (audioCtx.state === 'suspended') audioCtx.resume();
     } catch (e) {}
   }
-  document.addEventListener('touchstart', unlockAudio, { once: true });
-  document.addEventListener('click', unlockAudio, { once: true });
+  document.addEventListener('touchstart', unlockAudio, { passive: true });
+  document.addEventListener('click', unlockAudio, { passive: true });
 
-  // Clean WhatsApp-style Double-Chime Message Tone
-  function playMessageChime() {
+  // WhatsApp Double-Chime Tone
+  function playTone() {
     if (typeof window.playSelectedTone === 'function') {
       try { window.playSelectedTone('msg'); return; } catch (e) {}
     }
     try {
       unlockAudio();
       if (!audioCtx) return;
-      var now = audioCtx.currentTime;
+      var t = audioCtx.currentTime;
       [880, 1174.66].forEach(function(freq, i) {
         var osc = audioCtx.createOscillator();
         var gain = audioCtx.createGain();
         osc.type = 'sine';
-        osc.frequency.setValueAtTime(freq, now + i * 0.11);
-        gain.gain.setValueAtTime(0.001, now + i * 0.11);
-        gain.gain.exponentialRampToValueAtTime(0.28, now + i * 0.11 + 0.02);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.11 + 0.25);
+        osc.frequency.setValueAtTime(freq, t + i * 0.11);
+        gain.gain.setValueAtTime(0.001, t + i * 0.11);
+        gain.gain.exponentialRampToValueAtTime(0.3, t + i * 0.11 + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + i * 0.11 + 0.25);
         osc.connect(gain);
         gain.connect(audioCtx.destination);
-        osc.start(now + i * 0.11);
-        osc.stop(now + i * 0.11 + 0.26);
+        osc.start(t + i * 0.11);
+        osc.stop(t + i * 0.11 + 0.26);
       });
     } catch (e) {}
   }
 
-  // Upar Floating Notification Popup Dikhayein
-  function showTopPopup(senderName, previewText, username) {
+  // Top Floating Notification Banner
+  function showPopup(name, msg, cardEl) {
     var old = document.getElementById('live-msg-popup');
     if (old) old.remove();
 
     var pop = document.createElement('div');
     pop.id = 'live-msg-popup';
-    pop.style.cssText = 'position:fixed;top:12px;left:50%;transform:translateX(-50%);width:92%;max-width:440px;background:#075E54;color:#fff;padding:12px 16px;border-radius:14px;box-shadow:0 6px 20px rgba(0,0,0,0.32);z-index:2147483647;display:flex;align-items:center;gap:12px;cursor:pointer;font-family:sans-serif;';
+    pop.style.cssText = 'position:fixed;top:12px;left:50%;transform:translateX(-50%);width:92%;max-width:440px;background:#075E54;color:#fff;padding:12px 16px;border-radius:14px;box-shadow:0 6px 20px rgba(0,0,0,0.35);z-index:2147483647;display:flex;align-items:center;gap:12px;cursor:pointer;font-family:sans-serif;';
     pop.innerHTML =
       '<div style="width:38px;height:38px;border-radius:50%;background:#25D366;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;">💬</div>' +
       '<div style="flex:1;overflow:hidden;">' +
-        '<div style="font-weight:700;font-size:14px;">' + senderName + '</div>' +
-        '<div style="font-size:12px;opacity:0.92;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + previewText + '</div>' +
+        '<div style="font-weight:700;font-size:14px;">' + name + '</div>' +
+        '<div style="font-size:12px;opacity:0.92;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + msg + '</div>' +
       '</div>';
 
     pop.onclick = function() {
       pop.remove();
-      if (typeof openChat === 'function') openChat(username);
+      if (cardEl) cardEl.click();
     };
     document.body.appendChild(pop);
     setTimeout(function() { if (pop && pop.parentNode) pop.remove(); }, 4000);
   }
 
-  // Har 2 second mein naye unread messages check karein
+  // Har 1.5 second mein chat cards ke unread badges aur text change check karein
   setInterval(function() {
-    var list = (typeof usersData !== 'undefined' && Array.isArray(usersData)) ? usersData : [];
-    var meUser = (typeof ME !== 'undefined' ? ME : '');
-    var curOpen = window.active || (typeof active !== 'undefined' ? active : '');
+    var uList = document.getElementById('user-list');
+    if (!uList) return;
 
-    list.forEach(function(u) {
-      if (!u || !u.username || u.username === meUser) return;
-      var cnt = Number(u.unread || 0);
-      var oldCnt = prevUnread[u.username] || 0;
-
-      if (initialized && cnt > oldCnt && curOpen !== u.username) {
-        var preview = (u.last_msg && u.last_msg.startsWith('E2E:')) ? '🔒 New encrypted message' : (u.last_msg || 'New message');
-        playMessageChime();
-        showTopPopup(u.display_name || u.username, preview, u.username);
-      }
-      prevUnread[u.username] = cnt;
+    var cards = Array.from(uList.children).filter(function(el) {
+      return el.id !== 'bc-cards-wrap' && el.innerText && el.innerText.trim().length > 0;
     });
 
-    if (list.length > 0) initialized = true;
-  }, 2000);
+    cards.forEach(function(card) {
+      var lines = card.innerText.split('\n').map(function(s) { return s.trim(); }).filter(Boolean);
+      if (lines.length === 0) return;
+
+      var name = lines[0];
+      // Check karein ke card par koi unread number badge (1, 2, 3...) dikh raha hai ya nahi
+      var badgeNum = 0;
+      lines.forEach(function(ln) {
+        if (/^\d+$/.test(ln)) badgeNum = parseInt(ln, 10);
+      });
+      var preview = lines.length > 1 ? lines[1] : 'New message';
+      if (preview.startsWith('E2E:')) preview = '🔒 Encrypted message';
+
+      var prev = prevState[name];
+      if (ready && prev) {
+        var gotNewUnread = badgeNum > prev.badge;
+        var previewChanged = (badgeNum > 0 && preview !== prev.preview);
+        if (gotNewUnread || previewChanged) {
+          playTone();
+          showPopup(name, preview, card);
+        }
+      }
+      prevState[name] = { badge: badgeNum, preview: preview };
+    });
+
+    if (cards.length > 0) ready = true;
+  }, 1500);
 })();
 </script>
 </body>
