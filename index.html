@@ -656,5 +656,22 @@ window.addEventListener('DOMContentLoaded', function() {
   };
 });
 </script>
+<style>
+  /* PC Screen (>= 769px): Settings ko Poori Screen Ke Bajaye Sirf Left Panel Mein Shrink Karein */
+  @media (min-width: 769px) {
+    #settings-page {
+      position: fixed !important;
+      top: 0 !important;
+      left: 60px !important;
+      right: auto !important;
+      bottom: 0 !important;
+      width: clamp(310px, 31.1vw, 400px) !important;
+      max-width: 400px !important;
+      height: 100dvh !important;
+      border-right: 1px solid #d1d7db !important;
+      box-shadow: 2px 0 12px rgba(0, 0, 0, 0.12) !important;
+    }
+  }
+</style>
 </body>
 </html>
