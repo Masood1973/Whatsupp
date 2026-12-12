@@ -1195,15 +1195,61 @@ window.addEventListener('DOMContentLoaded', function() {
 <style>
   #auth-screen {
     overflow-y: auto !important;
-    align-items: flex-start !important;
-    padding: 18px 0 40px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    padding: 12px !important;
+    box-sizing: border-box !important;
   }
-  #auth-screen .auth-box {
-    margin: auto !important;
-    max-height: none !important;
+
+  /* Computer (PC) Screen Par Poora Sign Up + OTP Box Ek Hi Screen Mein Fit Karein */
+  @media (min-width: 600px) {
+    #auth-screen .auth-box {
+      max-width: 520px !important;
+      width: 95% !important;
+      padding: 18px 22px !important;
+      margin: auto !important;
+    }
+
+    #form-up {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px 10px;
+    }
+
+    #form-up[style*="display: none"],
+    #form-up[style*="display:none"] {
+      display: none !important;
+    }
+
+    #form-up[style*="display: block"],
+    #form-up[style*="display:block"] {
+      display: grid !important;
+    }
+
+    #form-up input,
+    #form-up button {
+      margin-bottom: 0 !important;
+    }
+
+    /* Password, Rules Box, Send OTP, OTP Box, aur Verify Button Poori Width Lein */
+    #up-p,
+    #pass-rules,
+    #send-otp-btn,
+    #otp-boxes-wrap,
+    #form-up button[type="submit"] {
+      grid-column: span 2 !important;
+    }
+
+    #pass-rules {
+      display: grid !important;
+      grid-template-columns: 1fr 1fr !important;
+      gap: 2px 8px !important;
+      padding: 6px 10px !important;
+      margin-bottom: 0 !important;
+    }
   }
 </style>
-
 <script>
 // Auto-Scroll & Focus Directly on OTP Box When OTP Is Sent
 (function() {
