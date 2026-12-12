@@ -232,7 +232,6 @@
     function closeMenus(e) { const m = document.getElementById("top-menu"); if (m && !e.target.closest(".top-icons") && !e.target.closest("#top-menu")) m.style.display = "none"; }
 
     async function handleMenu(e, action) {
-        async function handleMenu(e, action) {
       if (e) e.stopPropagation();
       document.getElementById("top-menu").style.display = "none";
       if (action === "Logout") { localStorage.removeItem("wu_me"); location.reload(); }
