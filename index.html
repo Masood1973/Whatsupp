@@ -1279,49 +1279,65 @@ setInterval(function() {
   setInterval(syncPerfectRail, 300);
 })();
 </script>
-<script>
-// Lock Exact Non-Overlapping Coordinates on PC (0-60px Rail | 60-440px List | 440px+ Chat)
-setInterval(function() {
-  if (window.innerWidth < 769) return;
-
-  // 1. Middle Main List (.app-wrap) -> Exact 60px se 440px tak
-  var wrap = document.querySelector('.app-wrap');
-  if (wrap) {
-    wrap.style.setProperty('left', '60px', 'important');
-    wrap.style.setProperty('width', '380px', 'important');
-    wrap.style.setProperty('max-width', '380px', 'important');
-    wrap.style.setProperty('z-index', '30', 'important');
-    wrap.style.setProperty('overflow-x', 'hidden', 'important');
+<style>
+  /* Messages ke neeche 88px padding taake aakhri message typing bar ke peeche na chhupe */
+  #messages, .msgs, [id*="msg-list"], [class*="msg-list"] {
+    padding-bottom: 88px !important;
+    box-sizing: border-box !important;
   }
 
-  // 2. Right Chat Screen -> Exact 440px se aakhir tak (0px Overlap!)
-  var videoIcon = Array.from(document.querySelectorAll('span, button, div')).find(function(el) {
-    var t = (el.textContent || '').trim();
-    return el.offsetParent !== null && (t === '📹' || t === '🗑');
-  });
-  if (videoIcon) {
-    var chatScreen = videoIcon;
-    while (chatScreen.parentElement && chatScreen.parentElement !== document.body && !chatScreen.parentElement.classList.contains('app-wrap')) {
-      chatScreen = chatScreen.parentElement;
+  /* PC Screen (>= 769px): Zero-Flicker Pure CSS 3-Column Layout (0-60px Rail | 60-440px List | 440px+ Chat) */
+  @media (min-width: 769px) {
+    html, body {
+      margin: 0 !important;
+      padding: 0 !important;
+      width: 100vw !important;
+      height: 100dvh !important;
+      overflow: hidden !important;
+      background: #eae6df !important;
     }
-    if (chatScreen && chatScreen !== document.body) {
-      chatScreen.style.setProperty('left', '440px', 'important');
-      chatScreen.style.setProperty('width', 'calc(100vw - 440px)', 'important');
-      chatScreen.style.setProperty('max-width', 'calc(100vw - 440px)', 'important');
-      chatScreen.style.setProperty('z-index', '40', 'important');
+
+    /* Column 1: Left Rail (0px se 60px) */
+    #wa-vertical-rail {
+      position: fixed !important;
+      top: 0 !important;
+      left: 0 !important;
+      width: 60px !important;
+      height: 100dvh !important;
+      background: #f0f2f5 !important;
+      border-right: 1px solid #d1d7db !important;
+      display: flex !important;
+      flex-direction: column !important;
+      align-items: center !important;
+      padding-top: 14px !important;
+      gap: 8px !important;
+      z-index: 100 !important;
+    }
+
+    /* Column 2: Middle Whatsup Main Screen (60px se 440px) */
+    .app-wrap {
+      position: fixed !important;
+      top: 0 !important;
+      left: 60px !important;
+      width: 380px !important;
+      max-width: 380px !important;
+      height: 100dvh !important;
+      margin: 0 !important;
+      background: #ffffff !important;
+      border-right: 1px solid #d1d7db !important;
+      overflow-y: auto !important;
+      overflow-x: hidden !important;
+      z-index: 50 !important;
+    }
+
+    /* Column 3: Right User Chat Window & Typing Bar (440px se aakhir tak - Zero Overlap!) */
+    .app-wrap ~ div:not(#wa-vertical-rail):not(#wa-rail-bottom):not(#live-msg-popup):not(#wa-safe-mobile-bar) {
+      left: 440px !important;
+      width: calc(100vw - 440px) !important;
+      max-width: calc(100vw - 440px) !important;
+      box-sizing: border-box !important;
     }
   }
-
-  // 3. Typing Bar -> Exact 452px se right edge tak
-  var clipBtn = Array.from(document.querySelectorAll('button, span, div')).find(function(el) {
-    return el.children.length === 0 && el.textContent && el.textContent.trim() === '📎';
-  });
-  if (clipBtn && clipBtn.parentElement && clipBtn.parentElement.offsetParent !== null) {
-    clipBtn.parentElement.style.setProperty('left', '452px', 'important');
-    clipBtn.parentElement.style.setProperty('right', '14px', 'important');
-    clipBtn.parentElement.style.setProperty('width', 'auto', 'important');
-  }
-}, 200);
-</script>
+</style>
 </body>
 </html>
