@@ -507,21 +507,40 @@
   <script src="tab.js"></script>
   <script src="themes-lang.js"></script>
   <script>
-    // Open Settings Automatically on Mouse Hover Over "Settings" in 3-Dots Menu
-    document.addEventListener('mouseover', function(e) {
-      var item = e.target.closest('#top-menu .menu-item');
-      if (!item || (item.textContent || '').indexOf('Settings') === -1) return;
+    // Open Full Settings Screen on Hover OR Click (Self-Healing Even If Settings.js Fails)
+    function launchFullSettings() {
       var m = document.getElementById('top-menu');
       if (m) m.style.display = 'none';
+
       var sp = document.getElementById('settings-page');
+      if (!sp && typeof openSettings === 'function') {
+        openSettings();
+        sp = document.getElementById('settings-page');
+      }
       if (sp) {
         sp.style.cssText = 'display:flex !important;position:fixed !important;inset:0 !important;width:100vw !important;height:100dvh !important;background:#ffffff !important;color:#111b21 !important;z-index:2147483647 !important;flex-direction:column !important;overflow-y:auto !important;';
         sp.querySelectorAll('.user-item').forEach(function(row) {
           row.style.cssText = 'display:flex !important;align-items:center !important;justify-content:space-between !important;padding:14px 18px !important;border-bottom:1px solid #f0f2f5 !important;color:#111b21 !important;opacity:1 !important;visibility:visible !important;cursor:pointer !important;';
         });
+        var uEl = document.getElementById('set-uname');
+        var dEl = document.getElementById('set-disp-name');
+        var iEl = document.getElementById('set-dp-init');
+        if (uEl && window.ME) uEl.innerText = window.ME;
+        if (dEl && window.ME) dEl.innerText = window.ME;
+        if (iEl && window.ME) iEl.innerText = window.ME.charAt(0).toUpperCase();
+      } else {
+        alert('Settings.js file load nahi hui — GitHub par Settings.js ka naam check karein!');
+      }
+    }
+
+    document.addEventListener('mouseover', function(e) {
+      var item = e.target.closest('#top-menu .menu-item');
+      if (item && (item.textContent || '').indexOf('Settings') !== -1) {
+        launchFullSettings();
       }
     });
   </script>
+
 
 <style>
   @media (min-width: 769px) {
