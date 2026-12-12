@@ -980,5 +980,122 @@ setInterval(function() {
   }
 }, 250);
 </script>
+<style>
+  /* PC Screen (>= 769px): Exact Picture 2 Left Vertical Sidebar Rail */
+  @media (min-width: 769px) {
+    /* Main Whatsup list ko 60px right shift karein taake left rail ki jagah ban jaye */
+    .app-wrap {
+      left: 60px !important;
+      width: 380px !important;
+      max-width: 380px !important;
+    }
+
+    /* Neeche wali horizontal bar ko left-most vertical sidebar banayein */
+    #wa-vertical-rail {
+      position: fixed !important;
+      top: 0 !important;
+      left: 0 !important;
+      bottom: 0 !important;
+      width: 60px !important;
+      height: 100dvh !important;
+      background: #f0f2f5 !important;
+      border-right: 1px solid #d1d7db !important;
+      display: flex !important;
+      flex-direction: column !important;
+      justify-content: flex-start !important;
+      align-items: center !important;
+      padding-top: 14px !important;
+      gap: 10px !important;
+      z-index: 9999 !important;
+      box-sizing: border-box !important;
+    }
+
+    /* Har tab ko gol vertical icon button banayein aur text label chhupayein */
+    #wa-vertical-rail > * {
+      width: 44px !important;
+      height: 44px !important;
+      border-radius: 50% !important;
+      display: flex !important;
+      flex-direction: column !important;
+      align-items: center !important;
+      justify-content: center !important;
+      font-size: 20px !important;
+      cursor: pointer !important;
+      margin: 0 !important;
+      padding: 0 !important;
+    }
+
+    /* Sirf icons rakhein, neeche likhe chote text labels ko PC rail mein hide karein */
+    #wa-vertical-rail > * > *:last-child {
+      font-size: 0 !important;
+      display: none !important;
+    }
+
+    /* Right side user chat window aur typing bar ko 440px (60px rail + 380px list) ke baad set karein */
+    #wa-input-bar {
+      left: 440px !important;
+      width: calc(100vw - 440px) !important;
+    }
+  }
+</style>
+
+<script>
+// Move Original Bottom Bar (Chats, Updates, Communities, Calls) to Left Vertical Rail on PC
+(function() {
+  var origParent = null;
+  var origNextSibling = null;
+
+  function updateRailLayout() {
+    var navBar = document.getElementById('wa-vertical-rail') || Array.from(document.querySelectorAll('div, nav, footer')).find(function(el) {
+      if (el.querySelector('#user-list') || el.querySelector('#messages')) return false;
+      var t = (el.innerText || '').toLowerCase();
+      return t.includes('chats') && t.includes('updates') && t.includes('communities') && t.includes('calls') && el.children.length >= 4 && el.children.length <= 6;
+    });
+
+    if (!navBar) return;
+
+    if (window.innerWidth >= 769) {
+      if (navBar.id !== 'wa-vertical-rail') {
+        origParent = navBar.parentElement;
+        origNextSibling = navBar.nextSibling;
+        navBar.id = 'wa-vertical-rail';
+        document.body.appendChild(navBar);
+      }
+
+      // Active chat window ko bhi 440px ke baad align karein
+      var videoIcon = Array.from(document.querySelectorAll('span, button, div')).find(function(el) {
+        var t = (el.textContent || '').trim();
+        return el.offsetParent !== null && (t === '📹' || t === '🗑');
+      });
+      if (videoIcon) {
+        var chatScreen = videoIcon;
+        while (chatScreen.parentElement && chatScreen.parentElement !== document.body && !chatScreen.parentElement.classList.contains('app-wrap')) {
+          chatScreen = chatScreen.parentElement;
+        }
+        if (chatScreen && chatScreen !== document.body) {
+          chatScreen.style.setProperty('left', '440px', 'important');
+          chatScreen.style.setProperty('width', 'calc(100vw - 440px)', 'important');
+        }
+      }
+
+      // Typing bar ko bhi 440px ke baad align karein
+      var clipBtn = Array.from(document.querySelectorAll('button, span, div')).find(function(el) {
+        return el.children.length === 0 && el.textContent && el.textContent.trim() === '📎';
+      });
+      if (clipBtn && clipBtn.parentElement && clipBtn.parentElement.offsetParent !== null) {
+        clipBtn.parentElement.style.setProperty('left', '452px', 'important');
+      }
+    } else if (navBar.id === 'wa-vertical-rail') {
+      // Mobile screen par wapas original neeche wali jagah par bhej dein
+      navBar.id = '';
+      navBar.removeAttribute('style');
+      if (origParent) origParent.insertBefore(navBar, origNextSibling);
+    }
+  }
+
+  window.addEventListener('resize', updateRailLayout);
+  setInterval(updateRailLayout, 300);
+})();
+</script>
 </body>
 </html>
