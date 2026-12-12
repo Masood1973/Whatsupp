@@ -1599,14 +1599,18 @@ setInterval(function() {
 </script>
 <style>
   @media (min-width: 769px) {
-    /* Exact chhoti width (550px) + teeno icons (📎 🎤 ➤) bilkul saath chipke rahenge */
-    #chat-box .inp {
+    /* Chahe bar ki ID #wa-compact-bar ho, #wa-input-bar ho ya .inp — sab ko ek saath 520px par lock karein */
+    #chat-box .inp,
+    #wa-compact-bar,
+    #wa-input-bar,
+    div:has(> #minput) {
       position: fixed !important;
-      bottom: 12px !important;
+      bottom: 14px !important;
       left: calc(420px + ((100vw - 420px) / 2)) !important;
       right: auto !important;
       transform: translateX(-50%) !important;
-      width: 550px !important;
+      width: 520px !important;
+      min-width: 0 !important;
       max-width: calc(100vw - 460px) !important;
       display: flex !important;
       align-items: center !important;
@@ -1615,13 +1619,13 @@ setInterval(function() {
       box-sizing: border-box !important;
     }
 
-    #chat-box .inp #minput {
+    div:has(> #minput) #minput {
       flex: 1 !important;
-      width: auto !important;
+      width: 100% !important;
       min-width: 0 !important;
     }
 
-    #chat-box .inp .cbtn {
+    div:has(> #minput) .cbtn {
       flex-shrink: 0 !important;
     }
   }
