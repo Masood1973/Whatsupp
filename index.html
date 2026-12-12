@@ -1339,39 +1339,6 @@ setInterval(function() {
     }
   }
 </style>
-<script>
-// PC Screen (>= 769px): Show Only All, Unread, Communities & + Filter Tabs (Hide Favorites & People)
-(function() {
-  function filterPcPills() {
-    if (window.innerWidth < 769) return;
-    var wrap = document.querySelector('.app-wrap') || document;
-    wrap.querySelectorAll('button, div, span').forEach(function(el) {
-      if (el.children.length > 0) return;
-      var txt = (el.textContent || '').trim().toLowerCase();
-      if (txt === 'favorites' || txt === 'favourite' || txt === 'people' || txt === 'peoples') {
-        el.style.setProperty('display', 'none', 'important');
-      }
-    });
-  }
-  filterPcPills();
-  setInterval(filterPcPills, 500);
-})();
-</script>
-<style>
-  @media (min-width: 769px) {
-    /* Typing bar ko thoda chhota aur balanced width dein */
-    #wa-input-bar,
-    body > div:has(#msg-inp),
-    div:has(> input[placeholder*="Message"]) {
-      left: 440px !important;
-      right: 20px !important;
-      width: calc(100vw - 460px) !important;
-      max-width: 760px !important;
-      margin: 0 auto !important;
-      bottom: 12px !important;
-    }
-  }
-</style>
 <style>
   @media (min-width: 769px) {
     html, body {
@@ -1463,12 +1430,11 @@ setInterval(function() {
 </style>
 
 <script>
-// Clean Event-Driven WhatsApp Web Layout (Zero Flicker, Exact 3-Column Alignment + Compact Typing Bar)
+// Clean Event-Driven Layout (Zero Intervals, Zero Overlap, Zero Flicker)
 (function() {
   function syncWebView() {
     if (window.innerWidth < 769) return;
 
-    // 1. Bottom bar ko Left Vertical Rail mein move karein
     var navBar = document.getElementById('wa-vertical-rail') || Array.from(document.querySelectorAll('div, nav, footer')).find(function(el) {
       if (el.querySelector('#user-list') || el.querySelector('#messages')) return false;
       var t = (el.innerText || '').toLowerCase();
@@ -1479,7 +1445,6 @@ setInterval(function() {
       document.body.appendChild(navBar);
     }
 
-    // 2. Sirf All, Unread, Communities, + pills rakhein
     document.querySelectorAll('.app-wrap button, .app-wrap div, .app-wrap span').forEach(function(el) {
       if (el.children.length > 0) return;
       var t = (el.textContent || '').trim().toLowerCase();
@@ -1488,7 +1453,6 @@ setInterval(function() {
       }
     });
 
-    // 3. Active User Chat Window ko Right Side (420px+) par lock karein
     var videoIcon = Array.from(document.querySelectorAll('span, button, div')).find(function(el) {
       var t = (el.textContent || '').trim();
       return el.offsetParent !== null && (t === '📹' || t === '🗑');
@@ -1503,7 +1467,6 @@ setInterval(function() {
       }
     }
 
-    // 4. Typing Bar ko Compact Size (#wa-compact-bar) dein
     var clipBtn = Array.from(document.querySelectorAll('button, span, div')).find(function(el) {
       return el.children.length === 0 && el.textContent && el.textContent.trim() === '📎';
     });
@@ -1515,8 +1478,8 @@ setInterval(function() {
   syncWebView();
   window.addEventListener('resize', syncWebView);
   document.addEventListener('click', function() {
-    setTimeout(syncWebView, 30);
-    setTimeout(syncWebView, 200);
+    setTimeout(syncWebView, 40);
+    setTimeout(syncWebView, 250);
   });
 })();
 </script>
