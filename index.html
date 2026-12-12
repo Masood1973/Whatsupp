@@ -1192,5 +1192,34 @@ window.addEventListener('DOMContentLoaded', function() {
   };
 })();
 </script>
+<style>
+  #auth-screen {
+    overflow-y: auto !important;
+    align-items: flex-start !important;
+    padding: 18px 0 40px !important;
+  }
+  #auth-screen .auth-box {
+    margin: auto !important;
+    max-height: none !important;
+  }
+</style>
+
+<script>
+// Auto-Scroll & Focus Directly on OTP Box When OTP Is Sent
+(function() {
+  var origSendOTP = window.sendSingleOTP;
+  window.sendSingleOTP = function() {
+    if (typeof origSendOTP === 'function') origSendOTP();
+    var wrap = document.getElementById('otp-boxes-wrap');
+    var inp = document.getElementById('otp-single-inp');
+    if (wrap && wrap.style.display !== 'none') {
+      setTimeout(function() {
+        wrap.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        if (inp) inp.focus();
+      }, 150);
+    }
+  };
+})();
+</script>
 </body>
 </html>
