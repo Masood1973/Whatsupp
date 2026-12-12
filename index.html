@@ -1138,20 +1138,29 @@ window.addEventListener('DOMContentLoaded', function() {
       msgBox('Error: ' + err.message);
     }
   };
-
   window.doSignIn = async function(e) {
-    e.preventDefault();
+    if (e) e.preventDefault();
+    var rawId = (document.getElementById('in-u').value || '').trim();
+    var rawPass = (document.getElementById('in-p').value || '').trim();
+    if (!rawId || !rawPass) return msgBox('⚠️ User ID/Mobile/Email aur Password dono likhein!');
+
     msgBox('Signing in...', false);
     try {
-      var idVal = encodeURIComponent(document.getElementById('in-u').value.trim());
-      var pVal = encodeURIComponent(document.getElementById('in-p').value.trim());
-      var d = await db('users_v2?or=(username.eq.' + idVal + ',phone.eq.' + idVal + ',email.eq.' + idVal + ')&password=eq.' + pVal + '&select=*');
+      var idVal = encodeURIComponent(rawId);
+      var pVal = encodeURIComponent(rawPass);
+      var res = await fetch(API + 'users_v2?or=(username.eq.' + idVal + ',phone.eq.' + idVal + ',email.eq.' + idVal + ')&password=eq.' + pVal + '&select=*', {
+        headers: { 'apikey': KEY, 'Authorization': 'Bearer ' + KEY }
+      });
+      var d = await res.json();
+      if (!res.ok) return msgBox('❌ Database Error: ' + (d.message || res.status));
       if (!d || !d.length) return msgBox('❌ Ghalat User ID/Mobile/Email ya Password!');
+
       ME = d.at(0).username;
       localStorage.setItem('wu_me', ME);
+      document.getElementById('auth-screen').style.setProperty('display', 'none', 'important');
       initApp();
     } catch (err) {
-      msgBox('Error: ' + err.message);
+      msgBox('❌ Login Error: ' + err.message);
     }
   };
 
