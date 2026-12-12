@@ -228,7 +228,164 @@
     </div>
   </div>
   <script>
-  try { db(`messages?receiver=eq.${encodeURIComponent(ME)}&seen=eq.false`, "PATCH", { seen: true }); } catch (err) {}
+    <script>
+    const PID = "ifkmvaeswrvefdlyvgdf";
+    const KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imlma212YWVzd3J2ZWZkbHl2Z2RmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY3ODc1MTEsImV4cCI6MjExMjM2MzUxMX0.qpGS9el7Um99NUjRkodPWAq8d-ucymmJOlZx01mRYyc";
+    const API = "https://" + PID + String.fromCharCode(46) + "supabase.co/rest/v1/";
+
+    let ME = localStorage.getItem("wu_me") || "";
+    let OTHER = "", curTab = 0, curFilter = "all", lastM = 0;
+    let usersData = new Array(), statusesData = new Array();
+    let favs = JSON.parse(localStorage.getItem("wu_favs") || "[]");
+    let comms = JSON.parse(localStorage.getItem("wu_comms") || '["Whatsup Official Community"]');
+    let callLogs = JSON.parse(localStorage.getItem("wu_calls") || "[]");
+    let prevUnreadMap = {}, alertsReady = false;
+
+    const TAB_IDS = new Array("page-chats", "page-updates", "page-communities", "page-calls");
+    const TAB_TITLES = new Array("Whatsup", "Updates", "Communities", "Calls");
+    const MENUS = {
+      0: new Array("👥 New group", "📢 New broadcast", "📢🌐 New community", "📢 Broadcast lists", "💻 Linked devices", "⭐ Starred", "✅ Read all", "📅 Events", "⚙️ Settings", "🚪 Logout"),
+      1: new Array("📢 Create channel", "🔒 Status privacy", "⭐ Starred", "🎯 Ad preferences", "📅 Events", "⚙️ Settings"),
+      2: new Array("👥 New community", "⚙️ Settings"),
+      3: new Array("🗑️ Clear call log", "📢 New broadcast", "📅 Schedule calls", "⚙️ Settings")
+    };
+
+    const bellAudio = (function() {
+      var sr = 22050, dur = 0.35, n = Math.floor(sr * dur), buf = new ArrayBuffer(44 + n * 2), v = new DataView(buf);
+      function ws(o, s) { for (var i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); }
+      ws(0, 'RIFF'); v.setUint32(4, 36 + n * 2, true); ws(8, 'WAVE'); ws(12, 'fmt '); v.setUint32(16, 16, true);
+      v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, sr, true); v.setUint32(28, sr * 2, true);
+      v.setUint16(32, 2, true); v.setUint16(34, 16, true); ws(36, 'data'); v.setUint32(40, n * 2, true);
+      for (var i = 0; i < n; i++) {
+        var t = i / sr, f = t < 0.14 ? 880 : 1174.66, env = Math.exp(-t * 10);
+        v.setInt16(44 + i * 2, Math.max(-1, Math.min(1, Math.sin(2 * Math.PI * f * t) * env * 0.65)) * 32767, true);
+      }
+      var b = new Uint8Array(buf), bin = '';
+      for (var j = 0; j < b.length; j++) bin += String.fromCharCode(b[j]);
+      return new Audio('data:audio/wav;base64,' + btoa(bin));
+    })();
+
+    ['touchstart', 'click', 'keydown'].forEach(ev => {
+      document.addEventListener(ev, () => {
+        try { bellAudio.muted = true; bellAudio.play().then(() => { bellAudio.pause(); bellAudio.currentTime = 0; bellAudio.muted = false; }).catch(() => {}); } catch (e) {}
+      }, { once: true, passive: true });
+    });
+
+    function triggerIncomingAlert(sender, text) {
+      if (navigator.vibrate) { try { navigator.vibrate(new Array(180, 80, 180)); } catch (e) {} }
+      try { bellAudio.muted = false; bellAudio.currentTime = 0; bellAudio.play().catch(() => {}); } catch (e) {}
+      const old = document.getElementById('live-msg-popup');
+      if (old) old.remove();
+      const pop = document.createElement('div');
+      pop.id = 'live-msg-popup';
+      pop.style.cssText = 'position:fixed;top:12px;left:12px;right:12px;max-width:420px;margin:0 auto;background:#075E54;color:#fff;padding:12px 16px;border-radius:14px;box-shadow:0 8px 24px rgba(0,0,0,0.4);z-index:2147483647;display:flex;align-items:center;gap:12px;cursor:pointer;font-family:sans-serif;';
+      pop.innerHTML = '<div style="width:36px;height:36px;border-radius:50%;background:#25D366;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;">💬</div><div style="flex:1;overflow:hidden;"><div style="font-weight:700;font-size:14px;">' + sender + '</div><div style="font-size:12px;opacity:0.95;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + text + '</div></div>';
+      pop.onclick = () => { pop.remove(); openChat(sender); };
+      document.body.appendChild(pop);
+      setTimeout(() => { if (pop.parentNode) pop.remove(); }, 4500);
+    }
+
+    async function db(path, method = "GET", body = null) {
+      const r = await fetch(API + path, {
+        method,
+        headers: { "apikey": KEY, "Authorization": "Bearer " + KEY, "Content-Type": "application/json", "Prefer": "return=representation" },
+        body: body ? JSON.stringify(body) : null
+      });
+      const txt = await r.text();
+      const d = txt ? JSON.parse(txt) : null;
+      if (!r.ok) throw new Error((d && d.message) || "HTTP " + r.status);
+      return d;
+    }
+
+    function toast(t) { const el = document.getElementById("toast"); el.innerText = t; el.style.display = "block"; setTimeout(() => { el.style.display = "none"; }, 2800); }
+    function msgBox(t, err = true) { const a = document.getElementById("auth-alert"); a.className = err ? "err-alert" : "msg-alert"; a.innerText = t; a.style.display = "block"; }
+    function showTab(t) {
+      document.getElementById("form-in").style.display = t === "in" ? "block" : "none";
+      document.getElementById("form-up").style.display = t === "up" ? "block" : "none";
+      const tabs = document.querySelectorAll(".tab");
+      if (tabs.item(0)) tabs.item(0).classList.toggle("active", t === "in");
+      if (tabs.item(1)) tabs.item(1).classList.toggle("active", t === "up");
+    }
+
+    async function doSignUp(e) {
+      e.preventDefault(); msgBox("Creating account...", false);
+      try {
+        const u = document.getElementById("up-u").value.trim();
+        await db("users_v2", "POST", new Array({ name: document.getElementById("up-name").value.trim(), email: document.getElementById("up-email").value.trim(), phone: document.getElementById("up-phone").value.trim(), username: u, password: document.getElementById("up-p").value.trim() }));
+        ME = u; localStorage.setItem("wu_me", ME); initApp();
+      } catch (err) { msgBox("Error: " + err.message); }
+    }
+
+    async function doSignIn(e) {
+      e.preventDefault(); msgBox("Signing in...", false);
+      try {
+        const u = encodeURIComponent(document.getElementById("in-u").value.trim());
+        const p = encodeURIComponent(document.getElementById("in-p").value.trim());
+        const d = await db(`users_v2?or=(username.eq.${u},phone.eq.${u})&password=eq.${p}&select=*`);
+        if (!d || !d.length) return msgBox("Ghalat username ya password!");
+        ME = d.at(0).username; localStorage.setItem("wu_me", ME); initApp();
+      } catch (err) { msgBox("Error: " + err.message); }
+    }
+
+    function initApp() {
+      document.getElementById("auth-screen").style.display = "none";
+      document.getElementById("home").style.display = "flex";
+      document.getElementById("my-st-initial").innerText = ME.charAt(0).toUpperCase();
+      goTab(0); loadUsers();
+      if (typeof loadStatuses === "function") loadStatuses();
+      if (typeof renderComms === "function") renderComms();
+      if (typeof renderCalls === "function") renderCalls();
+      setupSwipe();
+      setInterval(() => { loadUsers(); if (OTHER) loadMsgs(); }, 3000);
+    }
+
+    function goTab(idx) {
+      if (idx < 0 || idx > 3) return;
+      curTab = idx;
+      TAB_IDS.forEach((id, i) => document.getElementById(id).classList.toggle("active", i === idx));
+      document.querySelectorAll(".nav-btn").forEach((b, i) => b.classList.toggle("active", i === idx));
+      document.getElementById("header-title").innerText = TAB_TITLES.at(idx);
+      renderTopMenu();
+      if (idx === 1 && typeof loadStatuses === "function") loadStatuses();
+      if (idx === 2 && typeof renderComms === "function") renderComms();
+      if (idx === 3 && typeof renderCalls === "function") renderCalls();
+    }
+
+    function setupSwipe() {
+      const area = document.getElementById("swipe-area");
+      let startX = 0, startY = 0;
+      area.addEventListener("touchstart", e => { startX = e.touches.item(0).clientX; startY = e.touches.item(0).clientY; }, { passive: true });
+      area.addEventListener("touchend", e => {
+        const dx = e.changedTouches.item(0).clientX - startX, dy = e.changedTouches.item(0).clientY - startY;
+        if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+          if (dx < 0 && curTab < 3) goTab(curTab + 1);
+          else if (dx > 0 && curTab > 0) goTab(curTab - 1);
+        }
+      }, { passive: true });
+    }
+
+    function renderTopMenu() {
+      const items = MENUS[curTab] || new Array();
+      document.getElementById("top-menu").innerHTML = items.map(item => {
+        const clean = item.substring(item.indexOf(" ") + 1).trim();
+        const isLogout = clean === "Logout";
+        return `<div class="menu-item" style="${isLogout ? 'color:#ef4444;border-top:1px solid #eee' : ''}" onclick="handleMenu(event,'${clean}')">${item}</div>`;
+      }).join("");
+    }
+
+    function toggleTopMenu(e) { e.stopPropagation(); const m = document.getElementById("top-menu"); m.style.display = m.style.display === "block" ? "none" : "block"; }
+    function closeMenus(e) { const m = document.getElementById("top-menu"); if (m && !e.target.closest(".top-icons") && !e.target.closest("#top-menu")) m.style.display = "none"; }
+
+    async function handleMenu(e, action) {
+      if (e) e.stopPropagation();
+      document.getElementById("top-menu").style.display = "none";
+      if (action === "Logout") { localStorage.removeItem("wu_me"); location.reload(); }
+      else if (action === "New group") { const g = prompt("Group name:"); if (g && g.trim()) openChat("Group: " + g.trim()); }
+      else if (action === "New broadcast" || action === "Broadcast lists") { const b = prompt("Broadcast list name:"); if (b && b.trim()) openChat("Broadcast: " + b.trim()); }
+      else if (action === "New community" && typeof createNewCommunity === "function") { createNewCommunity(); }
+      else if (action === "Create channel") { const ch = prompt("Channel name:"); if (ch && ch.trim()) openChat("Channel: " + ch.trim()); } 
+      else if (action === "Read all") { 
+        try { db(`messages?receiver=eq.${encodeURIComponent(ME)}&seen=eq.false`, "PATCH", { seen: true }); } catch (err) {}
         loadUsers(); toast("✓✓ All messages marked as read!");
       }
       else if (action === "Starred") { goTab(0); setFilter("fav", document.querySelectorAll(".chip").item(1)); toast("⭐ Showing Starred chats"); }
@@ -346,7 +503,7 @@
   </script>
 
   <script src="script.js"></script>
-  <script src="Settings.js"></script>
+  <script src="settings.js"></script>
   <script src="features.js"></script>
   <script src="tab.js"></script>
   <script src="themes-lang.js"></script>
