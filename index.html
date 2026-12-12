@@ -6,6 +6,26 @@
   <meta name="theme-color" content="#075E54">
   <title>Whatsup</title>
   <link rel="stylesheet" href="style.css?v=2">
+  <script>
+  // Block Any Layout-Flickering Timers Before They Even Start!
+  (function() {
+    var origSetInterval = window.setInterval;
+    window.setInterval = function(fn, delay) {
+      var codeStr = String(fn || '');
+      if (
+        codeStr.includes('420px') ||
+        codeStr.includes('440px') ||
+        codeStr.includes('380px') ||
+        codeStr.includes('wa-pc-left') ||
+        codeStr.includes('wa-right-pane') ||
+        codeStr.includes('syncPerfectRail')
+      ) {
+        return 0; // Purane flickering layout loops ko block kar dein!
+      }
+      return origSetInterval.apply(this, arguments);
+    };
+  })();
+  </script>
 </head>
 <body onclick="closeMenus(event)">
   <div id="toast"></div>
