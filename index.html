@@ -964,5 +964,21 @@ setInterval(function() {
   }, 250);
 })();
 </script>
+<script>
+// Keep Left Whatsup Main List Always Visible on PC (>= 769px) When Chat is Open
+setInterval(function() {
+  if (window.innerWidth < 769) return;
+  var uList = document.getElementById('user-list');
+  if (!uList) return;
+  var el = uList;
+  while (el && el !== document.body) {
+    if (window.getComputedStyle(el).display === 'none') {
+      el.style.setProperty('display', 'flex', 'important');
+      el.style.setProperty('flex-direction', 'column', 'important');
+    }
+    el = el.parentElement;
+  }
+}, 250);
+</script>
 </body>
 </html>
