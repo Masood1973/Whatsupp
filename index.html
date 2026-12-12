@@ -596,5 +596,64 @@ setInterval(function() {
   }
 }, 250);
 </script>
+<script>
+// Guaranteed Mobile Typing Bar (Finds Existing Bar OR Builds Working WhatsApp Bar at Bottom)
+(function() {
+  setInterval(function() {
+    if (window.innerWidth > 768) return;
+
+    var msgBox = document.getElementById('messages');
+    var isChatOpen = (window.active || (typeof active !== 'undefined' && active)) || (msgBox && msgBox.offsetParent !== null);
+    var inp = document.getElementById('msg-inp') || document.querySelector('input[placeholder*="Message"], input[placeholder*="پیغام"], input[placeholder*="رسالة"]');
+
+    // Agar asli typing bar maujood hai toh usay bilkul upar layein
+    if (inp) {
+      var bar = document.getElementById('wa-input-bar') || inp.closest('form') || inp.parentElement.parentElement || inp.parentElement;
+      if (isChatOpen && bar) {
+        if (bar.parentElement !== document.body) document.body.appendChild(bar);
+        bar.style.cssText = 'display:flex !important;visibility:visible !important;opacity:1 !important;position:fixed !important;bottom:8px !important;left:50% !important;transform:translateX(-50%) !important;width:96% !important;max-width:470px !important;z-index:2147483647 !important;background:transparent !important;align-items:center !important;gap:8px !important;';
+        inp.style.cssText = 'display:block !important;visibility:visible !important;flex:1 !important;background:#fff !important;padding:11px 14px !important;border-radius:24px !important;border:1px solid #ccc !important;font-size:15px !important;';
+      } else if (bar) {
+        bar.style.setProperty('display', 'none', 'important');
+      }
+      return;
+    }
+
+    // Agar asli typing bar DOM mein missing hai toh khud WhatsApp bar bana dein
+    var fallback = document.getElementById('wa-fallback-bar');
+    if (!isChatOpen) {
+      if (fallback) fallback.style.display = 'none';
+      return;
+    }
+    if (!fallback) {
+      fallback = document.createElement('div');
+      fallback.id = 'wa-fallback-bar';
+      fallback.style.cssText = 'position:fixed;bottom:8px;left:50%;transform:translateX(-50%);width:96%;max-width:470px;display:flex;align-items:center;gap:8px;z-index:2147483647;';
+      fallback.innerHTML =
+        '<input id="wa-fb-inp" type="text" placeholder="Message" style="flex:1;padding:12px 16px;border-radius:24px;border:none;background:#fff;font-size:15px;box-shadow:0 1px 4px rgba(0,0,0,0.2);outline:none;">' +
+        '<button id="wa-fb-send" type="button" style="width:46px;height:46px;border-radius:50%;border:none;background:#25D366;color:#fff;font-size:19px;cursor:pointer;box-shadow:0 2px 5px rgba(0,0,0,0.25);">➤</button>';
+      document.body.appendChild(fallback);
+
+      function doSend() {
+        var fInp = document.getElementById('wa-fb-inp');
+        var val = (fInp.value || '').trim();
+        var peer = window.active || (typeof active !== 'undefined' ? active : '');
+        if (!val || !peer) return;
+        fInp.value = '';
+        fetch('/api/messages/' + encodeURIComponent(peer), {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ text: val })
+        }).then(function() {
+          if (typeof loadMsgs === 'function') loadMsgs();
+        });
+      }
+      document.getElementById('wa-fb-send').onclick = doSend;
+      document.getElementById('wa-fb-inp').onkeydown = function(e) { if (e.key === 'Enter') doSend(); };
+    }
+    fallback.style.display = 'flex';
+  }, 250);
+})();
+</script>
 </body>
 </html>
