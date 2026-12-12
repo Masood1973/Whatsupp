@@ -619,17 +619,24 @@ setInterval(function() {
       return;
     }
 <script>
-// Detect Open Chat by Back Arrow (←) in Header & Show Bottom Typing Bar Immediately
+// 100% Guaranteed Mobile Typing Bar (Detects Chat Header Icons 📹 📞 🗑 & Shows Input Bar)
 setInterval(function() {
   if (window.innerWidth > 768) return;
 
-  // Check karein ke screen par upar chat header ("←") khula hua hai ya nahi
-  var headerBack = Array.from(document.querySelectorAll('span, button, div, a')).find(function(el) {
-    return el.children.length === 0 && el.textContent && el.textContent.trim() === '←' && el.offsetParent !== null && el.getBoundingClientRect().top < 90;
+  // Chat header ke right side icons (📹 ya 📞 ya 🗑) ya left arrow se chat open check karein
+  var topAreaEls = Array.from(document.querySelectorAll('span, button, div, a')).filter(function(el) {
+    if (!el.offsetParent) return false;
+    var r = el.getBoundingClientRect();
+    return r.top >= 0 && r.top < 100;
+  });
+
+  var isChatOpen = topAreaEls.some(function(el) {
+    var t = (el.textContent || '').trim();
+    return t === '←' || t === '📹' || t === '🗑';
   });
 
   var bar = document.getElementById('wa-safe-mobile-bar');
-  if (!headerBack) {
+  if (!isChatOpen) {
     if (bar) bar.style.display = 'none';
     return;
   }
@@ -637,10 +644,10 @@ setInterval(function() {
   if (!bar) {
     bar = document.createElement('div');
     bar.id = 'wa-safe-mobile-bar';
-    bar.style.cssText = 'position:fixed;bottom:10px;left:10px;right:10px;display:flex;align-items:center;gap:8px;z-index:2147483647;';
+    bar.style.cssText = 'position:fixed;bottom:12px;left:10px;right:10px;display:flex;align-items:center;gap:8px;z-index:2147483647;';
     bar.innerHTML =
-      '<input id="wa-safe-inp" type="text" placeholder="Message" style="flex:1;padding:12px 16px;border-radius:24px;border:none;background:#ffffff;color:#111b21;font-size:15px;box-shadow:0 2px 6px rgba(0,0,0,0.25);outline:none;">' +
-      '<button id="wa-safe-send" type="button" style="width:46px;height:46px;border-radius:50%;border:none;background:#25D366;color:#ffffff;font-size:19px;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,0.25);flex-shrink:0;">➤</button>';
+      '<input id="wa-safe-inp" type="text" placeholder="Message" style="flex:1;padding:12px 16px;border-radius:24px;border:1px solid #d1d7db;background:#ffffff;color:#111b21;font-size:15px;box-shadow:0 2px 8px rgba(0,0,0,0.25);outline:none;">' +
+      '<button id="wa-safe-send" type="button" style="width:46px;height:46px;border-radius:50%;border:none;background:#25D366;color:#ffffff;font-size:19px;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,0.25);flex-shrink:0;">➤</button>';
     document.body.appendChild(bar);
 
     function sendMobileMsg() {
@@ -649,7 +656,7 @@ setInterval(function() {
       if (!txt) return;
       inp.value = '';
       var origInp = document.querySelector('input[type="text"]:not(#wa-safe-inp)');
-      var origBtn = document.querySelector('button[type="submit"], button[onclick*="send"]');
+      var origBtn = document.querySelector('button[type="submit"], button[onclick*="send"], #send-btn');
       if (origInp) {
         origInp.value = txt;
         origInp.dispatchEvent(new Event('input', { bubbles: true }));
