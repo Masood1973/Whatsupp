@@ -4,19 +4,20 @@ const API = "https://" + PID + String.fromCharCode(46) + "supabase.co/rest/v1/";
 
 let ME = localStorage.getItem("wu_me") || "";
 let OTHER = "", curTab = 0, curFilter = "all", lastM = 0;
-let usersData = [], statusesData = [];
+let usersData = new Array(), statusesData = new Array();
 let favs = JSON.parse(localStorage.getItem("wu_favs") || "[]");
 let comms = JSON.parse(localStorage.getItem("wu_comms") || '["Whatsup Official Community"]');
 let callLogs = JSON.parse(localStorage.getItem("wu_calls") || "[]");
+let recorder = null, audioChunks = new Array(), isRec = false;
 
-const TAB_IDS = ["page-chats", "page-updates", "page-communities", "page-calls"];
-const TAB_TITLES = ["Whatsup", "Updates", "Communities", "Calls"];
+const TAB_IDS = new Array("page-chats", "page-updates", "page-communities", "page-calls");
+const TAB_TITLES = new Array("Whatsup", "Updates", "Communities", "Calls");
 
 const MENUS = {
-  0: ["New group", "New broadcast", "New community", "Broadcast lists", "Linked devices", "Starred", "Read all", "Events", "Settings", "Logout"],
-  1: ["Create channel", "Status privacy", "Starred", "Ad preferences", "Events", "Settings"],
-  2: ["New community", "Settings"],
-  3: ["Clear call log", "New broadcast", "Schedule calls", "Settings"]
+  0: new Array("New group", "New broadcast", "New community", "Broadcast lists", "Linked devices", "Starred", "Read all", "Events", "Settings", "Logout"),
+  1: new Array("Create channel", "Status privacy", "Starred", "Ad preferences", "Events", "Settings"),
+  2: new Array("New community", "Settings"),
+  3: new Array("Clear call log", "New broadcast", "Schedule calls", "Settings")
 };
 
 async function db(path, method = "GET", body = null) {
@@ -46,39 +47,42 @@ function msgBox(t, err = true) {
 function showTab(t) {
   document.getElementById("form-in").style.display = t === "in" ? "block" : "none";
   document.getElementById("form-up").style.display = t === "up" ? "block" : "none";
-  document.querySelectorAll(".tab")[0].classList.toggle("active", t === "in");
-  document.querySelectorAll(".tab")[1].classList.toggle("active", t === "up");
+  const tabs = document.querySelectorAll(".tab");
+  tabs.item(0).classList.toggle("active", t === "in");
+  tabs.item(1).classList.toggle("active", t === "up");
 }
 
 async function doSignUp(e) {
-  e.preventDefault(); msgBox("Creating account...", false);
+  e.preventDefault();
+  msgBox("Creating account...", false);
   try {
     const u = document.getElementById("up-u").value.trim();
-    await db("users_v2", "POST", [{
+    await db("users_v2", "POST", new Array({
       name: document.getElementById("up-name").value.trim(),
       email: document.getElementById("up-email").value.trim(),
       phone: document.getElementById("up-phone").value.trim(),
-      username: u, password: document.getElementById("up-p").value.trim()
-    }]);
+      username: u,
+      password: document.getElementById("up-p").value.trim()
+    }));
     ME = u; localStorage.setItem("wu_me", ME); initApp();
   } catch (err) { msgBox("Error: " + err.message); }
 }
 
 async function doSignIn(e) {
-  e.preventDefault(); msgBox("Signing in...", false);
+  e.preventDefault();
+  msgBox("Signing in...", false);
   try {
     const u = encodeURIComponent(document.getElementById("in-u").value.trim());
     const p = encodeURIComponent(document.getElementById("in-p").value.trim());
     const d = await db(`users_v2?or=(username.eq.${u},phone.eq.${u})&password=eq.${p}&select=*`);
     if (!d || !d.length) return msgBox("Ghalat username ya password!");
-    ME = d[0].username; localStorage.setItem("wu_me", ME); initApp();
+    ME = d.at(0).username; localStorage.setItem("wu_me", ME); initApp();
   } catch (err) { msgBox("Error: " + err.message); }
 }
-
 function initApp() {
   document.getElementById("auth-screen").style.display = "none";
   document.getElementById("home").style.display = "flex";
-  document.getElementById("my-st-initial").innerText = ME[0].toUpperCase();
+  document.getElementById("my-st-initial").innerText = ME.charAt(0).toUpperCase();
   goTab(0); loadUsers(); loadStatuses(); renderComms(); renderCalls(); setupSwipe();
   setInterval(() => { OTHER ? loadMsgs() : loadUsers(); }, 3000);
 }
@@ -88,7 +92,7 @@ function goTab(idx) {
   curTab = idx;
   TAB_IDS.forEach((id, i) => document.getElementById(id).classList.toggle("active", i === idx));
   document.querySelectorAll(".nav-btn").forEach((b, i) => b.classList.toggle("active", i === idx));
-  document.getElementById("header-title").innerText = TAB_TITLES[idx];
+  document.getElementById("header-title").innerText = TAB_TITLES.at(idx);
   renderTopMenu();
   if (idx === 1) loadStatuses();
   if (idx === 2) renderComms();
@@ -98,10 +102,10 @@ function goTab(idx) {
 function setupSwipe() {
   const area = document.getElementById("swipe-area");
   let startX = 0, startY = 0;
-  area.addEventListener("touchstart", e => { startX = e.touches[0].clientX; startY = e.touches[0].clientY; }, { passive: true });
+  area.addEventListener("touchstart", e => { startX = e.touches.item(0).clientX; startY = e.touches.item(0).clientY; }, { passive: true });
   area.addEventListener("touchend", e => {
-    const dx = e.changedTouches[0].clientX - startX;
-    const dy = e.changedTouches[0].clientY - startY;
+    const dx = e.changedTouches.item(0).clientX - startX;
+    const dy = e.changedTouches.item(0).clientY - startY;
     if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.5) {
       if (dx < 0 && curTab < 3) goTab(curTab + 1);
       else if (dx > 0 && curTab > 0) goTab(curTab - 1);
@@ -110,7 +114,7 @@ function setupSwipe() {
 }
 
 function renderTopMenu() {
-  const items = MENUS[curTab] || [];
+  const items = MENUS[curTab] || new Array();
   document.getElementById("top-menu").innerHTML = items.map(item =>
     `<div class="menu-item" style="${item === 'Logout' ? 'color:#ef4444;border-top:1px solid #eee' : ''}" onclick="handleMenu('${item}')">${item}</div>`
   ).join("");
@@ -137,11 +141,10 @@ async function handleMenu(action) {
     await db(`messages?receiver=eq.${encodeURIComponent(ME)}&seen=eq.false`, "PATCH", { seen: true });
     loadUsers(); toast("✓✓ All messages marked read");
   }
-  else if (action === "Starred") { goTab(0); setFilter("fav", document.querySelectorAll(".chip")[1]); }
-  else if (action === "Clear call log") { callLogs = []; localStorage.setItem("wu_calls", "[]"); renderCalls(); toast("Call log cleared"); }
+  else if (action === "Starred") { goTab(0); setFilter("fav", document.querySelectorAll(".chip").item(1)); }
+  else if (action === "Clear call log") { callLogs = new Array(); localStorage.setItem("wu_calls", "[]"); renderCalls(); toast("Call log cleared"); }
   else { toast("📌 " + action + " opened"); }
 }
-let recorder = null, audioChunks = [], isRec = false;
 
 function setFilter(f, el) {
   curFilter = f;
@@ -161,9 +164,9 @@ async function loadUsers() {
   try {
     const contacts = await db(`contacts?owner=eq.${encodeURIComponent(ME)}&select=contact`);
     const unread = await db(`messages?receiver=eq.${encodeURIComponent(ME)}&seen=eq.false&select=sender`);
-    const set = new Set((contacts || []).map(c => c.contact));
+    const set = new Set((contacts || new Array()).map(c => c.contact));
     const uMap = {};
-    (unread || []).forEach(m => { set.add(m.sender); uMap[m.sender] = (uMap[m.sender] || 0) + 1; });
+    (unread || new Array()).forEach(m => { set.add(m.sender); uMap[m.sender] = (uMap[m.sender] || 0) + 1; });
     usersData = Array.from(set).filter(u => u !== ME).map(u => ({ username: u, unread: uMap[u] || 0 }));
     const tot = usersData.reduce((s, x) => s + x.unread, 0);
     document.getElementById("unread-chip").innerText = tot ? `(${tot})` : "";
@@ -187,7 +190,7 @@ function renderUsers() {
   document.getElementById("user-list").innerHTML = list.length
     ? list.map(x => `<div class="user-item" onclick="openChat('${x.username}')">
         <div style="display:flex;align-items:center;gap:12px">
-          <div class="avatar-circle">${x.username[0].toUpperCase()}</div>
+          <div class="avatar-circle">${x.username.charAt(0).toUpperCase()}</div>
           <div><b>${x.username}</b><div style="font-size:12px;color:#667781">Tap to chat</div></div>
         </div>
         <div>
@@ -197,14 +200,13 @@ function renderUsers() {
       </div>`).join("")
     : '<p style="text-align:center;color:#667781;margin-top:40px">No chats yet. Tap + or 💬 to start!</p>';
 }
-
 function openNewChatModal() { document.getElementById("modal-new-chat").style.display = "flex"; }
 function closeModal(id) { document.getElementById(id).style.display = "none"; }
 
 async function startNewChat() {
   const u = document.getElementById("new-u").value.trim();
   if (!u || u === ME) return;
-  await db("contacts?on_conflict=owner,contact", "POST", [{ owner: ME, contact: u }]);
+  await db("contacts?on_conflict=owner,contact", "POST", new Array({ owner: ME, contact: u }));
   closeModal("modal-new-chat"); document.getElementById("new-u").value = "";
   loadUsers(); openChat(u);
 }
@@ -262,16 +264,16 @@ async function sendMsg() {
   const txt = i.value.trim();
   if (!txt || !OTHER) return;
   i.value = ""; toggleSendBtn();
-  await db("messages", "POST", [{ sender: ME, receiver: OTHER, msg_type: "text", text: txt }]);
-  if (!OTHER.includes(":")) await db("contacts?on_conflict=owner,contact", "POST", [{ owner: OTHER, contact: ME }]);
+  await db("messages", "POST", new Array({ sender: ME, receiver: OTHER, msg_type: "text", text: txt }));
+  if (!OTHER.includes(":")) await db("contacts?on_conflict=owner,contact", "POST", new Array({ owner: OTHER, contact: ME }));
   loadMsgs();
 }
 
 function sendFile(inp) {
-  const f = inp.files[0]; if (!f || !OTHER) return;
+  const f = inp.files.item(0); if (!f || !OTHER) return;
   const r = new FileReader();
   r.onload = async e => {
-    await db("messages", "POST", [{ sender: ME, receiver: OTHER, msg_type: f.type.startsWith("image/") ? "image" : "file", file_data: e.target.result, file_name: f.name }]);
+    await db("messages", "POST", new Array({ sender: ME, receiver: OTHER, msg_type: f.type.startsWith("image/") ? "image" : "file", file_data: e.target.result, file_name: f.name }));
     inp.value = ""; loadMsgs();
   };
   r.readAsDataURL(f);
@@ -282,12 +284,12 @@ async function toggleRec() {
   if (!isRec) {
     try {
       const s = await navigator.mediaDevices.getUserMedia({ audio: true });
-      recorder = new MediaRecorder(s); audioChunks = [];
+      recorder = new MediaRecorder(s); audioChunks = new Array();
       recorder.ondataavailable = e => audioChunks.push(e.data);
       recorder.onstop = () => {
         const b = new Blob(audioChunks, { type: "audio/webm" });
         const r = new FileReader();
-        r.onload = async e => { await db("messages", "POST", [{ sender: ME, receiver: OTHER, msg_type: "audio", file_data: e.target.result, file_name: "voice.webm" }]); loadMsgs(); };
+        r.onload = async e => { await db("messages", "POST", new Array({ sender: ME, receiver: OTHER, msg_type: "audio", file_data: e.target.result, file_name: "voice.webm" })); loadMsgs(); };
         r.readAsDataURL(b); s.getTracks().forEach(t => t.stop());
       };
       recorder.start(); isRec = true; btn.style.background = "#ef4444"; btn.innerText = "⏹";
@@ -301,29 +303,29 @@ async function clearChat() {
   await db(`messages?or=(and(sender.eq.${u1},receiver.eq.${u2}),and(sender.eq.${u2},receiver.eq.${u1}))`, "DELETE");
   lastM = -1; loadMsgs();
 }
-// Updates (Status)
+
 function openTextStatusModal() { document.getElementById("modal-text-status").style.display = "flex"; }
 
 async function postTextStatus() {
   const txt = document.getElementById("st-text-inp").value.trim();
   if (!txt) return;
-  await db("statuses", "POST", [{ username: ME, text: txt }]);
+  await db("statuses", "POST", new Array({ username: ME, text: txt }));
   document.getElementById("st-text-inp").value = "";
   closeModal("modal-text-status"); loadStatuses(); toast("✅ Status posted!");
 }
 
 function postMediaStatus(inp) {
-  const f = inp.files[0]; if (!f) return;
+  const f = inp.files.item(0); if (!f) return;
   const r = new FileReader();
   r.onload = async e => {
-    await db("statuses", "POST", [{ username: ME, text: f.type.startsWith("video/") ? "🎥 Video Status" : "📷 Photo Status", media_data: e.target.result }]);
+    await db("statuses", "POST", new Array({ username: ME, text: f.type.startsWith("video/") ? "🎥 Video Status" : "📷 Photo Status", media_data: e.target.result }));
     inp.value = ""; goTab(1); loadStatuses(); toast("✅ Media status posted!");
   };
   r.readAsDataURL(f);
 }
 
 async function loadStatuses() {
-  try { statusesData = await db("statuses?order=id.desc&limit=30") || []; renderStatuses(); } catch (e) {}
+  try { statusesData = await db("statuses?order=id.desc&limit=30") || new Array(); renderStatuses(); } catch (e) {}
 }
 
 function renderStatuses() {
@@ -331,14 +333,13 @@ function renderStatuses() {
   const list = statusesData.filter(s => s.username.toLowerCase().includes(q) || (s.text || "").toLowerCase().includes(q));
   document.getElementById("status-list").innerHTML = list.length
     ? list.map(s => `<div class="user-item"><div style="display:flex;align-items:center;gap:12px">
-        <div class="status-ring"><div class="avatar-circle">${s.username[0].toUpperCase()}</div></div>
+        <div class="status-ring"><div class="avatar-circle">${s.username.charAt(0).toUpperCase()}</div></div>
         <div><b>${s.username}</b><div style="font-size:13px;color:#54656f">${s.text || ""}</div>
         ${s.media_data && s.media_data.startsWith("data:image") ? `<img src="${s.media_data}" style="max-width:120px;border-radius:6px;margin-top:4px">` : ""}</div>
       </div></div>`).join("")
     : '<p style="padding:16px;color:#667781">No recent status updates.</p>';
 }
 
-// Communities & Calls
 function createNewCommunity() {
   const c = prompt("Community name:");
   if (c && c.trim()) { comms.push(c.trim()); localStorage.setItem("wu_comms", JSON.stringify(comms)); renderComms(); toast("✅ Community created!"); }
@@ -352,7 +353,7 @@ function renderComms() {
 
 function makeCall(user, type) {
   if (!user) return;
-  callLogs.unshift({ user, type, time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) });
+  callLogs.unshift({ user, type, time: new Date().toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" }) });
   localStorage.setItem("wu_calls", JSON.stringify(callLogs));
   toast(`📞 ${type} calling ${user}...`);
 }
@@ -365,7 +366,7 @@ function startQuickCall() {
 function renderCalls() {
   document.getElementById("call-logs-list").innerHTML = callLogs.length
     ? callLogs.map(c => `<div class="user-item" onclick="makeCall('${c.user}','${c.type}')">
-        <div style="display:flex;align-items:center;gap:12px"><div class="avatar-circle">${c.user[0].toUpperCase()}</div>
+        <div style="display:flex;align-items:center;gap:12px"><div class="avatar-circle">${c.user.charAt(0).toUpperCase()}</div>
         <div><b>${c.user}</b><div style="font-size:12px;color:#667781">↗ Outgoing • ${c.time}</div></div></div>
         <span style="color:#25D366;font-size:18px">${c.type === "Video" ? "📹" : "📞"}</span>
       </div>`).join("")
