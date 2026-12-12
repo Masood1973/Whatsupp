@@ -278,7 +278,12 @@ document.addEventListener('click', function(e) {
     window.handleMenu(e, action);
   }
 }, true);
-// Keep Settings Page & All Settings Modals Always Above Whatsup & Chat Windows
+// Make Settings Page & All Modals Full-Screen Solid & Visible Above Everything
 document.head.insertAdjacentHTML('beforeend',
-  '<style>#settings-page, #set-profile, #set-account, #set-privacy, #set-appearance, #set-lang, #set-tones { z-index: 2147483647 !important; }</style>'
+  '<style>' +
+    '#settings-page { position: fixed !important; top: 0 !important; left: 0 !important; right: 0 !important; bottom: 0 !important; width: 100vw !important; height: 100dvh !important; background: #ffffff !important; color: #111b21 !important; z-index: 2147483647 !important; overflow-y: auto !important; }' +
+    '#settings-page .header { display: flex !important; align-items: center !important; padding: 14px 18px !important; color: #ffffff !important; position: sticky !important; top: 0 !important; z-index: 10 !important; }' +
+    '#settings-page .user-item { display: flex !important; align-items: center !important; justify-content: space-between !important; padding: 14px 18px !important; border-bottom: 1px solid #f0f2f5 !important; color: #111b21 !important; opacity: 1 !important; visibility: visible !important; cursor: pointer !important; }' +
+    '#set-profile, #set-account, #set-privacy, #set-appearance, #set-lang, #set-tones { z-index: 2147483647 !important; }' +
+  '</style>'
 );
