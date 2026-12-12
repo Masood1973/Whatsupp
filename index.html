@@ -948,34 +948,49 @@ window.addEventListener('DOMContentLoaded', function() {
 })();
 </script>
 <style>
-  /* Communities Page: Zero Scrollbar, Zero Move, Full Content Visible */
+  /* Communities Page: Bilkul Upar Aur Horizontally + Vertically Center */
   #page-communities {
+    display: none;
     overflow: hidden !important;
-    overflow-y: hidden !important;
     height: 100% !important;
-    max-height: 100% !important;
+    align-items: center !important;
     justify-content: flex-start !important;
-    padding-top: 8px !important;
+    padding-top: 12px !important;
     box-sizing: border-box !important;
   }
 
+  #page-communities.active {
+    display: flex !important;
+    flex-direction: column !important;
+  }
+
   #page-communities > div:first-child {
-    padding: 16px 20px 10px !important;
+    width: 100% !important;
+    max-width: 340px !important;
+    margin: 0 auto !important;
+    padding: 8px 16px 6px !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    text-align: center !important;
   }
 
   #page-communities svg {
-    width: 125px !important;
-    height: 110px !important;
+    width: 118px !important;
+    height: 105px !important;
+    margin: 0 auto !important;
   }
 
   #page-communities h2 {
-    margin: 12px 0 6px !important;
+    margin: 10px 0 6px !important;
     font-size: 19px !important;
+    text-align: center !important;
   }
 
   #page-communities p {
-    margin: 0 0 16px !important;
+    margin: 0 0 14px !important;
     font-size: 13px !important;
+    text-align: center !important;
   }
 </style>
 </body>
