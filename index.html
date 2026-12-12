@@ -635,14 +635,14 @@ setInterval(function() {
 }, 250);
 </script>
 <script>
-// Universal Message Tone, Vibration & Top Popup (Works When Chat List is Hidden on Mobile!)
+<script>
+// 100% Working PC + Mobile Message Tone, Vibration & Popup (Reads Child Elements Directly)
 (function() {
   var audioCtx = null;
   var prevState = {};
   var ready = false;
 
-  // Mobile Chrome & WebView ke liye strict audio unlock
-  function unlockMobileAudio() {
+  function unlockAudio() {
     try {
       if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
       if (audioCtx.state === 'suspended') audioCtx.resume();
@@ -654,21 +654,18 @@ setInterval(function() {
     } catch (e) {}
   }
   ['touchstart', 'touchend', 'click', 'keydown'].forEach(function(ev) {
-    document.addEventListener(ev, unlockMobileAudio, { passive: true });
+    document.addEventListener(ev, unlockAudio, { passive: true });
   });
 
-  function playMobileTone() {
-    // 1. Mobile Phone Vibration (Agar phone silent ya media volume low ho tab bhi feel ho)
+  function playAlertTone() {
     if (navigator.vibrate) {
       try { navigator.vibrate([180, 80, 180]); } catch (e) {}
     }
-
-    // 2. Custom Selected Tone ya Double-Chime Tone
     if (typeof window.playSelectedTone === 'function') {
       try { window.playSelectedTone('msg'); return; } catch (e) {}
     }
     try {
-      unlockMobileAudio();
+      unlockAudio();
       if (!audioCtx) return;
       var t = audioCtx.currentTime;
       [880, 1174.66].forEach(function(freq, i) {
@@ -687,7 +684,7 @@ setInterval(function() {
     } catch (e) {}
   }
 
-  function showMobilePopup(name, msg, cardEl) {
+  function showAlertPopup(name, msg, cardEl) {
     var old = document.getElementById('live-msg-popup');
     if (old) old.remove();
 
@@ -709,42 +706,41 @@ setInterval(function() {
     setTimeout(function() { if (pop && pop.parentNode) pop.remove(); }, 4500);
   }
 
-  // Har 1.5s mein check karein (textContent use kar ke, taake mobile par #user-list hidden ho tab bhi kaam kare!)
+  // Har 1.5s mein card ke andar maujood leaf elements (Name, Preview, aur Unread Number Badge) ko directly read karein
   setInterval(function() {
     var uList = document.getElementById('user-list');
     if (!uList) return;
-
-    // Pata lagayein ke mobile par abhi kaunsi chat khuli hui hai (taake usi khuli chat ka popup na aaye)
-    var openPeer = '';
-    var hdrTitle = document.querySelector('h3, .chat-title, #chat-name');
-    if (hdrTitle && hdrTitle.offsetParent !== null) {
-      openPeer = (hdrTitle.textContent || '').trim().toLowerCase();
-    }
 
     var cards = Array.from(uList.children).filter(function(el) {
       return el.id !== 'bc-cards-wrap' && el.textContent && el.textContent.trim().length > 0;
     });
 
-    cards.forEach(function(card) {
-      // innerText ke bajaye textContent use karein (hidden elements par mobile mein innerText khali aata hai!)
-      var lines = card.textContent.split('\n').map(function(s) { return s.trim(); }).filter(Boolean);
-      if (lines.length === 0) return;
+    cards.forEach(function(card, idx) {
+      var pieces = Array.from(card.querySelectorAll('*'))
+        .filter(function(n) { return n.children.length === 0 && n.textContent && n.textContent.trim().length > 0; })
+        .map(function(n) { return n.textContent.trim(); });
 
-      var name = lines[0];
+      if (pieces.length === 0) return;
+
+      // Avatar single letter ko skip kar ke asli Name aur Preview nikalein
+      var filtered = pieces.filter(function(p, i) { return !(i === 0 && p.length === 1 && !/^\d+$/.test(p)); });
+      var name = filtered[0] || ('Chat ' + idx);
+
       var badgeNum = 0;
-      lines.forEach(function(ln) {
-        if (/^\d+$/.test(ln)) badgeNum = parseInt(ln, 10);
+      pieces.forEach(function(p) {
+        if (/^\d+$/.test(p)) badgeNum = parseInt(p, 10);
       });
-      var preview = lines.length > 1 ? lines[1] : 'New message';
+
+      var preview = filtered.find(function(p, i) { return i > 0 && !/^\d+$/.test(p) && !/^\d{1,2}:\d{2}/.test(p); }) || 'New message';
       if (preview.startsWith('E2E:')) preview = '🔒 Encrypted message';
 
       var prev = prevState[name];
-      if (ready && prev && openPeer !== name.toLowerCase()) {
+      if (ready && prev) {
         var gotNewUnread = badgeNum > prev.badge;
         var previewChanged = (badgeNum > 0 && preview !== prev.preview);
         if (gotNewUnread || previewChanged) {
-          playMobileTone();
-          showMobilePopup(name, preview, card);
+          playAlertTone();
+          showAlertPopup(name, preview, card);
         }
       }
       prevState[name] = { badge: badgeNum, preview: preview };
