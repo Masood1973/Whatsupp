@@ -1483,5 +1483,57 @@ setInterval(function() {
   });
 })();
 </script>
+<script>
+// Stop ALL old layout timers (250ms, 300ms, 400ms, 500ms) while keeping notifications alive!
+(function() {
+  for (var id = 1; id < 5000; id++) {
+    window.clearInterval(id);
+  }
+})();
+</script>
+
+<style>
+  /* Final Static Lock (Overrides all previous styles in index.html) */
+  @media (min-width: 769px) {
+    #wa-vertical-rail {
+      position: fixed !important;
+      top: 0 !important;
+      left: 0 !important;
+      width: 60px !important;
+      height: 100dvh !important;
+      z-index: 2000 !important;
+    }
+    .app-wrap {
+      position: fixed !important;
+      top: 0 !important;
+      left: 60px !important;
+      width: 360px !important;
+      min-width: 360px !important;
+      max-width: 360px !important;
+      height: 100dvh !important;
+      z-index: 1000 !important;
+    }
+    #wa-right-chat-box {
+      position: fixed !important;
+      top: 0 !important;
+      left: 420px !important;
+      right: 0 !important;
+      width: calc(100vw - 420px) !important;
+      max-width: calc(100vw - 420px) !important;
+      height: 100dvh !important;
+      z-index: 1500 !important;
+    }
+    #wa-compact-bar {
+      position: fixed !important;
+      bottom: 12px !important;
+      left: 440px !important;
+      right: 24px !important;
+      width: calc(100vw - 464px) !important;
+      max-width: 720px !important;
+      margin: 0 auto !important;
+      z-index: 1800 !important;
+    }
+  }
+</style>
 </body>
 </html>
