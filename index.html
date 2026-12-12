@@ -619,55 +619,50 @@ setInterval(function() {
       return;
     }
 <script>
-// Safe Mobile Typing Bar (Header & Messages Untouched)
-(function() {
-  setInterval(function() {
-    if (window.innerWidth > 768) return;
+// Detect Open Chat by Back Arrow (←) in Header & Show Bottom Typing Bar Immediately
+setInterval(function() {
+  if (window.innerWidth > 768) return;
 
-    var msgBox = document.getElementById('messages');
-    var isChatOpen = (msgBox && msgBox.offsetParent !== null) || Boolean(window.active || (typeof active !== 'undefined' && active));
+  // Check karein ke screen par upar chat header ("←") khula hua hai ya nahi
+  var headerBack = Array.from(document.querySelectorAll('span, button, div, a')).find(function(el) {
+    return el.children.length === 0 && el.textContent && el.textContent.trim() === '←' && el.offsetParent !== null && el.getBoundingClientRect().top < 90;
+  });
 
-    var bar = document.getElementById('wa-safe-mobile-bar');
-    if (!isChatOpen) {
-      if (bar) bar.style.display = 'none';
-      return;
-    }
+  var bar = document.getElementById('wa-safe-mobile-bar');
+  if (!headerBack) {
+    if (bar) bar.style.display = 'none';
+    return;
+  }
 
-    if (!bar) {
-      bar = document.createElement('div');
-      bar.id = 'wa-safe-mobile-bar';
-      bar.style.cssText = 'position:fixed;bottom:10px;left:10px;right:10px;display:flex;align-items:center;gap:8px;z-index:2147483647;';
-      bar.innerHTML =
-        '<input id="wa-safe-inp" type="text" placeholder="Message" style="flex:1;padding:12px 16px;border-radius:24px;border:none;background:#ffffff;color:#111b21;font-size:15px;box-shadow:0 2px 6px rgba(0,0,0,0.22);outline:none;">' +
-        '<button id="wa-safe-send" type="button" style="width:46px;height:46px;border-radius:50%;border:none;background:#25D366;color:#ffffff;font-size:19px;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,0.25);flex-shrink:0;">➤</button>';
-      document.body.appendChild(bar);
+  if (!bar) {
+    bar = document.createElement('div');
+    bar.id = 'wa-safe-mobile-bar';
+    bar.style.cssText = 'position:fixed;bottom:10px;left:10px;right:10px;display:flex;align-items:center;gap:8px;z-index:2147483647;';
+    bar.innerHTML =
+      '<input id="wa-safe-inp" type="text" placeholder="Message" style="flex:1;padding:12px 16px;border-radius:24px;border:none;background:#ffffff;color:#111b21;font-size:15px;box-shadow:0 2px 6px rgba(0,0,0,0.25);outline:none;">' +
+      '<button id="wa-safe-send" type="button" style="width:46px;height:46px;border-radius:50%;border:none;background:#25D366;color:#ffffff;font-size:19px;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,0.25);flex-shrink:0;">➤</button>';
+    document.body.appendChild(bar);
 
-      function sendMobileMsg() {
-        var inp = document.getElementById('wa-safe-inp');
-        var txt = (inp.value || '').trim();
-        if (!txt) return;
-        inp.value = '';
-
-        // Agar page par pehle se koi hidden input aur send button hai toh usay trigger karein
-        var origInp = document.getElementById('msg-inp') || document.querySelector('#chat-win input[type="text"], .chat-win input[type="text"]');
-        var origBtn = document.getElementById('send-btn') || document.querySelector('#chat-win button[onclick*="send"], .chat-win button');
-        if (origInp && origBtn) {
-          origInp.value = txt;
-          origBtn.click();
-          return;
-        }
-        if (typeof sendMsg === 'function') {
-          sendMsg(txt);
-        }
+    function sendMobileMsg() {
+      var inp = document.getElementById('wa-safe-inp');
+      var txt = (inp.value || '').trim();
+      if (!txt) return;
+      inp.value = '';
+      var origInp = document.querySelector('input[type="text"]:not(#wa-safe-inp)');
+      var origBtn = document.querySelector('button[type="submit"], button[onclick*="send"]');
+      if (origInp) {
+        origInp.value = txt;
+        origInp.dispatchEvent(new Event('input', { bubbles: true }));
       }
-
-      document.getElementById('wa-safe-send').onclick = sendMobileMsg;
-      document.getElementById('wa-safe-inp').onkeydown = function(e) { if (e.key === 'Enter') sendMobileMsg(); };
+      if (origBtn) origBtn.click();
+      else if (typeof sendMsg === 'function') sendMsg(txt);
     }
 
-    bar.style.display = 'flex';
-  }, 250);
-})();
+    document.getElementById('wa-safe-send').onclick = sendMobileMsg;
+    document.getElementById('wa-safe-inp').onkeydown = function(e) { if (e.key === 'Enter') sendMobileMsg(); };
+  }
+  bar.style.display = 'flex';
+}, 250);
 </script>
 </body>
 </html>
