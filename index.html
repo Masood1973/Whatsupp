@@ -163,15 +163,24 @@
         <div class="fab" onclick="openNewChatModal()">💬</div>
       </div>
 
-      <div id="page-updates" class="page">
-        <div class="search-wrap"><input type="text" id="status-search" onkeyup="renderStatuses()" placeholder="🔍 Search updates..."></div>
-        <div style="padding:12px 16px 4px;font-weight:bold">Status</div>
+           <div id="page-updates" class="page">
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:14px 16px 6px;">
+          <span style="font-size:18px;font-weight:bold;color:#111b21;">Status</span>
+          <span onclick="if(typeof handleMenu==='function')handleMenu(event,'Status privacy');" title="Status privacy" style="width:32px;height:32px;border-radius:50%;background:#f0f2f5;display:flex;align-items:center;justify-content:center;font-size:15px;cursor:pointer;">🔒</span>
+        </div>
         <div class="user-item" onclick="openTextStatusModal()">
           <div style="display:flex;align-items:center;gap:12px">
             <div class="avatar-circle"><span id="my-st-initial">M</span><div class="plus-badge">+</div></div>
-            <div><b>My status</b><div style="font-size:13px;color:#667781">Tap to add status update</div></div>
+            <div><b>Add status</b><div style="font-size:13px;color:#667781">Current mood?</div></div>
           </div>
         </div>
+        <div style="padding:12px 16px 6px;font-size:13px;font-weight:bold;color:#667781">Recent updates</div>
+        <div id="status-list" style="flex:1;overflow-y:auto;"></div>
+        <input type="file" id="status-cam-inp" accept="image/*,video/*" style="display:none" onchange="postMediaStatus(this)">
+        <div class="fab-mini" onclick="openTextStatusModal()">✏️</div>
+        <div class="fab" onclick="document.getElementById('status-cam-inp').click()">📷</div>
+      </div>
+
         <div style="padding:10px 16px 4px;font-size:13px;font-weight:bold;color:#667781">Recent updates</div>
         <div id="status-list"></div>
         <input type="file" id="status-cam-inp" accept="image/*,video/*" style="display:none" onchange="postMediaStatus(this)">
@@ -900,6 +909,33 @@ window.addEventListener('DOMContentLoaded', function() {
         var q = prompt('🔍 Search recent calls:');
         if (q !== null) {
           document.querySelectorAll('#call-logs-list .user-item').forEach(function(row) {
+            row.style.display = row.textContent.toLowerCase().indexOf(q.toLowerCase()) !== -1 ? 'flex' : 'none';
+          });
+        }
+      };
+    } else {
+      camIcon.innerText = '📷';
+      camIcon.onclick = function() { document.getElementById('status-cam-inp').click(); };
+    }
+  };
+})();
+</script>
+<script>
+// Updates (idx=1) aur Calls (idx=3) Tabs Par Top Header Mein Camera (📷) Hata Kar Search (🔍) Lagayein
+(function() {
+  var origGoTab = window.goTab;
+  window.goTab = function(idx) {
+    if (typeof origGoTab === 'function') origGoTab(idx);
+    var camIcon = document.querySelector('#home .top-icons span:first-child');
+    if (!camIcon) return;
+    if (idx === 1 || idx === 3) {
+      camIcon.innerText = '🔍';
+      camIcon.onclick = function() {
+        var label = idx === 1 ? '🔍 Search status updates:' : '🔍 Search recent calls:';
+        var targetSel = idx === 1 ? '#status-list .user-item' : '#call-logs-list .user-item';
+        var q = prompt(label);
+        if (q !== null) {
+          document.querySelectorAll(targetSel).forEach(function(row) {
             row.style.display = row.textContent.toLowerCase().indexOf(q.toLowerCase()) !== -1 ? 'flex' : 'none';
           });
         }
