@@ -221,17 +221,28 @@
       }, { passive: true });
     }
 
+        const MENUS = {
+      0: new Array("👥 New group", "📢 New broadcast", "📢🌐 New community", "📢 Broadcast lists", "💻 Linked devices", "⭐ Starred", "✅ Read all", "📅 Events", "⚙️ Settings", "🚪 Logout"),
+      1: new Array("📢 Create channel", "🔒 Status privacy", "⭐ Starred", "🎯 Ad preferences", "📅 Events", "⚙️ Settings"),
+      2: new Array("👥 New community", "⚙️ Settings"),
+      3: new Array("🗑️ Clear call log", "📢 New broadcast", "📅 Schedule calls", "⚙️ Settings")
+    };
+
     function renderTopMenu() {
       const items = MENUS[curTab] || new Array();
-      document.getElementById("top-menu").innerHTML = items.map(item =>
-        `<div class="menu-item" style="${item === 'Logout' ? 'color:#ef4444;border-top:1px solid #eee' : ''}" onmousedown="handleMenu(event,'${item}')" onclick="handleMenu(event,'${item}')">${item}</div>`
-      ).join("");
+      document.getElementById("top-menu").innerHTML = items.map(item => {
+        const clean = item.replace(/^[^\w]+/, "").trim();
+        const isLogout = clean === "Logout";
+        return `<div class="menu-item" style="${isLogout ? 'color:#ef4444;border-top:1px solid #eee' : ''}" onmousedown="handleMenu(event,'${clean}')" onclick="handleMenu(event,'${clean}')">${item}</div>`;
+      }).join("");
     }
+
     function toggleTopMenu(e) {
       e.stopPropagation();
       const m = document.getElementById("top-menu");
       m.style.display = m.style.display === "block" ? "none" : "block";
     }
+
     function closeMenus(e) {
       const m = document.getElementById("top-menu");
       if (m && !e.target.closest(".top-icons") && !e.target.closest("#top-menu")) m.style.display = "none";
