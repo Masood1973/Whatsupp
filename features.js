@@ -260,3 +260,21 @@ window.startQuickCall = function() {
   var u = prompt('📞 Call username:');
   if (u && u.trim()) makeCall(u.trim(), 'Audio');
 };
+// Direct Event Delegation for All 3-Dots Menu Items (100% Click Guarantee)
+document.addEventListener('click', function(e) {
+  var item = e.target.closest('#top-menu .menu-item');
+  if (!item) return;
+  e.preventDefault();
+  e.stopPropagation();
+
+  var rawText = (item.textContent || '').trim();
+  var spaceIdx = rawText.indexOf(' ');
+  var action = spaceIdx > -1 ? rawText.substring(spaceIdx + 1).trim() : rawText;
+
+  var m = document.getElementById('top-menu');
+  if (m) m.style.display = 'none';
+
+  if (typeof window.handleMenu === 'function') {
+    window.handleMenu(e, action);
+  }
+}, true);
