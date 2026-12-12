@@ -1279,45 +1279,49 @@ setInterval(function() {
   setInterval(syncPerfectRail, 300);
 })();
 </script>
-<style>
-  @media (min-width: 769px) {
-    /* Column 1: Left Vertical Rail (0px se 60px tak) */
-    #wa-vertical-rail, #wa-rail-bottom {
-      left: 0px !important;
-      width: 60px !important;
-      max-width: 60px !important;
-      box-sizing: border-box !important;
-    }
+<script>
+// Lock Exact Non-Overlapping Coordinates on PC (0-60px Rail | 60-440px List | 440px+ Chat)
+setInterval(function() {
+  if (window.innerWidth < 769) return;
 
-    /* Column 2: Middle Whatsup Main List (Exact 60px se shuru, 380px wide -> 440px par khatam) */
-    .app-wrap {
-      position: fixed !important;
-      top: 0px !important;
-      left: 60px !important;
-      width: 380px !important;
-      max-width: 380px !important;
-      height: 100dvh !important;
-      margin: 0 !important;
-      overflow-x: hidden !important;
-      box-sizing: border-box !important;
-      z-index: 40 !important;
-    }
+  // 1. Middle Main List (.app-wrap) -> Exact 60px se 440px tak
+  var wrap = document.querySelector('.app-wrap');
+  if (wrap) {
+    wrap.style.setProperty('left', '60px', 'important');
+    wrap.style.setProperty('width', '380px', 'important');
+    wrap.style.setProperty('max-width', '380px', 'important');
+    wrap.style.setProperty('z-index', '30', 'important');
+    wrap.style.setProperty('overflow-x', 'hidden', 'important');
+  }
 
-    /* Filter pills (All, Unread, Communities, People) ko clean fit karein taake "People" na kate */
-    .app-wrap [style*="overflow-x"], .filter-bar, .tabs {
-      max-width: 100% !important;
-      padding-right: 8px !important;
-      box-sizing: border-box !important;
+  // 2. Right Chat Screen -> Exact 440px se aakhir tak (0px Overlap!)
+  var videoIcon = Array.from(document.querySelectorAll('span, button, div')).find(function(el) {
+    var t = (el.textContent || '').trim();
+    return el.offsetParent !== null && (t === '📹' || t === '🗑');
+  });
+  if (videoIcon) {
+    var chatScreen = videoIcon;
+    while (chatScreen.parentElement && chatScreen.parentElement !== document.body && !chatScreen.parentElement.classList.contains('app-wrap')) {
+      chatScreen = chatScreen.parentElement;
     }
-
-    /* Column 3: Right User Chat Window & Typing Bar (Exact 440px se shuru -> 0 Overlapping!) */
-    .app-wrap ~ div:not(#wa-vertical-rail):not(#wa-rail-bottom):not(#live-msg-popup):not(#wa-safe-mobile-bar) {
-      left: 440px !important;
-      width: calc(100vw - 440px) !important;
-      max-width: calc(100vw - 440px) !important;
-      box-sizing: border-box !important;
+    if (chatScreen && chatScreen !== document.body) {
+      chatScreen.style.setProperty('left', '440px', 'important');
+      chatScreen.style.setProperty('width', 'calc(100vw - 440px)', 'important');
+      chatScreen.style.setProperty('max-width', 'calc(100vw - 440px)', 'important');
+      chatScreen.style.setProperty('z-index', '40', 'important');
     }
   }
-</style>
+
+  // 3. Typing Bar -> Exact 452px se right edge tak
+  var clipBtn = Array.from(document.querySelectorAll('button, span, div')).find(function(el) {
+    return el.children.length === 0 && el.textContent && el.textContent.trim() === '📎';
+  });
+  if (clipBtn && clipBtn.parentElement && clipBtn.parentElement.offsetParent !== null) {
+    clipBtn.parentElement.style.setProperty('left', '452px', 'important');
+    clipBtn.parentElement.style.setProperty('right', '14px', 'important');
+    clipBtn.parentElement.style.setProperty('width', 'auto', 'important');
+  }
+}, 200);
+</script>
 </body>
 </html>
