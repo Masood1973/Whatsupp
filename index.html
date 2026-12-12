@@ -866,32 +866,96 @@ setInterval(function() {
     }
   }
 </style>
+<style>
+  /* Messages ke neeche 88px padding taake aakhri message typing bar ke peeche na chhupe */
+  #messages, .msgs, [id*="msg-list"], [class*="msg-list"] {
+    padding-bottom: 88px !important;
+    box-sizing: border-box !important;
+  }
+
+  /* PC Screen (>= 769px): Left Whatsup Main List (420px) + Right Chat Window (Baqi Screen) Side-by-Side */
+  @media (min-width: 769px) {
+    html, body {
+      margin: 0 !important;
+      padding: 0 !important;
+      width: 100vw !important;
+      height: 100dvh !important;
+      background: #eae6df !important;
+      overflow: hidden !important;
+    }
+
+    /* Left Side Main Whatsup Screen (Hamesha Visible & Badi) */
+    #wa-pc-left {
+      position: fixed !important;
+      top: 0 !important;
+      left: 0 !important;
+      width: 420px !important;
+      height: 100dvh !important;
+      background: #ffffff !important;
+      border-right: 1px solid #d1d7db !important;
+      z-index: 50 !important;
+      overflow-y: auto !important;
+      display: block !important;
+    }
+    #wa-pc-left .app-wrap {
+      width: 100% !important;
+      max-width: 100% !important;
+      height: 100% !important;
+      margin: 0 !important;
+    }
+
+    /* Right Side User Chat Window (Left 420px chhor kar baqi screen par fit) */
+    #wa-pc-right {
+      position: fixed !important;
+      top: 0 !important;
+      left: 420px !important;
+      right: 0 !important;
+      width: calc(100vw - 420px) !important;
+      height: 100dvh !important;
+      background: #efeae2 !important;
+      z-index: 40 !important;
+      display: flex !important;
+      flex-direction: column !important;
+      overflow: hidden !important;
+    }
+    #wa-pc-right > div {
+      position: relative !important;
+      left: 0 !important;
+      top: 0 !important;
+      transform: none !important;
+      width: 100% !important;
+      max-width: 100% !important;
+      height: 100% !important;
+      margin: 0 !important;
+    }
+  }
+</style>
 
 <script>
-// Fix 1: PC Side-by-Side Split | Fix 2: Hide Typing Bar on Main Screen | Fix 3: Scroll Above Typing Bar
+// Balanced PC Split Screen (Left 420px Whatsup List + Right User Chat Window) + Mobile Safe
 (function() {
-  function isChatCurrentlyOpen() {
+  function isChatOpenNow() {
     return Array.from(document.querySelectorAll('span, button, div')).some(function(el) {
       var t = (el.textContent || '').trim();
       return el.offsetParent !== null && (t === '←' || t === '📹' || t === '🗑') && el.getBoundingClientRect().top < 100;
     });
   }
 
-  function findTypingBar() {
+  function findClipBar() {
     var clipBtn = Array.from(document.querySelectorAll('button, span, div')).find(function(el) {
       return el.children.length === 0 && el.textContent && el.textContent.trim() === '📎';
     });
     return clipBtn ? clipBtn.parentElement : null;
   }
 
-  function runAllFixes() {
-    var chatOpen = isChatCurrentlyOpen();
-    var bar = findTypingBar();
+  setInterval(function() {
+    var chatOpen = isChatOpenNow();
+    var bar = findClipBar();
 
-    // 1. Typing Bar ko Main Screen par Hamesha Chhupayein, Sirf Chat Khulne Par Dikhayein
+    // 1. Typing bar ko main screen par chhupayein, sirf chat khulne par dikhayein
     if (bar) {
-      var fileInp = bar.querySelector('input[type="file"]');
-      if (fileInp) fileInp.style.setProperty('display', 'none', 'important');
+      var fInp = bar.querySelector('input[type="file"]');
+      if (fInp) fInp.style.setProperty('display', 'none', 'important');
 
       if (!chatOpen) {
         bar.style.setProperty('display', 'none', 'important');
@@ -900,7 +964,7 @@ setInterval(function() {
         if (window.innerWidth < 769) {
           bar.style.cssText = 'display:flex !important;visibility:visible !important;position:fixed !important;bottom:8px !important;left:8px !important;right:8px !important;width:auto !important;max-width:480px !important;margin:0 auto !important;z-index:2147483647 !important;background:transparent !important;align-items:center !important;gap:8px !important;';
         } else {
-          bar.style.cssText = 'display:flex !important;visibility:visible !important;position:fixed !important;bottom:10px !important;left:392px !important;right:14px !important;width:auto !important;max-width:none !important;transform:none !important;z-index:2147483647 !important;background:transparent !important;align-items:center !important;gap:10px !important;';
+          bar.style.cssText = 'display:flex !important;visibility:visible !important;position:fixed !important;bottom:10px !important;left:434px !important;right:14px !important;width:auto !important;max-width:none !important;transform:none !important;z-index:2147483647 !important;background:transparent !important;align-items:center !important;gap:10px !important;';
         }
         var inp = bar.querySelector('input[type="text"], input:not([type="file"])');
         if (inp) {
@@ -909,39 +973,38 @@ setInterval(function() {
       }
     }
 
-    // 2. Aakhri Messages ko Typing Bar ke Upar Rakhein (85px bottom padding)
-    var msgContainer = document.getElementById('messages') || (document.querySelector('div[style*="overflow-y"]') && chatOpen ? document.querySelector('div[style*="overflow-y"]') : null);
-    if (chatOpen && msgContainer) {
-      msgContainer.style.setProperty('padding-bottom', '88px', 'important');
-    }
-
-    // 3. PC Screen (>= 769px): Left Main List + Right Badi Chat Window Side-by-Side
+    // 2. PC Screen (>= 769px): Left 420px Whatsup Main Window + Right User Chat Window
     if (window.innerWidth >= 769) {
-      var split = document.getElementById('wa-pc-split');
+      var left = document.getElementById('wa-pc-left');
+      var right = document.getElementById('wa-pc-right');
       var mainWrap = document.querySelector('.app-wrap');
-      if (!split && mainWrap) {
-        split = document.createElement('div');
-        split.id = 'wa-pc-split';
-        var left = document.createElement('div');
-        left.id = 'wa-pc-left';
-        var right = document.createElement('div');
-        right.id = 'wa-pc-right';
 
-        // Main screen ko Left mein aur Chat window ko Right mein rakhein
-        var chatWin = Array.from(mainWrap.children).find(function(c) {
-          return (c.id && c.id.includes('chat')) || c.querySelector('#messages');
-        });
+      if (!left && mainWrap) {
+        left = document.createElement('div');
+        left.id = 'wa-pc-left';
+        right = document.createElement('div');
+        right.id = 'wa-pc-right';
+        document.body.appendChild(left);
+        document.body.appendChild(right);
         left.appendChild(mainWrap);
+      }
+
+      // Chat window ko dhoondh kar Right Pane mein rakhein aur Left Main List ko hamesha visible rakhein
+      if (left && right) {
+        var chatWin = Array.from(document.querySelectorAll('div')).find(function(d) {
+          return d.id !== 'wa-pc-left' && d.id !== 'wa-pc-right' && d.querySelector('#messages') && d.parentElement !== right;
+        });
         if (chatWin) right.appendChild(chatWin);
 
-        split.appendChild(left);
-        split.appendChild(right);
-        document.body.insertBefore(split, document.body.firstChild);
+        // Ensure Left Main List kabhi hide na ho
+        Array.from(left.querySelectorAll('.app-wrap > div')).forEach(function(pane) {
+          if (!pane.querySelector('#messages')) {
+            pane.style.setProperty('display', 'flex', 'important');
+          }
+        });
       }
     }
-  }
-
-  setInterval(runAllFixes, 250);
+  }, 250);
 })();
 </script>
 </body>
