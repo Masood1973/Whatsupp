@@ -1279,5 +1279,45 @@ setInterval(function() {
   setInterval(syncPerfectRail, 300);
 })();
 </script>
+<style>
+  @media (min-width: 769px) {
+    /* Column 1: Left Vertical Rail (0px se 60px tak) */
+    #wa-vertical-rail, #wa-rail-bottom {
+      left: 0px !important;
+      width: 60px !important;
+      max-width: 60px !important;
+      box-sizing: border-box !important;
+    }
+
+    /* Column 2: Middle Whatsup Main List (Exact 60px se shuru, 380px wide -> 440px par khatam) */
+    .app-wrap {
+      position: fixed !important;
+      top: 0px !important;
+      left: 60px !important;
+      width: 380px !important;
+      max-width: 380px !important;
+      height: 100dvh !important;
+      margin: 0 !important;
+      overflow-x: hidden !important;
+      box-sizing: border-box !important;
+      z-index: 40 !important;
+    }
+
+    /* Filter pills (All, Unread, Communities, People) ko clean fit karein taake "People" na kate */
+    .app-wrap [style*="overflow-x"], .filter-bar, .tabs {
+      max-width: 100% !important;
+      padding-right: 8px !important;
+      box-sizing: border-box !important;
+    }
+
+    /* Column 3: Right User Chat Window & Typing Bar (Exact 440px se shuru -> 0 Overlapping!) */
+    .app-wrap ~ div:not(#wa-vertical-rail):not(#wa-rail-bottom):not(#live-msg-popup):not(#wa-safe-mobile-bar) {
+      left: 440px !important;
+      width: calc(100vw - 440px) !important;
+      max-width: calc(100vw - 440px) !important;
+      box-sizing: border-box !important;
+    }
+  }
+</style>
 </body>
 </html>
