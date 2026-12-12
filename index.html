@@ -162,8 +162,7 @@
         <div id="user-list" style="flex:1;overflow-y:auto"></div>
         <div class="fab" onclick="openNewChatModal()">💬</div>
       </div>
-
-           <div id="page-updates" class="page">
+      <div id="page-updates" class="page">
         <div style="display:flex;justify-content:space-between;align-items:center;padding:14px 16px 6px;">
           <span style="font-size:18px;font-weight:bold;color:#111b21;">Status</span>
           <span onclick="if(typeof handleMenu==='function')handleMenu(event,'Status privacy');" title="Status privacy" style="width:32px;height:32px;border-radius:50%;background:#f0f2f5;display:flex;align-items:center;justify-content:center;font-size:15px;cursor:pointer;">🔒</span>
@@ -181,10 +180,9 @@
         <div class="fab" onclick="document.getElementById('status-cam-inp').click()">📷</div>
       </div>
 
-      </div>
       <div id="page-communities" class="page">
-        <div style="display:flex;flex-direction:column;align-items:center;text-align:center;padding:34px 24px 20px;font-family:sans-serif;">
-          <svg width="160" height="140" viewBox="0 0 180 150" fill="none" xmlns="http://w3.org">
+        <div style="display:flex;flex-direction:column;align-items:center;text-align:center;padding:18px 20px 10px;font-family:sans-serif;width:100%;max-width:340px;margin:0 auto;">
+          <svg width="125" height="110" viewBox="0 0 180 150" fill="none" xmlns="http://w3.org">
             <rect x="26" y="18" width="62" height="58" rx="14" fill="#D9FDD3" stroke="#111B21" stroke-width="2.5"/>
             <circle cx="48" cy="40" r="6" stroke="#111B21" stroke-width="2.2"/>
             <circle cx="62" cy="40" r="6" stroke="#111B21" stroke-width="2.2"/>
@@ -204,22 +202,21 @@
             <line x1="123" y1="109" x2="135" y2="121" stroke="#111B21" stroke-width="2.5" stroke-linecap="round"/>
             <line x1="135" y1="109" x2="123" y2="121" stroke="#111B21" stroke-width="2.5" stroke-linecap="round"/>
           </svg>
-          <h2 style="margin:18px 0 10px;font-size:21px;font-weight:700;color:#111B21;">Stay connected with a community</h2>
-          <p style="margin:0 0 26px;font-size:14px;line-height:1.45;color:#54656F;max-width:320px;">
+          <h2 style="margin:12px 0 6px;font-size:19px;font-weight:700;color:#111B21;">Stay connected with a community</h2>
+          <p style="margin:0 0 16px;font-size:13px;line-height:1.45;color:#54656F;">
             Communities bring members together in topic-based groups, and make it easy to get admin announcements. Any community you're added to will appear here.
           </p>
-          <button onclick="createNewCommunity()" style="width:100%;max-width:320px;background:#1DAA61;color:#FFFFFF;border:none;border-radius:24px;padding:12px 20px;font-size:15px;font-weight:600;cursor:pointer;">
+          <button onclick="createNewCommunity()" style="width:100%;max-width:300px;background:#1DAA61;color:#FFFFFF;border:none;border-radius:24px;padding:11px 20px;font-size:15px;font-weight:600;cursor:pointer;">
             Start your community
           </button>
-          <div style="margin-top:24px;font-size:13px;color:#54656F;display:flex;align-items:center;justify-content:center;gap:5px;">
+          <div style="margin-top:16px;font-size:12px;color:#54656F;display:flex;align-items:center;justify-content:center;gap:5px;">
             <span>Tap</span>
             <span style="display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;background:#54656F;color:#fff;border-radius:3px;font-size:12px;font-weight:bold;">+</span>
             <span>on the Chats tab to create a new community.</span>
           </div>
         </div>
-        <div id="comm-list"></div>
-      </div>
-     
+        <div id="comm-list" style="width:100%;"></div>
+      </div>      
           <div id="page-calls" class="page">
         <div style="display:flex;justify-content:space-around;align-items:center;padding:16px 10px 10px;text-align:center;">
           <div onclick="startQuickCall()" style="cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;">
