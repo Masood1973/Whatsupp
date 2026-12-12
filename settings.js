@@ -17,6 +17,18 @@
       <div id="set-disp-name" style="font-size:20px;font-weight:bold">User</div>
       <div style="font-size:13px;color:#667781">@<span id="set-uname">user</span> • Tap photo to change DP</div>
     </div>
+
+    <div class="user-item" onclick="openSetModal('set-profile')"><div style="display:flex;align-items:center;gap:14px"><span style="font-size:20px">👤</span><div><b>Profile</b><div id="set-bio-sub" style="font-size:12px;color:#667781">Hey there! I am using Whatsup</div></div></div></div>
+    <div class="user-item" onclick="openSetModal('set-account')"><div style="display:flex;align-items:center;gap:14px"><span style="font-size:20px">🔑</span><div><b>Account</b><div style="font-size:12px;color:#667781">Change password, delete account</div></div></div></div>
+    <div class="user-item" onclick="openSetModal('set-privacy')"><div style="display:flex;align-items:center;gap:14px"><span style="font-size:20px">🔒</span><div><b>Privacy</b><div style="font-size:12px;color:#667781">Blocked accounts & online visibility</div></div></div></div>
+    <div class="user-item" onclick="toggleDarkMode()"><div style="display:flex;align-items:center;gap:14px"><span style="font-size:20px">🌙</span><div><b>Dark Mode</b><div style="font-size:12px;color:#667781">Switch Light / Dark theme</div></div></div><span id="dm-badge" class="badge" style="background:#667781">OFF</span></div>
+    <div class="user-item" onclick="openSetModal('set-appearance')"><div style="display:flex;align-items:center;gap:14px"><span style="font-size:20px">🎨</span><div><b>Appearance</b><div style="font-size:12px;color:#667781">20 Themes, 8 App Icons & Chat Wallpaper</div></div></div></div>
+    <div class="user-item" onclick="closeSettings();goTab(0);setFilter('fav',document.querySelectorAll('.chip').item(1))"><div style="display:flex;align-items:center;gap:14px"><span style="font-size:20px">⭐</span><div><b>Starred Messages</b><div style="font-size:12px;color:#667781">View saved important messages</div></div></div></div>
+    <div class="user-item" onclick="openSetModal('set-lang')"><div style="display:flex;align-items:center;gap:14px"><span style="font-size:20px">🌐</span><div><b>App language</b><div id="set-lang-sub" style="font-size:12px;color:#667781">English (device language)</div></div></div></div>
+    <div class="user-item" onclick="localStorage.removeItem('wu_me');location.reload()"><div style="display:flex;align-items:center;gap:14px"><span style="font-size:20px">🚪</span><div><b style="color:#ef4444">Logout</b></div></div></div>
+    <div class="user-item" onclick="openSetModal('set-tones')"><div style="display:flex;align-items:center;gap:14px"><span style="font-size:20px">🎵</span><div><b>Custom Ringtones & Tones</b><div style="font-size:12px;color:#667781">Message tone, Call ringtone & MP3 upload</div></div></div></div>
+    <div class="user-item" onclick="toggleBioLock()"><div style="display:flex;align-items:center;gap:14px"><span style="font-size:20px">👆</span><div><b>Biometric App Lock</b><div style="font-size:12px;color:#667781">Fingerprint / Face ID security</div></div></div><span id="bio-badge" class="badge" style="background:#667781">OFF</span></div>
+  </div>
   <div id="set-profile" class="modal"><div class="mbox"><h3>👤 Edit Profile</h3><input type="file" id="dp-inp" accept="image/*" style="display:none" onchange="saveDP(this)"><button onclick="document.getElementById('dp-inp').click()" style="background:#075E54;margin-bottom:8px">📷 Change Photo</button><input id="ed-name" placeholder="Display Name"><input id="ed-bio" placeholder="About / Bio Status"><input id="ed-phone" placeholder="Phone Number"><div style="display:flex;gap:8px;margin-top:8px"><button onclick="closeSetModal('set-profile')" style="background:#ccc;color:#111">Cancel</button><button onclick="saveProfile()">Save</button></div></div></div>
 
   <div id="set-account" class="modal"><div class="mbox"><h3>🔑 Account & Security</h3><input id="new-pass" type="password" placeholder="Naya password likhein"><button onclick="updatePass()" style="background:#075E54">Update Password</button><button onclick="deleteMyAcc()" style="background:#ef4444">🗑️ Delete My Account</button><button onclick="closeSetModal('set-account')" style="background:#ccc;color:#111">Cancel</button></div></div>
@@ -31,18 +43,6 @@
   `;
   document.body.insertAdjacentHTML("beforeend", html);
 })();
-
-    <div class="user-item" onclick="openSetModal('set-profile')"><div style="display:flex;align-items:center;gap:14px"><span style="font-size:20px">👤</span><div><b>Profile</b><div id="set-bio-sub" style="font-size:12px;color:#667781">Hey there! I am using Whatsup</div></div></div></div>
-    <div class="user-item" onclick="openSetModal('set-account')"><div style="display:flex;align-items:center;gap:14px"><span style="font-size:20px">🔑</span><div><b>Account</b><div style="font-size:12px;color:#667781">Change password, delete account</div></div></div></div>
-    <div class="user-item" onclick="openSetModal('set-privacy')"><div style="display:flex;align-items:center;gap:14px"><span style="font-size:20px">🔒</span><div><b>Privacy</b><div style="font-size:12px;color:#667781">Blocked accounts & online visibility</div></div></div></div>
-    <div class="user-item" onclick="toggleDarkMode()"><div style="display:flex;align-items:center;gap:14px"><span style="font-size:20px">🌙</span><div><b>Dark Mode</b><div style="font-size:12px;color:#667781">Switch Light / Dark theme</div></div></div><span id="dm-badge" class="badge" style="background:#667781">OFF</span></div>
-    <div class="user-item" onclick="openSetModal('set-appearance')"><div style="display:flex;align-items:center;gap:14px"><span style="font-size:20px">🎨</span><div><b>Appearance</b><div style="font-size:12px;color:#667781">20 Themes, 8 App Icons & Chat Wallpaper</div></div></div></div>
-    <div class="user-item" onclick="closeSettings();goTab(0);setFilter('fav',document.querySelectorAll('.chip').item(1))"><div style="display:flex;align-items:center;gap:14px"><span style="font-size:20px">⭐</span><div><b>Starred Messages</b><div style="font-size:12px;color:#667781">View saved important messages</div></div></div></div>
-    <div class="user-item" onclick="openSetModal('set-lang')"><div style="display:flex;align-items:center;gap:14px"><span style="font-size:20px">🌐</span><div><b>App language</b><div id="set-lang-sub" style="font-size:12px;color:#667781">English (device language)</div></div></div></div>
-    <div class="user-item" onclick="localStorage.removeItem('wu_me');location.reload()"><div style="display:flex;align-items:center;gap:14px"><span style="font-size:20px">🚪</span><div><b style="color:#ef4444">Logout</b></div></div></div>
-    <div class="user-item" onclick="openSetModal('set-tones')"><div style="display:flex;align-items:center;gap:14px"><span style="font-size:20px">🎵</span><div><b>Custom Ringtones & Tones</b><div style="font-size:12px;color:#667781">Message tone, Call ringtone & MP3 upload</div></div></div></div>
-    <div class="user-item" onclick="toggleBioLock()"><div style="display:flex;align-items:center;gap:14px"><span style="font-size:20px">👆</span><div><b>Biometric App Lock</b><div style="font-size:12px;color:#667781">Fingerprint / Face ID security</div></div></div><span id="bio-badge" class="badge" style="background:#667781">OFF</span></div>
-  </div>
 function openSettings() {
   document.getElementById("settings-page").style.display = "flex";
   document.getElementById("set-uname").innerText = ME;
