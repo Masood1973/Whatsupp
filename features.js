@@ -80,20 +80,22 @@ window.handleMenu = async function(e, action) {
       if (typeof toast === 'function') toast('🗑️ Call log cleared');
       break;
 
-    case 'Settings':
+       case 'Settings':
       if (typeof openSettings === 'function') {
         openSettings();
-      } else {
-        var sBox = document.getElementById('settings-box');
-        if (sBox) sBox.style.display = 'flex';
-        else alert('⚙️ Settings.js load check karein');
+      }
+      var sPage = document.getElementById('settings-page');
+      if (sPage) {
+        sPage.style.setProperty('display', 'flex', 'important');
+        sPage.style.setProperty('z-index', '99999', 'important');
+        var uEl = document.getElementById('set-uname');
+        var dEl = document.getElementById('set-disp-name');
+        var iEl = document.getElementById('set-dp-init');
+        if (uEl && window.ME) uEl.innerText = window.ME;
+        if (dEl && window.ME) dEl.innerText = window.ME;
+        if (iEl && window.ME) iEl.innerText = window.ME.charAt(0).toUpperCase();
       }
       break;
-
-    default:
-      if (typeof toast === 'function') toast('📌 ' + action);
-  }
-};
 
 // 1. Send Photo / File
 window.sendFile = function(inp) {
