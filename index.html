@@ -1193,28 +1193,33 @@ window.addEventListener('DOMContentLoaded', function() {
 })();
 </script>
 <style>
+  /* Zero-Flicker Static Auth Screen for Mobile & Desktop */
   #auth-screen {
+    position: fixed !important;
+    inset: 0 !important;
+    width: 100vw !important;
+    height: 100dvh !important;
+    min-height: 100dvh !important;
+    display: block !important;
     overflow-y: auto !important;
-    padding: 24px 12px 60px !important;
+    padding: 28px 12px 60px !important;
     box-sizing: border-box !important;
+    background: #075E54 !important;
   }
 
   #auth-screen .auth-box {
+    position: relative !important;
     max-width: 370px !important;
     width: 94% !important;
     margin: 0 auto !important;
     padding: 18px 18px !important;
+    transform: none !important;
+    top: auto !important;
   }
 
   @media (min-width: 769px) {
     #auth-screen {
-      display: flex !important;
-      align-items: center !important;
-      justify-content: center !important;
-      padding: 16px !important;
-    }
-    #auth-screen .auth-box {
-      margin: auto !important;
+      padding-top: 40px !important;
     }
   }
 </style>
