@@ -1597,5 +1597,31 @@ setInterval(function() {
   document.addEventListener('click', function() { setTimeout(setupDesktopOnce, 60); });
 })();
 </script>
+<style>
+  @media (min-width: 769px) {
+    /* Typing bar (aur us ke andar ke saare icons 📎 🎤 ➤) ko ek saath chhota aur center karein */
+    #chat-box .inp {
+      display: flex !important;
+      align-items: center !important;
+      gap: 8px !important;
+      width: calc(100% - 40px) !important;
+      max-width: 600px !important;
+      margin: 0 auto !important;
+      left: 420px !important;
+      right: 0 !important;
+      bottom: 12px !important;
+      box-sizing: border-box !important;
+    }
+
+    #chat-box .inp #minput {
+      flex: 1 !important;
+      min-width: 0 !important;
+    }
+
+    #chat-box .inp .cbtn {
+      flex-shrink: 0 !important;
+    }
+  }
+</style>
 </body>
 </html>
