@@ -1599,22 +1599,25 @@ setInterval(function() {
 </script>
 <style>
   @media (min-width: 769px) {
-    /* Typing bar (aur us ke andar ke saare icons 📎 🎤 ➤) ko ek saath chhota aur center karein */
+    /* Exact chhoti width (550px) + teeno icons (📎 🎤 ➤) bilkul saath chipke rahenge */
     #chat-box .inp {
+      position: fixed !important;
+      bottom: 12px !important;
+      left: calc(420px + ((100vw - 420px) / 2)) !important;
+      right: auto !important;
+      transform: translateX(-50%) !important;
+      width: 550px !important;
+      max-width: calc(100vw - 460px) !important;
       display: flex !important;
       align-items: center !important;
       gap: 8px !important;
-      width: calc(100% - 40px) !important;
-      max-width: 600px !important;
-      margin: 0 auto !important;
-      left: 420px !important;
-      right: 0 !important;
-      bottom: 12px !important;
+      margin: 0 !important;
       box-sizing: border-box !important;
     }
 
     #chat-box .inp #minput {
       flex: 1 !important;
+      width: auto !important;
       min-width: 0 !important;
     }
 
