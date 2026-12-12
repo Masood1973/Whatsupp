@@ -3,10 +3,14 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#075E54">
   <title>Whatsup</title>
   <link rel="stylesheet" href="style.css">
 </head>
-<body>
+<body onclick="closeMenus(event)">
+  <div id="toast"></div>
+
+  <!-- AUTH SCREEN -->
   <div id="auth-screen">
     <div class="box">
       <h2>Whatsup</h2>
@@ -31,112 +35,151 @@
     </div>
   </div>
 
-  <div id="home" style="display:none;flex-direction:column;height:100vh;background:#fff">
+  <!-- MAIN WHATSAPP SCREEN -->
+  <div id="home">
     <div class="header">
-      <span class="logo">Whatsup</span>
-      <span onclick="localStorage.clear();location.reload()" style="cursor:pointer;font-size:14px">Logout (<b id="me-name"></b>)</span>
-    </div>
-    <div style="padding:15px;flex:1;display:flex;flex-direction:column">
-      <div style="display:flex;gap:8px;margin-bottom:12px">
-        <input id="chat-to" placeholder="Jis se baat karni hai uska Username likhein..." style="margin:0">
-        <button onclick="openChat()" style="width:auto;margin:0;padding:0 16px">Chat</button>
+      <span class="logo" id="header-title">Whatsup</span>
+      <div class="top-icons">
+        <span onclick="document.getElementById('status-cam-inp').click()">📷</span>
+        <span onclick="toggleTopMenu(event)" style="font-weight:bold;padding:0 4px">⋮</span>
       </div>
-      <div id="chat-area" style="display:none;flex:1;flex-direction:column">
-        <div style="background:#f0f2f5;padding:8px 12px;border-radius:8px;margin-bottom:8px;font-weight:bold" id="chat-with"></div>
-        <div id="msgs" style="flex:1;overflow-y:auto;background:#efeae2;padding:10px;border-radius:8px;margin-bottom:8px;display:flex;flex-direction:column;gap:6px"></div>
-        <div style="display:flex;gap:6px">
-          <input id="msg-txt" placeholder="Message likhein..." style="margin:0" onkeypress="if(event.key==='Enter')sendMsg()">
-          <button onclick="sendMsg()" style="width:auto;margin:0;padding:0 18px">Send</button>
+      <!-- Dynamic 3-Dots Menu (Changes per Tab) -->
+      <div id="top-menu" class="menu-drop"></div>
+    </div>
+
+    <!-- SWIPEABLE PAGES CONTAINER -->
+    <div class="pages-wrap" id="swipe-area">
+      
+      <!-- 1. CHATS PAGE -->
+      <div id="page-chats" class="page active">
+        <div class="search-wrap"><input type="text" id="search-inp" onkeyup="renderUsers()" placeholder="🔍 Ask Meta AI or Search"></div>
+        <div class="chips">
+          <div class="chip active" onclick="setFilter('all',this)">All</div>
+          <div class="chip" onclick="setFilter('fav',this)">Favorites</div>
+          <div class="chip" onclick="setFilter('unread',this)">Unread <span id="unread-chip"></span></div>
+          <div class="chip" onclick="setFilter('comm',this)">Communities</div>
+          <div class="chip" onclick="setFilter('people',this)">People</div>
+          <div class="chip" onclick="openNewChatModal()">+</div>
         </div>
+        <div id="user-list" style="flex:1;overflow-y:auto"></div>
+        <div class="fab" onclick="openNewChatModal()">💬</div>
+      </div>
+
+      <!-- 2. UPDATES PAGE -->
+      <div id="page-updates" class="page">
+        <div class="search-wrap"><input type="text" id="status-search" onkeyup="renderStatuses()" placeholder="🔍 Search updates & channels..."></div>
+        <div style="padding:12px 16px 4px;font-weight:bold;color:#111b21;font-size:16px">Status</div>
+        
+        <!-- My Status Circle with + -->
+        <div class="user-item" onclick="openTextStatusModal()">
+          <div style="display:flex;align-items:center;gap:12px">
+            <div class="avatar-circle">
+              <span id="my-st-initial">M</span>
+              <div class="plus-badge">+</div>
+            </div>
+            <div>
+              <div style="font-weight:bold;color:#111b21">My status</div>
+              <div style="font-size:13px;color:#667781">Tap to add status update</div>
+            </div>
+          </div>
+        </div>
+
+        <div style="padding:10px 16px 4px;font-size:13px;font-weight:bold;color:#667781">Recent updates</div>
+        <div id="status-list"></div>
+
+        <!-- Pencil (Text Status) & Camera (Photo/Video Status) FABs -->
+        <input type="file" id="status-cam-inp" accept="image/*,video/*" style="display:none" onchange="postMediaStatus(this)">
+        <div class="fab-mini" onclick="openTextStatusModal()">✏️</div>
+        <div class="fab" onclick="document.getElementById('status-cam-inp').click()">📷</div>
+      </div>
+
+      <!-- 3. COMMUNITIES PAGE -->
+      <div id="page-communities" class="page">
+        <div class="user-item" onclick="createNewCommunity()" style="background:#f8f9fa">
+          <div style="display:flex;align-items:center;gap:12px">
+            <div class="avatar-circle" style="border-radius:12px;background:#d9fdd3;color:#075E54">👥<div class="plus-badge">+</div></div>
+            <div>
+              <div style="font-weight:bold;color:#111b21">New community</div>
+              <div style="font-size:13px;color:#667781">Bring together topic-based groups</div>
+            </div>
+          </div>
+        </div>
+        <div id="comm-list"></div>
+      </div>
+
+      <!-- 4. CALLS PAGE -->
+      <div id="page-calls" class="page">
+        <div class="user-item" onclick="toast('🔗 Call link created & copied!')">
+          <div style="display:flex;align-items:center;gap:12px">
+            <div class="avatar-circle" style="background:#25D366;color:#fff">🔗</div>
+            <div>
+              <div style="font-weight:bold;color:#111b21">Create call link</div>
+              <div style="font-size:13px;color:#667781">Share a link for your Whatsup call</div>
+            </div>
+          </div>
+        </div>
+        <div style="padding:10px 16px 4px;font-size:13px;font-weight:bold;color:#667781">Recent</div>
+        <div id="call-logs-list"></div>
+        <div class="fab" onclick="startQuickCall()">📞</div>
+      </div>
+
+    </div>
+
+    <!-- BOTTOM NAVIGATION BAR -->
+    <div class="nav">
+      <div class="nav-btn active" onclick="goTab(0)"><div class="nav-pill">💬</div><span>Chats</span></div>
+      <div class="nav-btn" onclick="goTab(1)"><div class="nav-pill">⭕</div><span>Updates</span></div>
+      <div class="nav-btn" onclick="goTab(2)"><div class="nav-pill">👥</div><span>Communities</span></div>
+      <div class="nav-btn" onclick="goTab(3)"><div class="nav-pill">📞</div><span>Calls</span></div>
+    </div>
+  </div>
+
+  <!-- MODALS -->
+  <div id="modal-new-chat" class="modal">
+    <div class="mbox">
+      <h3>New Chat</h3>
+      <input id="new-u" placeholder="Enter username...">
+      <div style="display:flex;gap:8px;margin-top:8px">
+        <button onclick="closeModal('modal-new-chat')" style="background:#ccc;color:#111">Cancel</button>
+        <button onclick="startNewChat()">Start Chat</button>
       </div>
     </div>
   </div>
 
-  <script>
-    const PID = "ifkmvaeswrvefdlyvgdf";
-    const KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imlma212YWVzd3J2ZWZkbHl2Z2RmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY3ODc1MTEsImV4cCI6MjExMjM2MzUxMX0.qpGS9el7Um99NUjRkodPWAq8d-ucymmJOlZx01mRYyc";
-    const API = "https://" + PID + ".supabase.co/rest/v1/";
-    let ME = localStorage.getItem("wu_me") || "";
-    let OTHER = "", timer = null;
+  <div id="modal-text-status" class="modal">
+    <div class="mbox" style="background:#075E54;color:#fff">
+      <h3>✏️ Write Text Status</h3>
+      <textarea id="st-text-inp" rows="3" placeholder="Type a status..." style="border:none;border-radius:10px"></textarea>
+      <div style="display:flex;gap:8px;margin-top:8px">
+        <button onclick="closeModal('modal-text-status')" style="background:rgba(255,255,255,0.2);color:#fff">Cancel</button>
+        <button onclick="postTextStatus()">Post Status ➤</button>
+      </div>
+    </div>
+  </div>
 
-    function msgBox(t, err=true) {
-      const a = document.getElementById("auth-alert");
-      a.className = err ? "err-alert" : "msg-alert";
-      a.innerText = t; a.style.display = "block";
-    }
-    function showTab(t) {
-      document.getElementById("form-in").style.display = t==="in"?"block":"none";
-      document.getElementById("form-up").style.display = t==="up"?"block":"none";
-      document.querySelectorAll(".tab")[0].classList.toggle("active", t==="in");
-      document.querySelectorAll(".tab")[1].classList.toggle("active", t==="up");
-    }
-    async function db(path, method="GET", body=null) {
-      const r = await fetch(API + path, {
-        method,
-        headers: { "apikey": KEY, "Authorization": "Bearer " + KEY, "Content-Type": "application/json", "Prefer": "return=representation" },
-        body: body ? JSON.stringify(body) : null
-      });
-      const txt = await r.text();
-      const d = txt ? JSON.parse(txt) : null;
-      if (!r.ok) throw new Error((d && d.message) || "HTTP " + r.status);
-      return d;
-    }
-    async function doSignUp(e) {
-      e.preventDefault();
-      msgBox("Account ban raha hai...", false);
-      try {
-        const u = document.getElementById("up-u").value.trim();
-        await db("users_v2", "POST", [{
-          name: document.getElementById("up-name").value.trim(),
-          email: document.getElementById("up-email").value.trim(),
-          phone: document.getElementById("up-phone").value.trim(),
-          username: u,
-          password: document.getElementById("up-p").value.trim()
-        }]);
-        ME = u; localStorage.setItem("wu_me", ME); startHome();
-      } catch (err) { msgBox("Error: " + err.message); }
-    }
-    async function doSignIn(e) {
-      e.preventDefault();
-      msgBox("Sign in ho raha hai...", false);
-      try {
-        const u = encodeURIComponent(document.getElementById("in-u").value.trim());
-        const p = encodeURIComponent(document.getElementById("in-p").value.trim());
-        const d = await db(`users_v2?username=eq.${u}&password=eq.${p}&select=*`);
-        if (!d || !d.length) return msgBox("Username ya password ghalat hai!");
-        ME = d[0].username; localStorage.setItem("wu_me", ME); startHome();
-      } catch (err) { msgBox("Error: " + err.message); }
-    }
-    function startHome() {
-      document.getElementById("auth-screen").style.display = "none";
-      document.getElementById("home").style.display = "flex";
-      document.getElementById("me-name").innerText = ME;
-    }
-    function openChat() {
-      OTHER = document.getElementById("chat-to").value.trim();
-      if (!OTHER) return;
-      document.getElementById("chat-area").style.display = "flex";
-      document.getElementById("chat-with").innerText = "Chat: " + OTHER;
-      loadMsgs();
-      if (timer) clearInterval(timer);
-      timer = setInterval(loadMsgs, 3000);
-    }
-    async function loadMsgs() {
-      if (!OTHER) return;
-      const u1 = encodeURIComponent(ME), u2 = encodeURIComponent(OTHER);
-      const d = await db(`messages?or=(and(sender.eq.${u1},receiver.eq.${u2}),and(sender.eq.${u2},receiver.eq.${u1}))&order=id.asc`);
-      document.getElementById("msgs").innerHTML = (d||[]).map(m =>
-        `<div class="msg ${m.sender===ME?'me':'other'}"><b>${m.sender}:</b> ${m.text}</div>`
-      ).join("");
-    }
-    async function sendMsg() {
-      const t = document.getElementById("msg-txt").value.trim();
-      if (!t || !OTHER) return;
-      document.getElementById("msg-txt").value = "";
-      await db("messages", "POST", [{ sender: ME, receiver: OTHER, text: t }]);
-      loadMsgs();
-    }
-    if (ME) startHome();
-  </script>
+  <!-- ACTIVE CHAT SCREEN -->
+  <div id="chat-box">
+    <div class="header">
+      <div style="display:flex;align-items:center;gap:10px">
+        <span onclick="backHome()" style="font-size:22px;cursor:pointer">←</span>
+        <strong id="ctitle"></strong>
+      </div>
+      <div style="display:flex;gap:14px;font-size:18px;cursor:pointer">
+        <span onclick="makeCall(OTHER,'Video')">📹</span>
+        <span onclick="makeCall(OTHER,'Audio')">📞</span>
+        <span onclick="clearChat()" style="font-size:14px">🗑</span>
+      </div>
+    </div>
+    <div id="messages"></div>
+    <div class="inp">
+      <input type="file" id="file-inp" style="display:none" onchange="sendFile(this)">
+      <button class="cbtn" style="background:#54656f" onclick="document.getElementById('file-inp').click()">📎</button>
+      <input type="text" id="minput" placeholder="Message" oninput="toggleSendBtn()" onkeypress="if(event.key==='Enter')sendMsg()">
+      <button id="mic-btn" class="cbtn" onclick="toggleRec()">🎤</button>
+      <button id="send-btn" class="cbtn" style="display:none" onclick="sendMsg()">➤</button>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
 </body>
 </html>
