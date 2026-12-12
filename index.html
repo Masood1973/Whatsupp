@@ -347,6 +347,1548 @@
 
     if (ME) initApp();
   </script>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#075E54">
+  <title>Whatsup</title>
+  <link rel="stylesheet" href="style.css?v=2">
+  <script>
+  // Block Any Layout-Flickering Timers Before They Even Start!
+  (function() {
+    var origSetInterval = window.setInterval;
+    window.setInterval = function(fn, delay) {
+      var codeStr = String(fn || '');
+      if (
+        codeStr.includes('420px') ||
+        codeStr.includes('440px') ||
+        codeStr.includes('380px') ||
+        codeStr.includes('wa-pc-left') ||
+        codeStr.includes('wa-right-pane') ||
+        codeStr.includes('syncPerfectRail')
+      ) {
+        return 0; // Purane flickering layout loops ko block kar dein!
+      }
+      return origSetInterval.apply(this, arguments);
+    };
+  })();
+  </script>
+</head>
+<body onclick="closeMenus(event)">
+  <div id="toast"></div>
+
+  <div id="auth-screen">
+    <div class="box">
+      <h2>Whatsup</h2>
+      <div id="auth-alert" class="err-alert"></div>
+      <div class="tabs">
+        <div class="tab active" onclick="showTab('in')">Sign In</div>
+        <div class="tab" onclick="showTab('up')">Sign Up</div>
+      </div>
+      <form id="form-in" onsubmit="doSignIn(event)">
+        <input id="in-u" placeholder="Username ya Phone" required>
+        <input id="in-p" type="password" placeholder="Password" required>
+        <button type="submit">Sign In</button>
+      </form>
+      <form id="form-up" style="display:none" onsubmit="doSignUp(event)">
+        <input id="up-name" placeholder="Full Name" required>
+        <input id="up-email" type="email" placeholder="Email" required>
+        <input id="up-phone" type="tel" placeholder="Phone" required>
+        <input id="up-u" placeholder="Username" required>
+        <input id="up-p" type="password" placeholder="Password" required>
+        <button type="submit">Create Account</button>
+      </form>
+    </div>
+  </div>
+
+  <div id="home">
+    <div class="header">
+      <span class="logo" id="header-title">Whatsup</span>
+      <div class="top-icons">
+        <span onclick="document.getElementById('status-cam-inp').click()">📷</span>
+        <span onclick="toggleTopMenu(event)" style="font-weight:bold;padding:0 4px">⋮</span>
+      </div>
+      <div id="top-menu" class="menu-drop"></div>
+    </div>
+
+    <div class="pages-wrap" id="swipe-area">
+      <div id="page-chats" class="page active">
+        <div class="search-wrap"><input type="text" id="search-inp" onkeyup="renderUsers()" placeholder="🔍 Search"></div>
+        <div class="chips">
+          <div class="chip active" onclick="setFilter('all',this)">All</div>
+          <div class="chip" onclick="setFilter('fav',this)">Favorites</div>
+          <div class="chip" onclick="setFilter('unread',this)">Unread <span id="unread-chip"></span></div>
+          <div class="chip" onclick="setFilter('comm',this)">Communities</div>
+          <div class="chip" onclick="setFilter('people',this)">People</div>
+          <div class="chip" onclick="openNewChatModal()">+</div>
+        </div>
+        <div id="user-list" style="flex:1;overflow-y:auto"></div>
+        <div class="fab" onclick="openNewChatModal()">💬</div>
+      </div>
+
+      <div id="page-updates" class="page">
+        <div class="search-wrap"><input type="text" id="status-search" onkeyup="renderStatuses()" placeholder="🔍 Search updates..."></div>
+        <div style="padding:12px 16px 4px;font-weight:bold">Status</div>
+        <div class="user-item" onclick="openTextStatusModal()">
+          <div style="display:flex;align-items:center;gap:12px">
+            <div class="avatar-circle"><span id="my-st-initial">M</span><div class="plus-badge">+</div></div>
+            <div><b>My status</b><div style="font-size:13px;color:#667781">Tap to add status update</div></div>
+          </div>
+        </div>
+        <div style="padding:10px 16px 4px;font-size:13px;font-weight:bold;color:#667781">Recent updates</div>
+        <div id="status-list"></div>
+        <input type="file" id="status-cam-inp" accept="image/*,video/*" style="display:none" onchange="postMediaStatus(this)">
+        <div class="fab-mini" onclick="openTextStatusModal()">✏️</div>
+        <div class="fab" onclick="document.getElementById('status-cam-inp').click()">📷</div>
+      </div>
+
+      <div id="page-communities" class="page">
+        <div class="user-item" onclick="createNewCommunity()" style="background:#f8f9fa">
+          <div style="display:flex;align-items:center;gap:12px">
+            <div class="avatar-circle" style="border-radius:12px;background:#d9fdd3;color:#075E54">👥<div class="plus-badge">+</div></div>
+            <div><b>New community</b><div style="font-size:13px;color:#667781">Bring together topic-based groups</div></div>
+          </div>
+        </div>
+        <div id="comm-list"></div>
+      </div>
+
+      <div id="page-calls" class="page">
+        <div class="user-item" onclick="toast('🔗 Call link copied!')">
+          <div style="display:flex;align-items:center;gap:12px">
+            <div class="avatar-circle" style="background:#25D366;color:#fff">🔗</div>
+            <div><b>Create call link</b><div style="font-size:13px;color:#667781">Share a link for your Whatsup call</div></div>
+          </div>
+        </div>
+        <div style="padding:10px 16px 4px;font-size:13px;font-weight:bold;color:#667781">Recent</div>
+        <div id="call-logs-list"></div>
+        <div class="fab" onclick="startQuickCall()">📞</div>
+      </div>
+    </div>
+
+    <div class="nav">
+      <div class="nav-btn active" onclick="goTab(0)"><div class="nav-pill">💬</div><span>Chats</span></div>
+      <div class="nav-btn" onclick="goTab(1)"><div class="nav-pill">⭕</div><span>Updates</span></div>
+      <div class="nav-btn" onclick="goTab(2)"><div class="nav-pill">👥</div><span>Communities</span></div>
+      <div class="nav-btn" onclick="goTab(3)"><div class="nav-pill">📞</div><span>Calls</span></div>
+    </div>
+  </div>
+
+  <div id="modal-new-chat" class="modal"><div class="mbox"><h3>New Chat</h3><input id="new-u" placeholder="Enter username..."><div style="display:flex;gap:8px;margin-top:8px"><button onclick="closeModal('modal-new-chat')" style="background:#ccc;color:#111">Cancel</button><button onclick="startNewChat()">Chat</button></div></div></div>
+  <div id="modal-text-status" class="modal"><div class="mbox" style="background:#075E54;color:#fff"><h3>✏️ Write Text Status</h3><textarea id="st-text-inp" rows="3" placeholder="Type a status..."></textarea><div style="display:flex;gap:8px;margin-top:8px"><button onclick="closeModal('modal-text-status')" style="background:rgba(255,255,255,0.2)">Cancel</button><button onclick="postTextStatus()">Post ➤</button></div></div></div>
+
+  <div id="chat-box">
+    <div class="header">
+      <div style="display:flex;align-items:center;gap:10px"><span onclick="backHome()" style="font-size:22px;cursor:pointer">←</span><strong id="ctitle"></strong></div>
+      <div style="display:flex;gap:14px;font-size:18px;cursor:pointer"><span onclick="makeCall(OTHER,'Video')">📹</span><span onclick="makeCall(OTHER,'Audio')">📞</span><span onclick="clearChat()" style="font-size:14px">🗑</span></div>
+    </div>
+    <div id="messages"></div>
+    <div class="inp">
+      <input type="file" id="file-inp" style="display:none" onchange="sendFile(this)">
+      <button class="cbtn" style="background:#54656f" onclick="document.getElementById('file-inp').click()">📎</button>
+      <input type="text" id="minput" placeholder="Message" oninput="toggleSendBtn()" onkeypress="if(event.key==='Enter')sendMsg()">
+      <button id="mic-btn" class="cbtn" onclick="toggleRec()">🎤</button>
+      <button id="send-btn" class="cbtn" style="display:none" onclick="sendMsg()">➤</button>
+    </div>
+  </div>
+<script>
+    const PID = "ifkmvaeswrvefdlyvgdf";
+    const KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imlma212YWVzd3J2ZWZkbHl2Z2RmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY3ODc1MTEsImV4cCI6MjExMjM2MzUxMX0.qpGS9el7Um99NUjRkodPWAq8d-ucymmJOlZx01mRYyc";
+    const API = "https://" + PID + String.fromCharCode(46) + "supabase.co/rest/v1/";
+
+    let ME = localStorage.getItem("wu_me") || "";
+    let OTHER = "", curTab = 0, curFilter = "all", lastM = 0;
+    let usersData = new Array(), statusesData = new Array();
+    let favs = JSON.parse(localStorage.getItem("wu_favs") || "[]");
+    let comms = JSON.parse(localStorage.getItem("wu_comms") || '["Whatsup Official Community"]');
+    let callLogs = JSON.parse(localStorage.getItem("wu_calls") || "[]");
+    let recorder = null, audioChunks = new Array(), isRec = false;
+
+    const TAB_IDS = new Array("page-chats", "page-updates", "page-communities", "page-calls");
+    const TAB_TITLES = new Array("Whatsup", "Updates", "Communities", "Calls");
+    const MENUS = {
+      0: new Array("👥 New group", "📢 New broadcast", "📢🌐 New community", "📢 Broadcast lists", "💻 Linked devices", "⭐ Starred", "✅ Read all", "📅 Events", "⚙️ Settings", "🚪 Logout"),
+      1: new Array("📢 Create channel", "🔒 Status privacy", "⭐ Starred", "🎯 Ad preferences", "📅 Events", "⚙️ Settings"),
+      2: new Array("👥 New community", "⚙️ Settings"),
+      3: new Array("🗑️ Clear call log", "📢 New broadcast", "📅 Schedule calls", "⚙️ Settings")
+    };
+
+    async function db(path, method = "GET", body = null) {
+      const r = await fetch(API + path, {
+        method,
+        headers: { "apikey": KEY, "Authorization": "Bearer " + KEY, "Content-Type": "application/json", "Prefer": "return=representation" },
+        body: body ? JSON.stringify(body) : null
+      });
+      const txt = await r.text();
+      const d = txt ? JSON.parse(txt) : null;
+      if (!r.ok) throw new Error((d && d.message) || "HTTP " + r.status);
+      return d;
+    }
+
+    function toast(t) { const el = document.getElementById("toast"); el.innerText = t; el.style.display = "block"; setTimeout(() => { el.style.display = "none"; }, 2800); }
+    function msgBox(t, err = true) { const a = document.getElementById("auth-alert"); a.className = err ? "err-alert" : "msg-alert"; a.innerText = t; a.style.display = "block"; }
+    function showTab(t) {
+      document.getElementById("form-in").style.display = t === "in" ? "block" : "none";
+      document.getElementById("form-up").style.display = t === "up" ? "block" : "none";
+      const tabs = document.querySelectorAll(".tab");
+      tabs.item(0).classList.toggle("active", t === "in");
+      tabs.item(1).classList.toggle("active", t === "up");
+    }
+
+    async function doSignUp(e) {
+      e.preventDefault(); msgBox("Creating account...", false);
+      try {
+        const u = document.getElementById("up-u").value.trim();
+        await db("users_v2", "POST", new Array({ name: document.getElementById("up-name").value.trim(), email: document.getElementById("up-email").value.trim(), phone: document.getElementById("up-phone").value.trim(), username: u, password: document.getElementById("up-p").value.trim() }));
+        ME = u; localStorage.setItem("wu_me", ME); initApp();
+      } catch (err) { msgBox("Error: " + err.message); }
+    }
+
+    async function doSignIn(e) {
+      e.preventDefault(); msgBox("Signing in...", false);
+      try {
+        const u = encodeURIComponent(document.getElementById("in-u").value.trim());
+        const p = encodeURIComponent(document.getElementById("in-p").value.trim());
+        const d = await db(`users_v2?or=(username.eq.${u},phone.eq.${u})&password=eq.${p}&select=*`);
+        if (!d || !d.length) return msgBox("Ghalat username ya password!");
+        ME = d.at(0).username; localStorage.setItem("wu_me", ME); initApp();
+      } catch (err) { msgBox("Error: " + err.message); }
+    }
+    function initApp() {
+      document.getElementById("auth-screen").style.display = "none";
+      document.getElementById("home").style.display = "flex";
+      document.getElementById("my-st-initial").innerText = ME.charAt(0).toUpperCase();
+      goTab(0); loadUsers(); loadStatuses(); renderComms(); renderCalls(); setupSwipe();
+      setInterval(() => { OTHER ? loadMsgs() : loadUsers(); }, 3000);
+    }
+
+    function goTab(idx) {
+      if (idx < 0 || idx > 3) return;
+      curTab = idx;
+      TAB_IDS.forEach((id, i) => document.getElementById(id).classList.toggle("active", i === idx));
+      document.querySelectorAll(".nav-btn").forEach((b, i) => b.classList.toggle("active", i === idx));
+      document.getElementById("header-title").innerText = TAB_TITLES.at(idx);
+      renderTopMenu();
+      if (idx === 1) loadStatuses();
+      if (idx === 2) renderComms();
+      if (idx === 3) renderCalls();
+    }
+
+    function setupSwipe() {
+      const area = document.getElementById("swipe-area");
+      let startX = 0, startY = 0;
+      area.addEventListener("touchstart", e => { startX = e.touches.item(0).clientX; startY = e.touches.item(0).clientY; }, { passive: true });
+      area.addEventListener("touchend", e => {
+        const dx = e.changedTouches.item(0).clientX - startX;
+        const dy = e.changedTouches.item(0).clientY - startY;
+        if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+          if (dx < 0 && curTab < 3) goTab(curTab + 1);
+          else if (dx > 0 && curTab > 0) goTab(curTab - 1);
+        }
+      }, { passive: true });
+    }
+
+        function renderTopMenu() {
+      const items = MENUS[curTab] || new Array();
+      document.getElementById("top-menu").innerHTML = items.map(item => {
+        const clean = item.substring(item.indexOf(" ") + 1).trim();
+        const isLogout = clean === "Logout";
+        return `<div class="menu-item" style="${isLogout ? 'color:#ef4444;border-top:1px solid #eee' : ''}" onclick="handleMenu(event,'${clean}')">${item}</div>`;
+      }).join("");
+    }
+
+    function toggleTopMenu(e) {
+      e.stopPropagation();
+      const m = document.getElementById("top-menu");
+      m.style.display = m.style.display === "block" ? "none" : "block";
+    }
+
+    function closeMenus(e) {
+      const m = document.getElementById("top-menu");
+      if (m && !e.target.closest(".top-icons") && !e.target.closest("#top-menu")) m.style.display = "none";
+    }
+
+    async function handleMenu(e, action) {
+      if (e) e.stopPropagation();
+      document.getElementById("top-menu").style.display = "none";
+      if (action === "Logout") { localStorage.removeItem("wu_me"); location.reload(); }
+      else if (action === "New group") { const g = prompt("Group name:"); if (g && g.trim()) openChat("Group: " + g.trim()); }
+      else if (action === "New broadcast" || action === "Broadcast lists") { const b = prompt("Broadcast list name:"); if (b && b.trim()) openChat("Broadcast: " + b.trim()); }
+      else if (action === "New community") { createNewCommunity(); }
+      else if (action === "Create channel") { const ch = prompt("Channel name:"); if (ch && ch.trim()) openChat("Channel: " + ch.trim()); }
+      else if (action === "Read all") {
+        try { await db(`messages?receiver=eq.${encodeURIComponent(ME)}&seen=eq.false`, "PATCH", { seen: true }); } catch (err) {}
+        loadUsers(); toast("✓✓ All messages marked as read!");
+      }
+      else if (action === "Starred") {
+        goTab(0);
+        setFilter("fav", document.querySelectorAll(".chip").item(1));
+        toast("⭐ Showing Starred / Favorite chats");
+      }
+      else if (action === "Linked devices") {
+        alert("💻 Linked Devices\n\nActive Device: " + navigator.platform + " (Web Browser)\nAccount: @" + ME + "\nStatus: Connected & Encrypted");
+      }
+      else if (action === "Events") {
+        const ev = prompt("📅 Upcoming Events:\n\nKoi naya event schedule karna hai to naam likhein:");
+        if (ev && ev.trim()) toast("📅 Event saved: " + ev.trim());
+      }
+      else if (action === "Settings") {
+        if (typeof openSettings === "function") openSettings();
+        else alert("⚠️ settings.js load nahi hui! GitHub par settings.js check karein.");
+      }
+      else if (action === "Clear call log") { callLogs = new Array(); localStorage.setItem("wu_calls", "[]"); renderCalls(); toast("🗑️ Call log cleared"); }
+      else { alert("📌 " + action + "\n\nLogged in as: @" + ME); }
+    }
+
+
+    function setFilter(f, el) { curFilter = f; document.querySelectorAll(".chip").forEach(c => c.classList.remove("active")); if (el) el.classList.add("active"); renderUsers(); }
+    function toggleFav(e, u) { e.stopPropagation(); favs = favs.includes(u) ? favs.filter(x => x !== u) : favs.concat(u); localStorage.setItem("wu_favs", JSON.stringify(favs)); renderUsers(); }
+
+    async function loadUsers() {
+      try {
+        const contacts = await db(`contacts?owner=eq.${encodeURIComponent(ME)}&select=contact`);
+        const unread = await db(`messages?receiver=eq.${encodeURIComponent(ME)}&seen=eq.false&select=sender`);
+        const set = new Set((contacts || new Array()).map(c => c.contact));
+        const uMap = {};
+        (unread || new Array()).forEach(m => { set.add(m.sender); uMap[m.sender] = (uMap[m.sender] || 0) + 1; });
+        usersData = Array.from(set).filter(u => u !== ME).map(u => ({ username: u, unread: uMap[u] || 0 }));
+        const tot = usersData.reduce((s, x) => s + x.unread, 0);
+        document.getElementById("unread-chip").innerText = tot ? `(${tot})` : "";
+        renderUsers();
+      } catch (e) {}
+    }
+
+    function renderUsers() {
+      const q = (document.getElementById("search-inp").value || "").toLowerCase();
+      if (curFilter === "comm") { document.getElementById("user-list").innerHTML = comms.map(c => `<div class="user-item" onclick="openChat('Comm: ${c}')"><div style="display:flex;align-items:center;gap:12px"><div class="avatar-circle">👥</div><b>${c}</b></div></div>`).join(""); return; }
+      let list = usersData.filter(x => x.username.toLowerCase().includes(q));
+      if (curFilter === "fav") list = list.filter(x => favs.includes(x.username));
+      if (curFilter === "unread") list = list.filter(x => x.unread > 0);
+      if (curFilter === "people") list = list.filter(x => !x.username.startsWith("Group:"));
+      document.getElementById("user-list").innerHTML = list.length ? list.map(x => `<div class="user-item" onclick="openChat('${x.username}')"><div style="display:flex;align-items:center;gap:12px"><div class="avatar-circle">${x.username.charAt(0).toUpperCase()}</div><div><b>${x.username}</b><div style="font-size:12px;color:#667781">Tap to chat</div></div></div><div><span onclick="toggleFav(event,'${x.username}')" style="font-size:18px;margin-right:8px">${favs.includes(x.username) ? "⭐" : "☆"}</span>${x.unread ? `<span class="badge">${x.unread}</span>` : ""}</div></div>`).join("") : '<p style="text-align:center;color:#667781;margin-top:40px">No chats yet. Tap + or 💬 to start!</p>';
+    }
+
+    function openNewChatModal() { document.getElementById("modal-new-chat").style.display = "flex"; }
+    function closeModal(id) { document.getElementById(id).style.display = "none"; }
+    async function startNewChat() { const u = document.getElementById("new-u").value.trim(); if (!u || u === ME) return; await db("contacts?on_conflict=owner,contact", "POST", new Array({ owner: ME, contact: u })); closeModal("modal-new-chat"); document.getElementById("new-u").value = ""; loadUsers(); openChat(u); }
+    function openChat(u) { OTHER = u; lastM = 0; document.getElementById("home").style.display = "none"; document.getElementById("chat-box").style.display = "flex"; document.getElementById("ctitle").innerText = u; loadMsgs(); }
+    function backHome() { OTHER = ""; document.getElementById("chat-box").style.display = "none"; document.getElementById("home").style.display = "flex"; loadUsers(); }
+    function renderMsgBody(x) {
+      if (x.msg_type === "image") return `<img src="${x.file_data}" style="max-width:210px;border-radius:8px;display:block">`;
+      if (x.msg_type === "audio") return `<audio controls src="${x.file_data}" style="max-width:210px;height:36px"></audio>`;
+      if (x.msg_type === "file") return `<div>📄 <b>${x.file_name}</b></div><a href="${x.file_data}" download="${x.file_name}">⬇ Download</a>`;
+      return x.text;
+    }
+
+    async function loadMsgs() {
+      if (!OTHER) return;
+      try {
+        let m;
+        if (OTHER.includes(":")) m = await db(`messages?receiver=eq.${encodeURIComponent(OTHER)}&order=id.asc&limit=200`);
+        else { await db(`messages?sender=eq.${encodeURIComponent(OTHER)}&receiver=eq.${encodeURIComponent(ME)}&seen=eq.false`, "PATCH", { seen: true }); const u1 = encodeURIComponent(ME), u2 = encodeURIComponent(OTHER); m = await db(`messages?or=(and(sender.eq.${u1},receiver.eq.${u2}),and(sender.eq.${u2},receiver.eq.${u1}))&order=id.asc&limit=200`); }
+        if (m && m.length !== lastM) { lastM = m.length; const b = document.getElementById("messages"); b.innerHTML = m.map(x => `<div class="msg ${x.sender === ME ? "me" : "other"}">${renderMsgBody(x)}${x.sender === ME ? `<span class="tick ${x.seen ? "seen" : ""}">✓✓</span>` : ""}</div>`).join(""); b.scrollTop = b.scrollHeight; }
+      } catch (e) {}
+    }
+
+    function toggleSendBtn() { const h = document.getElementById("minput").value.trim().length > 0; document.getElementById("mic-btn").style.display = h ? "none" : "flex"; document.getElementById("send-btn").style.display = h ? "flex" : "none"; }
+    async function sendMsg() { const i = document.getElementById("minput"); const txt = i.value.trim(); if (!txt || !OTHER) return; i.value = ""; toggleSendBtn(); await db("messages", "POST", new Array({ sender: ME, receiver: OTHER, msg_type: "text", text: txt })); if (!OTHER.includes(":")) await db("contacts?on_conflict=owner,contact", "POST", new Array({ owner: OTHER, contact: ME })); loadMsgs(); }
+    function sendFile(inp) { const f = inp.files.item(0); if (!f || !OTHER) return; const r = new FileReader(); r.onload = async e => { await db("messages", "POST", new Array({ sender: ME, receiver: OTHER, msg_type: f.type.startsWith("image/") ? "image" : "file", file_data: e.target.result, file_name: f.name })); inp.value = ""; loadMsgs(); }; r.readAsDataURL(f); }
+    async function toggleRec() {
+      const btn = document.getElementById("mic-btn");
+      if (!isRec) {
+        try { const s = await navigator.mediaDevices.getUserMedia({ audio: true }); recorder = new MediaRecorder(s); audioChunks = new Array(); recorder.ondataavailable = e => audioChunks.push(e.data); recorder.onstop = () => { const b = new Blob(audioChunks, { type: "audio/webm" }); const r = new FileReader(); r.onload = async e => { await db("messages", "POST", new Array({ sender: ME, receiver: OTHER, msg_type: "audio", file_data: e.target.result, file_name: "voice.webm" })); loadMsgs(); }; r.readAsDataURL(b); s.getTracks().forEach(t => t.stop()); }; recorder.start(); isRec = true; btn.style.background = "#ef4444"; btn.innerText = "⏹"; } catch (e) { alert("Allow mic permission"); }
+      } else { recorder.stop(); isRec = false; btn.style.background = "#25D366"; btn.innerText = "🎤"; }
+    }
+    async function clearChat() { if (!OTHER || !confirm("Clear chat?")) return; const u1 = encodeURIComponent(ME), u2 = encodeURIComponent(OTHER); await db(`messages?or=(and(sender.eq.${u1},receiver.eq.${u2}),and(sender.eq.${u2},receiver.eq.${u1}))`, "DELETE"); lastM = -1; loadMsgs(); }
+
+    function openTextStatusModal() { document.getElementById("modal-text-status").style.display = "flex"; }
+    async function postTextStatus() { const txt = document.getElementById("st-text-inp").value.trim(); if (!txt) return; await db("statuses", "POST", new Array({ username: ME, text: txt })); document.getElementById("st-text-inp").value = ""; closeModal("modal-text-status"); loadStatuses(); toast("✅ Status posted!"); }
+    function postMediaStatus(inp) { const f = inp.files.item(0); if (!f) return; const r = new FileReader(); r.onload = async e => { await db("statuses", "POST", new Array({ username: ME, text: f.type.startsWith("video/") ? "🎥 Video Status" : "📷 Photo Status", media_data: e.target.result })); inp.value = ""; goTab(1); loadStatuses(); toast("✅ Media status posted!"); }; r.readAsDataURL(f); }
+    async function loadStatuses() { try { statusesData = await db("statuses?order=id.desc&limit=30") || new Array(); renderStatuses(); } catch (e) {} }
+    function renderStatuses() { const q = (document.getElementById("status-search").value || "").toLowerCase(); const list = statusesData.filter(s => s.username.toLowerCase().includes(q) || (s.text || "").toLowerCase().includes(q)); document.getElementById("status-list").innerHTML = list.length ? list.map(s => `<div class="user-item"><div style="display:flex;align-items:center;gap:12px"><div class="status-ring"><div class="avatar-circle">${s.username.charAt(0).toUpperCase()}</div></div><div><b>${s.username}</b><div style="font-size:13px;color:#54656f">${s.text || ""}</div></div></div></div>`).join("") : '<p style="padding:16px;color:#667781">No recent status updates.</p>'; }
+
+    function createNewCommunity() { const c = prompt("Community name:"); if (c && c.trim()) { comms.push(c.trim()); localStorage.setItem("wu_comms", JSON.stringify(comms)); renderComms(); toast("✅ Community created!"); } }
+    function renderComms() { document.getElementById("comm-list").innerHTML = comms.map(c => `<div class="user-item" onclick="openChat('Comm: ${c}')"><div style="display:flex;align-items:center;gap:12px"><div class="avatar-circle" style="border-radius:12px">👥</div><b>${c}</b></div><span style="color:#25D366">Open ›</span></div>`).join(""); }
+    function makeCall(user, type) { if (!user) return; callLogs.unshift({ user, type, time: new Date().toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" }) }); localStorage.setItem("wu_calls", JSON.stringify(callLogs)); toast(`📞 ${type} calling ${user}...`); }
+    function startQuickCall() { const u = prompt("Enter username to call:"); if (u && u.trim()) { makeCall(u.trim(), "Audio"); renderCalls(); } }
+    function renderCalls() { document.getElementById("call-logs-list").innerHTML = callLogs.length ? callLogs.map(c => `<div class="user-item" onclick="makeCall('${c.user}','${c.type}')"><div style="display:flex;align-items:center;gap:12px"><div class="avatar-circle">${c.user.charAt(0).toUpperCase()}</div><div><b>${c.user}</b><div style="font-size:12px;color:#667781">↗ Outgoing • ${c.time}</div></div></div><span style="color:#25D366;font-size:18px">${c.type === "Video" ? "📹" : "📞"}</span></div>`).join("") : '<p style="padding:16px;color:#667781">No recent calls.</p>'; }
+
+    if (ME) initApp();
+  </script>
+    <script>
+    (function() {
+      const h = `
+      <div id="settings-page" style="display:none;position:fixed;inset:0;background:#fff;color:#111b21;z-index:180;flex-direction:column;overflow-y:auto">
+        <div class="header"><div style="display:flex;align-items:center;gap:14px"><span onclick="closeSettings()" style="font-size:22px;cursor:pointer">←</span><strong style="font-size:19px">Settings</strong></div></div>
+        <div style="text-align:center;padding:22px 16px 14px;border-bottom:1px solid #eee">
+          <div onclick="openSetModal('set-profile')" style="width:94px;height:94px;border-radius:50%;border:3px solid #25D366;margin:0 auto 10px;position:relative;display:flex;align-items:center;justify-content:center;font-size:34px;font-weight:bold;background:#e9edef;cursor:pointer;overflow:hidden">
+            <span id="set-dp-init">U</span><img id="set-dp-img" style="display:none;width:100%;height:100%;object-fit:cover">
+            <div style="position:absolute;bottom:2px;right:2px;background:#25D366;color:#fff;width:28px;height:28px;border-radius:50%;font-size:14px;display:flex;align-items:center;justify-content:center">📷</div>
+          </div>
+          <div id="set-disp-name" style="font-size:20px;font-weight:bold">User</div>
+          <div style="font-size:13px;color:#667781">@<span id="set-uname">user</span> • Tap photo to change DP</div>
+        </div>
+        <div class="user-item" onclick="openSetModal('set-profile')"><div style="display:flex;align-items:center;gap:14px"><span style="font-size:20px">👤</span><div><b>Profile</b><div id="set-bio-sub" style="font-size:12px;color:#667781">Hey there! I am using Whatsup</div></div></div></div>
+        <div class="user-item" onclick="openSetModal('set-account')"><div style="display:flex;align-items:center;gap:14px"><span style="font-size:20px">🔑</span><div><b>Account</b><div style="font-size:12px;color:#667781">Change password, delete account</div></div></div></div>
+        <div class="user-item" onclick="openSetModal('set-privacy')"><div style="display:flex;align-items:center;gap:14px"><span style="font-size:20px">🔒</span><div><b>Privacy</b><div style="font-size:12px;color:#667781">Blocked accounts & online visibility</div></div></div></div>
+        <div class="user-item" onclick="toggleDarkMode()"><div style="display:flex;align-items:center;gap:14px"><span style="font-size:20px">🌙</span><div><b>Dark Mode</b><div style="font-size:12px;color:#667781">Switch Light / Dark theme</div></div></div><span id="dm-badge" class="badge" style="background:#667781">OFF</span></div>
+        <div class="user-item" onclick="openSetModal('set-appearance')"><div style="display:flex;align-items:center;gap:14px"><span style="font-size:20px">🎨</span><div><b>Appearance</b><div style="font-size:12px;color:#667781">20 Themes & Chat Wallpaper</div></div></div></div>
+        <div class="user-item" onclick="closeSettings();goTab(0);setFilter('fav',document.querySelectorAll('.chip').item(1))"><div style="display:flex;align-items:center;gap:14px"><span style="font-size:20px">⭐</span><div><b>Starred Messages</b><div style="font-size:12px;color:#667781">View saved important messages</div></div></div></div>
+        <div class="user-item" onclick="openSetModal('set-lang')"><div style="display:flex;align-items:center;gap:14px"><span style="font-size:20px">🌐</span><div><b>App language</b><div id="set-lang-sub" style="font-size:12px;color:#667781">English (device language)</div></div></div></div>
+        <div class="user-item" onclick="localStorage.removeItem('wu_me');location.reload()"><div style="display:flex;align-items:center;gap:14px"><span style="font-size:20px">🚪</span><div><b style="color:#ef4444">Logout</b></div></div></div>
+        <div class="user-item" onclick="openSetModal('set-tones')"><div style="display:flex;align-items:center;gap:14px"><span style="font-size:20px">🎵</span><div><b>Custom Ringtones & Tones</b><div style="font-size:12px;color:#667781">Message tone & Call ringtone</div></div></div></div>
+        <div class="user-item" onclick="toggleBioLock()"><div style="display:flex;align-items:center;gap:14px"><span style="font-size:20px">👆</span><div><b>Biometric App Lock</b><div style="font-size:12px;color:#667781">Fingerprint / Face ID security</div></div></div><span id="bio-badge" class="badge" style="background:#667781">OFF</span></div>
+      </div>`;
+      document.body.insertAdjacentHTML("beforeend", h);
+    })();
+    function openSettings() {
+      document.getElementById("settings-page").style.display = "flex";
+      document.getElementById("set-uname").innerText = ME;
+      document.getElementById("set-disp-name").innerText = localStorage.getItem("wu_dname") || ME;
+      document.getElementById("set-bio-sub").innerText = localStorage.getItem("wu_bio") || "Hey there! I am using Whatsup";
+      document.getElementById("set-dp-init").innerText = ME.charAt(0).toUpperCase();
+      const dp = localStorage.getItem("wu_dp");
+      if (dp) { document.getElementById("set-dp-img").src = dp; document.getElementById("set-dp-img").style.display = "block"; document.getElementById("set-dp-init").style.display = "none"; }
+    }
+    function closeSettings() { document.getElementById("settings-page").style.display = "none"; }
+    function openSetModal(id) {
+      if (id === "set-profile") {
+        const n = prompt("Display Name:", localStorage.getItem("wu_dname") || ME);
+        const b = prompt("About / Bio:", localStorage.getItem("wu_bio") || "Hey there! I am using Whatsup");
+        if (n) localStorage.setItem("wu_dname", n);
+        if (b) localStorage.setItem("wu_bio", b);
+        openSettings(); toast("✅ Profile updated!");
+      } else if (id === "set-account") {
+        const np = prompt("Enter new password (or type DELETE to remove account):");
+        if (np === "DELETE") { db(`users_v2?username=eq.${encodeURIComponent(ME)}`, "DELETE").then(() => { localStorage.clear(); location.reload(); }); }
+        else if (np && np.trim()) { db(`users_v2?username=eq.${encodeURIComponent(ME)}`, "PATCH", { password: np.trim() }).then(() => toast("✅ Password updated!")); }
+      } else if (id === "set-appearance") {
+        const c = prompt("Choose color: 1=Green, 2=Blue, 3=Purple, 4=Dark, 5=Red", "1");
+        const map = { "1": "#075E54", "2": "#1d4ed8", "3": "#7c3aed", "4": "#0f172a", "5": "#be123c" };
+        if (map[c]) { document.querySelectorAll(".header").forEach(h => h.style.background = map[c]); toast("🎨 Theme applied!"); }
+      } else if (id === "set-lang") {
+        const l = prompt("Type language (English, Urdu, Arabic, Hindi):", "English");
+        if (l) { document.getElementById("set-lang-sub").innerText = l; toast("🌐 Language: " + l); }
+      } else {
+        toast("📌 " + id.replace("set-", "").toUpperCase() + " updated!");
+      }
+    }
+    function toggleDarkMode() {
+      const isDark = document.body.classList.toggle("dark-theme");
+      document.getElementById("dm-badge").innerText = isDark ? "ON" : "OFF";
+      document.getElementById("settings-page").style.background = isDark ? "#111b21" : "#fff";
+      document.getElementById("settings-page").style.color = isDark ? "#e9edef" : "#111b21";
+      document.getElementById("home").style.background = isDark ? "#111b21" : "#fff";
+    }
+    function toggleBioLock() {
+      const cur = localStorage.getItem("wu_biolock") === "ON" ? "OFF" : "ON";
+      localStorage.setItem("wu_biolock", cur);
+      document.getElementById("bio-badge").innerText = cur;
+      toast("👆 Biometric App Lock: " + cur);
+    }
+  </script>
+  <script src="themes-lang.js"></script>
+<style>
+  #settings-box, #prof-modal, #acc-modal, #priv-modal, #lang-modal, #linked-dev-modal, #bc-create-modal {
+    padding-top: 0 !important;
+    margin-top: 0 !important;
+    top: 0 !important;
+    z-index: 999999 !important;
+  }
+  #settings-box .header,
+  #prof-modal .header,
+  #acc-modal .header,
+  #priv-modal .header,
+  #lang-modal .header {
+    display: flex !important;
+    align-items: center !important;
+    gap: 14px !important;
+    background: #075E54 !important;
+    color: #ffffff !important;
+    padding: 14px 16px !important;
+    position: sticky !important;
+    top: 0 !important;
+    z-index: 100 !important;
+  }
+  #settings-box .header span,
+  #settings-box .header strong {
+    color: #ffffff !important;
+    cursor: pointer !important;
+  }
+</style>
+<style>
+  /* Hostinger free plan banner ke neeche se Settings aur Modals shuru karein taake ← arrow saaf dikhe */
+  #settings-box, #prof-modal, #acc-modal, #priv-modal, #lang-modal, #linked-dev-modal, #bc-create-modal {
+    top: 52px !important;
+    height: calc(100dvh - 52px) !important;
+    z-index: 999999 !important;
+  }
+</style>
+
+<script>
+// Mobile Phone Back Button / Swipe Gesture se Settings & Modals Band Karein
+(function() {
+  var modalIds = ['settings-box', 'prof-modal', 'acc-modal', 'priv-modal', 'lang-modal', 'linked-dev-modal', 'bc-create-modal'];
+
+  // Jab bhi koi modal khule toh browser history mein ek step add karein
+  setInterval(function() {
+    var anyOpen = modalIds.some(function(id) {
+      var el = document.getElementById(id);
+      return el && window.getComputedStyle(el).display !== 'none';
+    });
+    if (anyOpen && !window._waModalPushed) {
+      window._waModalPushed = true;
+      history.pushState({ waModalOpen: true }, '');
+    } else if (!anyOpen) {
+      window._waModalPushed = false;
+    }
+  }, 250);
+
+  // Mobile Back button dabate hi khula hua Settings/Modal band karein (app close nahi hogi!)
+  window.addEventListener('popstate', function() {
+    var closedAny = false;
+    modalIds.forEach(function(id) {
+      var el = document.getElementById(id);
+      if (el && window.getComputedStyle(el).display !== 'none') {
+        el.style.display = 'none';
+        closedAny = true;
+      }
+    });
+    if (closedAny) {
+      window._waModalPushed = false;
+    }
+  });
+})();
+<style>
+  /* Hostinger free banner ke neeche se Settings aur Modals shuru karein taake ← arrow saaf dikhe */
+  #settings-box, #prof-modal, #acc-modal, #priv-modal, #lang-modal, #linked-dev-modal, #bc-create-modal {
+    top: 52px !important;
+    height: calc(100dvh - 52px) !important;
+    z-index: 999999 !important;
+  }
+</style>
+
+<script>
+// Mobile Phone Back Button / Gesture se Settings & Modals Band Karein
+(function() {
+  var modalIds = ['settings-box', 'prof-modal', 'acc-modal', 'priv-modal', 'lang-modal', 'linked-dev-modal', 'bc-create-modal'];
+
+  setInterval(function() {
+    var anyOpen = modalIds.some(function(id) {
+      var el = document.getElementById(id);
+      return el && window.getComputedStyle(el).display !== 'none';
+    });
+    if (anyOpen && !window._waModalPushed) {
+      window._waModalPushed = true;
+      history.pushState({ waModalOpen: true }, '');
+    } else if (!anyOpen) {
+      window._waModalPushed = false;
+    }
+  }, 250);
+
+  window.addEventListener('popstate', function() {
+    var closedAny = false;
+    modalIds.forEach(function(id) {
+      var el = document.getElementById(id);
+      if (el && window.getComputedStyle(el).display !== 'none') {
+        el.style.display = 'none';
+        closedAny = true;
+      }
+    });
+    if (closedAny) {
+      window._waModalPushed = false;
+    }
+  });
+})();
+</script>
+</script>
+<style>
+  /* 1. Settings & Modals ko bilkul top (0px) se barabar chipka dein */
+  #settings-box, #prof-modal, #acc-modal, #priv-modal, #lang-modal, #linked-dev-modal, #bc-create-modal {
+    top: 0px !important;
+    height: 100dvh !important;
+    z-index: 999999 !important;
+  }
+
+  /* 2. Mobile screen par Typing Box / Bar ko hamesha bottom par visible rakhein */
+  @media (max-width: 768px) {
+    #wa-input-bar, .chat-foot, .inp-wrap, #msg-form {
+      position: fixed !important;
+      bottom: 0px !important;
+      left: 50% !important;
+      transform: translateX(-50%) !important;
+      width: 100% !important;
+      max-width: 480px !important;
+      display: flex !important;
+      z-index: 9999 !important;
+    }
+    #wa-input-bar input, #msg-inp {
+      display: block !important;
+      flex: 1 !important;
+    }
+  }
+</style>
+<script>
+// Force Show Typing Box on Mobile When Inside Any Chat
+setInterval(function() {
+  if (window.innerWidth > 768) return;
+
+  var inp = document.getElementById('msg-inp') || document.querySelector('input[placeholder*="Message"], input[placeholder*="پیغام"], input[placeholder*="رسالة"]');
+  if (!inp) return;
+
+  var bar = document.getElementById('wa-input-bar') || inp.closest('form') || inp.parentElement.parentElement || inp.parentElement;
+  var msgBox = document.getElementById('messages');
+  var isChatOpen = (window.active || (typeof active !== 'undefined' && active)) || (msgBox && msgBox.offsetParent !== null);
+
+  if (isChatOpen) {
+    if (bar && bar.parentElement !== document.body) {
+      document.body.appendChild(bar);
+    }
+    if (bar) {
+      bar.style.setProperty('display', 'flex', 'important');
+      bar.style.setProperty('visibility', 'visible', 'important');
+      bar.style.setProperty('opacity', '1', 'important');
+      bar.style.setProperty('position', 'fixed', 'important');
+      bar.style.setProperty('bottom', '0px', 'important');
+      bar.style.setProperty('left', '50%', 'important');
+      bar.style.setProperty('transform', 'translateX(-50%)', 'important');
+      bar.style.setProperty('width', '100%', 'important');
+      bar.style.setProperty('max-width', '480px', 'important');
+      bar.style.setProperty('z-index', '99999', 'important');
+    }
+    inp.style.setProperty('display', 'block', 'important');
+    inp.style.setProperty('visibility', 'visible', 'important');
+    inp.style.setProperty('flex', '1', 'important');
+  } else if (bar) {
+    bar.style.setProperty('display', 'none', 'important');
+  }
+}, 250);
+</script>
+<script>
+// Pull Original Typing Bar Out to document.body on Mobile & Keep File Input Hidden
+setInterval(function() {
+  if (window.innerWidth > 768) return;
+
+  var clipBtn = Array.from(document.querySelectorAll('button, span, div')).find(function(el) {
+    return el.children.length === 0 && el.textContent && el.textContent.trim() === '📎';
+  });
+  if (!clipBtn) return;
+
+  var bar = clipBtn.parentElement;
+  if (!bar) return;
+
+  var isChatOpen = Array.from(document.querySelectorAll('span, button, div')).some(function(el) {
+    var t = (el.textContent || '').trim();
+    return el.offsetParent !== null && (t === '←' || t === '📹' || t === '🗑') && el.getBoundingClientRect().top < 100;
+  });
+
+  if (isChatOpen) {
+    if (bar.parentElement !== document.body) {
+      document.body.appendChild(bar);
+    }
+    bar.style.cssText = 'display:flex !important;visibility:visible !important;opacity:1 !important;position:fixed !important;bottom:8px !important;left:8px !important;right:8px !important;width:auto !important;max-width:480px !important;margin:0 auto !important;z-index:2147483647 !important;background:transparent !important;align-items:center !important;gap:8px !important;';
+
+    var fileInp = bar.querySelector('input[type="file"]');
+    if (fileInp) {
+      fileInp.style.setProperty('display', 'none', 'important');
+    }
+
+    var inp = bar.querySelector('input[type="text"], input:not([type="file"])');
+    if (inp) {
+      inp.style.cssText = 'display:block !important;visibility:visible !important;flex:1 !important;min-width:0 !important;background:#fff !important;padding:11px 14px !important;border-radius:24px !important;border:1px solid #ccc !important;font-size:15px !important;';
+    }
+  } else {
+    bar.style.setProperty('display', 'none', 'important');
+  }
+}, 250);
+</script>
+<script>
+// 100% Working PC + Mobile Message Tone, Vibration & Popup (Reads Child Elements Directly)
+(function() {
+  var audioCtx = null;
+  var prevState = {};
+  var ready = false;
+
+  function unlockAudio() {
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      var buf = audioCtx.createBuffer(1, 1, 22050);
+      var src = audioCtx.createBufferSource();
+      src.buffer = buf;
+      src.connect(audioCtx.destination);
+      src.start(0);
+    } catch (e) {}
+  }
+  ['touchstart', 'touchend', 'click', 'keydown'].forEach(function(ev) {
+    document.addEventListener(ev, unlockAudio, { passive: true });
+  });
+
+  function playAlertTone() {
+    if (navigator.vibrate) {
+      try { navigator.vibrate([180, 80, 180]); } catch (e) {}
+    }
+    if (typeof window.playSelectedTone === 'function') {
+      try { window.playSelectedTone('msg'); return; } catch (e) {}
+    }
+    try {
+      unlockAudio();
+      if (!audioCtx) return;
+      var t = audioCtx.currentTime;
+      [880, 1174.66].forEach(function(freq, i) {
+        var osc = audioCtx.createOscillator();
+        var gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, t + i * 0.11);
+        gain.gain.setValueAtTime(0.001, t + i * 0.11);
+        gain.gain.exponentialRampToValueAtTime(0.35, t + i * 0.11 + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + i * 0.11 + 0.25);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(t + i * 0.11);
+        osc.stop(t + i * 0.11 + 0.26);
+      });
+    } catch (e) {}
+  }
+
+  function showAlertPopup(name, msg, cardEl) {
+    var old = document.getElementById('live-msg-popup');
+    if (old) old.remove();
+
+    var pop = document.createElement('div');
+    pop.id = 'live-msg-popup';
+    pop.style.cssText = 'position:fixed;top:12px;left:12px;right:12px;max-width:440px;margin:0 auto;background:#075E54;color:#fff;padding:12px 16px;border-radius:14px;box-shadow:0 8px 24px rgba(0,0,0,0.4);z-index:2147483647;display:flex;align-items:center;gap:12px;cursor:pointer;font-family:sans-serif;';
+    pop.innerHTML =
+      '<div style="width:38px;height:38px;border-radius:50%;background:#25D366;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;">💬</div>' +
+      '<div style="flex:1;overflow:hidden;">' +
+        '<div style="font-weight:700;font-size:14px;">' + name + '</div>' +
+        '<div style="font-size:12px;opacity:0.95;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + msg + '</div>' +
+      '</div>';
+
+    pop.onclick = function() {
+      pop.remove();
+      if (cardEl) cardEl.click();
+    };
+    document.body.appendChild(pop);
+    setTimeout(function() { if (pop && pop.parentNode) pop.remove(); }, 4500);
+  }
+  // Har 1.5s mein card ke andar maujood leaf elements (Name, Preview, aur Unread Number Badge) ko directly read karein
+  setInterval(function() {
+    var uList = document.getElementById('user-list');
+    if (!uList) return;
+
+    var cards = Array.from(uList.children).filter(function(el) {
+      return el.id !== 'bc-cards-wrap' && el.textContent && el.textContent.trim().length > 0;
+    });
+
+    cards.forEach(function(card, idx) {
+      var pieces = Array.from(card.querySelectorAll('*'))
+        .filter(function(n) { return n.children.length === 0 && n.textContent && n.textContent.trim().length > 0; })
+        .map(function(n) { return n.textContent.trim(); });
+
+      if (pieces.length === 0) return;
+
+      // Avatar single letter ko skip kar ke asli Name aur Preview nikalein
+      var filtered = pieces.filter(function(p, i) { return !(i === 0 && p.length === 1 && !/^\d+$/.test(p)); });
+      var name = filtered[0] || ('Chat ' + idx);
+
+      var badgeNum = 0;
+      pieces.forEach(function(p) {
+        if (/^\d+$/.test(p)) badgeNum = parseInt(p, 10);
+      });
+
+      var preview = filtered.find(function(p, i) { return i > 0 && !/^\d+$/.test(p) && !/^\d{1,2}:\d{2}/.test(p); }) || 'New message';
+      if (preview.startsWith('E2E:')) preview = '🔒 Encrypted message';
+
+      var prev = prevState[name];
+      if (ready && prev) {
+        var gotNewUnread = badgeNum > prev.badge;
+        var previewChanged = (badgeNum > 0 && preview !== prev.preview);
+        if (gotNewUnread || previewChanged) {
+          playAlertTone();
+          showAlertPopup(name, preview, card);
+        }
+      }
+      prevState[name] = { badge: badgeNum, preview: preview };
+    });
+
+    if (cards.length > 0) ready = true;
+  }, 1500);
+})();
+</script>
+<script>
+<script>
+// Instant Message Tone on Arrival (HTML5 Audio + Web Audio Fallback - No Tap Delay!)
+(function() {
+  // Ek choti si crisp bell WAV sound memory mein generate karein
+  function buildBellWavDataUri() {
+    var sampleRate = 22050;
+    var duration = 0.35;
+    var numSamples = Math.floor(sampleRate * duration);
+    var buffer = new ArrayBuffer(44 + numSamples * 2);
+    var view = new DataView(buffer);
+    function writeStr(off, s) { for (var i = 0; i < s.length; i++) view.setUint8(off + i, s.charCodeAt(i)); }
+    writeStr(0, 'RIFF'); view.setUint32(4, 36 + numSamples * 2, true); writeStr(8, 'WAVE');
+    writeStr(12, 'fmt '); view.setUint32(16, 16, true); view.setUint16(20, 1, true);
+    view.setUint16(22, 1, true); view.setUint32(24, sampleRate, true);
+    view.setUint32(28, sampleRate * 2, true); view.setUint16(32, 2, true); view.setUint16(34, 16, true);
+    writeStr(36, 'data'); view.setUint32(40, numSamples * 2, true);
+    for (var i = 0; i < numSamples; i++) {
+      var t = i / sampleRate;
+      var freq = t < 0.14 ? 880 : 1174.66;
+      var env = Math.exp(-t * 10);
+      var sample = Math.sin(2 * Math.PI * freq * t) * env * 0.65;
+      view.setInt16(44 + i * 2, Math.max(-1, Math.min(1, sample)) * 32767, true);
+    }
+    var bytes = new Uint8Array(buffer);
+    var bin = '';
+    for (var j = 0; j < bytes.length; j++) bin += String.fromCharCode(bytes[j]);
+    return 'data:audio/wav;base64,' + btoa(bin);
+  }
+
+  var bellAudio = new Audio(buildBellWavDataUri());
+  bellAudio.preload = 'auto';
+
+  // Pehle tap par audio element ko prime karein taake baad mein bina tap ke foran baje
+  function primeBell() {
+    try {
+      bellAudio.muted = true;
+      bellAudio.play().then(function() {
+        bellAudio.pause();
+        bellAudio.currentTime = 0;
+        bellAudio.muted = false;
+      }).catch(function() {});
+    } catch (e) {}
+  }
+  ['touchstart', 'click', 'keydown'].forEach(function(ev) {
+    document.addEventListener(ev, primeBell, { once: true, passive: true });
+  });
+
+  window.playSelectedTone = function() {
+    try {
+      bellAudio.muted = false;
+      bellAudio.currentTime = 0;
+      bellAudio.play().catch(function() {});
+    } catch (e) {}
+  };
+})();
+</script>
+<style>
+  /* 1. Messages ke neeche 85px space dein taake aakhri message typing bar ke peeche na chhupe */
+  #messages, .msgs, [id*="msg-list"], [class*="msg-list"] {
+    padding-bottom: 85px !important;
+    box-sizing: border-box !important;
+  }
+
+  /* 2. PC / Computer Screen (>= 769px): Left Main List + Right Badi Chat Window Side-by-Side */
+  @media (min-width: 769px) {
+    html, body {
+      margin: 0 !important;
+      padding: 0 !important;
+      width: 100vw !important;
+      height: 100dvh !important;
+      background: #eae6df !important;
+      overflow: hidden !important;
+    }
+
+    #wa-pc-split {
+      display: flex !important;
+      width: 100vw !important;
+      height: 100dvh !important;
+      overflow: hidden !important;
+    }
+
+    #wa-pc-left {
+      width: 380px !important;
+      min-width: 340px !important;
+      max-width: 400px !important;
+      height: 100dvh !important;
+      background: #ffffff !important;
+      border-right: 1px solid #d1d7db !important;
+      position: relative !important;
+      overflow-y: auto !important;
+      flex-shrink: 0 !important;
+    }
+
+    #wa-pc-right {
+      flex: 1 !important;
+      height: 100dvh !important;
+      background: #efeae2 !important;
+      position: relative !important;
+      overflow: hidden !important;
+      display: flex !important;
+      flex-direction: column !important;
+    }
+
+    /* Right side chat window ko poori bachi hui screen (100%) dein */
+    #wa-pc-right > div {
+      position: relative !important;
+      left: 0 !important;
+      right: 0 !important;
+      top: 0 !important;
+      transform: none !important;
+      width: 100% !important;
+      max-width: 100% !important;
+      height: 100% !important;
+      margin: 0 !important;
+    }
+  }
+</style>
+<style>
+  /* Messages ke neeche 88px space */
+  #messages, .msgs, [id*="msg-list"], [class*="msg-list"] {
+    padding-bottom: 88px !important;
+    box-sizing: border-box !important;
+  }
+
+  /* PC Screen (>= 769px): Left Main Whatsup Window (420px) + Right Chat Window (Baqi Screen) */
+  @media (min-width: 769px) {
+    html, body {
+      margin: 0 !important;
+      padding: 0 !important;
+      width: 100vw !important;
+      height: 100dvh !important;
+      background: #eae6df !important;
+      overflow: hidden !important;
+    }
+
+    /* Main Whatsup Screen ko hamesha Left Side (420px) par lock rakhein */
+    .app-wrap {
+      position: fixed !important;
+      top: 0 !important;
+      left: 0 !important;
+      width: 420px !important;
+      max-width: 420px !important;
+      height: 100dvh !important;
+      margin: 0 !important;
+      background: #ffffff !important;
+      border-right: 1px solid #d1d7db !important;
+      z-index: 50 !important;
+      overflow-y: auto !important;
+    }
+  }
+</style>
+
+<script>
+// Direct PC Split-Screen Controller (Moves Active Chat Screen to Right Side of .app-wrap)
+(function() {
+  function isChatOpenNow() {
+    return Array.from(document.querySelectorAll('span, button, div')).some(function(el) {
+      var t = (el.textContent || '').trim();
+      return el.offsetParent !== null && (t === '←' || t === '📹' || t === '🗑') && el.getBoundingClientRect().top < 100;
+    });
+  }
+
+  function findClipBar() {
+    var clipBtn = Array.from(document.querySelectorAll('button, span, div')).find(function(el) {
+      return el.children.length === 0 && el.textContent && el.textContent.trim() === '📎';
+    });
+    return clipBtn ? clipBtn.parentElement : null;
+  }
+
+  setInterval(function() {
+    var chatOpen = isChatOpenNow();
+    var bar = findClipBar();
+
+    // 1. Typing Bar Control (Main screen par hidden, chat open hone par visible)
+    if (bar) {
+      var fInp = bar.querySelector('input[type="file"]');
+      if (fInp) fInp.style.setProperty('display', 'none', 'important');
+
+      if (!chatOpen) {
+        bar.style.setProperty('display', 'none', 'important');
+      } else {
+        if (bar.parentElement !== document.body) document.body.appendChild(bar);
+        if (window.innerWidth < 769) {
+          bar.style.cssText = 'display:flex !important;visibility:visible !important;position:fixed !important;bottom:8px !important;left:8px !important;right:8px !important;width:auto !important;max-width:480px !important;margin:0 auto !important;z-index:2147483647 !important;background:transparent !important;align-items:center !important;gap:8px !important;';
+        } else {
+          bar.style.cssText = 'display:flex !important;visibility:visible !important;position:fixed !important;bottom:10px !important;left:434px !important;right:14px !important;width:auto !important;max-width:none !important;transform:none !important;z-index:2147483647 !important;background:transparent !important;align-items:center !important;gap:10px !important;';
+        }
+        var inp = bar.querySelector('input[type="text"], input:not([type="file"])');
+        if (inp) {
+          inp.style.cssText = 'display:block !important;visibility:visible !important;flex:1 !important;min-width:0 !important;background:#fff !important;padding:11px 16px !important;border-radius:24px !important;border:1px solid #ccc !important;font-size:15px !important;';
+        }
+      }
+    }
+
+    // 2. PC Screen (>= 769px): Chat Header (📹/🗑) wale container ko pakar kar Right Side (left: 420px) par set karein!
+    if (window.innerWidth >= 769) {
+      var videoIcon = Array.from(document.querySelectorAll('span, button, div')).find(function(el) {
+        var t = (el.textContent || '').trim();
+        return el.offsetParent !== null && (t === '📹' || t === '🗑');
+      });
+
+      if (videoIcon) {
+        // Video icon se upar chal kar poori chat screen container pakrein (jo body ya .app-wrap ka direct child ho)
+        var chatScreen = videoIcon;
+        while (chatScreen.parentElement && chatScreen.parentElement !== document.body && !chatScreen.parentElement.classList.contains('app-wrap')) {
+          chatScreen = chatScreen.parentElement;
+        }
+        if (chatScreen && chatScreen !== document.body) {
+          chatScreen.style.cssText = 'position:fixed !important;top:0 !important;left:420px !important;right:0 !important;width:calc(100vw - 420px) !important;max-width:none !important;height:100dvh !important;margin:0 !important;transform:none !important;display:flex !important;flex-direction:column !important;z-index:45 !important;background:#efeae2 !important;';
+        }
+      }
+    }
+  }, 250);
+})();
+</script>
+<script>
+// Keep Left Whatsup Main List Always Visible on PC (>= 769px) When Chat is Open
+setInterval(function() {
+  if (window.innerWidth < 769) return;
+  var uList = document.getElementById('user-list');
+  if (!uList) return;
+  var el = uList;
+  while (el && el !== document.body) {
+    if (window.getComputedStyle(el).display === 'none') {
+      el.style.setProperty('display', 'flex', 'important');
+      el.style.setProperty('flex-direction', 'column', 'important');
+    }
+    el = el.parentElement;
+  }
+}, 250);
+</script>
+<style>
+  /* PC Screen (>= 769px): Exact Picture 2 Left Vertical Sidebar Rail */
+  @media (min-width: 769px) {
+    /* Main Whatsup list ko 60px right shift karein taake left rail ki jagah ban jaye */
+    .app-wrap {
+      left: 60px !important;
+      width: 380px !important;
+      max-width: 380px !important;
+    }
+
+    /* Neeche wali horizontal bar ko left-most vertical sidebar banayein */
+    #wa-vertical-rail {
+      position: fixed !important;
+      top: 0 !important;
+      left: 0 !important;
+      bottom: 0 !important;
+      width: 60px !important;
+      height: 100dvh !important;
+      background: #f0f2f5 !important;
+      border-right: 1px solid #d1d7db !important;
+      display: flex !important;
+      flex-direction: column !important;
+      justify-content: flex-start !important;
+      align-items: center !important;
+      padding-top: 14px !important;
+      gap: 10px !important;
+      z-index: 9999 !important;
+      box-sizing: border-box !important;
+    }
+
+    /* Har tab ko gol vertical icon button banayein aur text label chhupayein */
+    #wa-vertical-rail > * {
+      width: 44px !important;
+      height: 44px !important;
+      border-radius: 50% !important;
+      display: flex !important;
+      flex-direction: column !important;
+      align-items: center !important;
+      justify-content: center !important;
+      font-size: 20px !important;
+      cursor: pointer !important;
+      margin: 0 !important;
+      padding: 0 !important;
+    }
+
+    /* Sirf icons rakhein, neeche likhe chote text labels ko PC rail mein hide karein */
+    #wa-vertical-rail > * > *:last-child {
+      font-size: 0 !important;
+      display: none !important;
+    }
+
+    /* Right side user chat window aur typing bar ko 440px (60px rail + 380px list) ke baad set karein */
+    #wa-input-bar {
+      left: 440px !important;
+      width: calc(100vw - 440px) !important;
+    }
+  }
+</style>
+
+<script>
+// Move Original Bottom Bar (Chats, Updates, Communities, Calls) to Left Vertical Rail on PC
+(function() {
+  var origParent = null;
+  var origNextSibling = null;
+
+  function updateRailLayout() {
+    var navBar = document.getElementById('wa-vertical-rail') || Array.from(document.querySelectorAll('div, nav, footer')).find(function(el) {
+      if (el.querySelector('#user-list') || el.querySelector('#messages')) return false;
+      var t = (el.innerText || '').toLowerCase();
+      return t.includes('chats') && t.includes('updates') && t.includes('communities') && t.includes('calls') && el.children.length >= 4 && el.children.length <= 6;
+    });
+
+    if (!navBar) return;
+
+    if (window.innerWidth >= 769) {
+      if (navBar.id !== 'wa-vertical-rail') {
+        origParent = navBar.parentElement;
+        origNextSibling = navBar.nextSibling;
+        navBar.id = 'wa-vertical-rail';
+        document.body.appendChild(navBar);
+      }
+
+      // Active chat window ko bhi 440px ke baad align karein
+      var videoIcon = Array.from(document.querySelectorAll('span, button, div')).find(function(el) {
+        var t = (el.textContent || '').trim();
+        return el.offsetParent !== null && (t === '📹' || t === '🗑');
+      });
+      if (videoIcon) {
+        var chatScreen = videoIcon;
+        while (chatScreen.parentElement && chatScreen.parentElement !== document.body && !chatScreen.parentElement.classList.contains('app-wrap')) {
+          chatScreen = chatScreen.parentElement;
+        }
+        if (chatScreen && chatScreen !== document.body) {
+          chatScreen.style.setProperty('left', '440px', 'important');
+          chatScreen.style.setProperty('width', 'calc(100vw - 440px)', 'important');
+        }
+      }
+
+      // Typing bar ko bhi 440px ke baad align karein
+      var clipBtn = Array.from(document.querySelectorAll('button, span, div')).find(function(el) {
+        return el.children.length === 0 && el.textContent && el.textContent.trim() === '📎';
+      });
+      if (clipBtn && clipBtn.parentElement && clipBtn.parentElement.offsetParent !== null) {
+        clipBtn.parentElement.style.setProperty('left', '452px', 'important');
+      }
+    } else if (navBar.id === 'wa-vertical-rail') {
+      // Mobile screen par wapas original neeche wali jagah par bhej dein
+      navBar.id = '';
+      navBar.removeAttribute('style');
+      if (origParent) origParent.insertBefore(navBar, origNextSibling);
+    }
+  }
+
+  window.addEventListener('resize', updateRailLayout);
+  setInterval(updateRailLayout, 300);
+})();
+</script>
+<style>
+  /* PC Screen (>= 769px): Clean Left Vertical Rail + Proper 60px Offset for Whatsup & All Tab */
+  @media (min-width: 769px) {
+    /* Main Whatsup Window ko 60px right shift karein taake "Whatsup" aur "All" bilkul na chhupein */
+    body > div:not(#wa-vertical-rail):not(#wa-rail-bottom):not(#live-msg-popup):not(#wa-safe-mobile-bar) {
+      box-sizing: border-box !important;
+    }
+
+    #wa-vertical-rail {
+      position: fixed !important;
+      top: 0 !important;
+      left: 0 !important;
+      bottom: 0 !important;
+      width: 60px !important;
+      height: 100dvh !important;
+      background: #f0f2f5 !important;
+      border-right: 1px solid #d1d7db !important;
+      display: flex !important;
+      flex-direction: column !important;
+      justify-content: flex-start !important;
+      align-items: center !important;
+      padding: 14px 0 70px 0 !important;
+      gap: 8px !important;
+      z-index: 9999 !important;
+      box-sizing: border-box !important;
+    }
+
+    /* Chaaron icons ke darmiyan zyada fasla (flex: 1) khatam karein */
+    #wa-vertical-rail > * {
+      flex: none !important;
+      width: 42px !important;
+      height: 42px !important;
+      min-height: 42px !important;
+      max-height: 42px !important;
+      border-radius: 50% !important;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      font-size: 20px !important;
+      cursor: pointer !important;
+      margin: 0 !important;
+      padding: 0 !important;
+    }
+
+    #wa-vertical-rail > * > *:last-child {
+      font-size: 0 !important;
+      display: none !important;
+    }
+
+    /* Left Rail ke Bilkul Neechay Gallery & Camera Icons */
+    #wa-rail-bottom {
+      position: fixed !important;
+      bottom: 12px !important;
+      left: 0 !important;
+      width: 60px !important;
+      display: flex !important;
+      flex-direction: column !important;
+      align-items: center !important;
+      gap: 10px !important;
+      z-index: 10000 !important;
+    }
+
+    .wa-rail-extra {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 19px;
+      cursor: pointer;
+      color: #54656f;
+      transition: background 0.15s;
+    }
+    .wa-rail-extra:hover {
+      background: #d9fdd3;
+    }
+  }
+</style>
+
+<script>
+// Exact Offset (No Hidden "Whatsup" / "All"), Compact Rail Spacing & Bottom Gallery/Camera Buttons
+(function() {
+  var origParent = null;
+  var origNextSibling = null;
+
+  function syncPerfectRail() {
+    var navBar = document.getElementById('wa-vertical-rail') || Array.from(document.querySelectorAll('div, nav, footer')).find(function(el) {
+      if (el.querySelector('#user-list') || el.querySelector('#messages')) return false;
+      var t = (el.innerText || '').toLowerCase();
+      return t.includes('chats') && t.includes('updates') && t.includes('communities') && t.includes('calls') && el.children.length >= 4 && el.children.length <= 6;
+    });
+
+    if (window.innerWidth >= 769) {
+      // 1. Move original 4 tabs to Left Vertical Rail
+      if (navBar && navBar.id !== 'wa-vertical-rail') {
+        origParent = navBar.parentElement;
+        origNextSibling = navBar.nextSibling;
+        navBar.id = 'wa-vertical-rail';
+        document.body.appendChild(navBar);
+      }
+
+      // 2. Main Whatsup Window ko 60px right shift karein taake "Whatsup" aur "All" poora dikhe!
+      var uList = document.getElementById('user-list');
+      if (uList) {
+        var mainContainer = uList;
+        while (mainContainer.parentElement && mainContainer.parentElement !== document.body) {
+          mainContainer = mainContainer.parentElement;
+        }
+        if (mainContainer && mainContainer !== document.body) {
+          mainContainer.style.setProperty('position', 'fixed', 'important');
+          mainContainer.style.setProperty('top', '0', 'important');
+          mainContainer.style.setProperty('left', '60px', 'important');
+          mainContainer.style.setProperty('width', '380px', 'important');
+          mainContainer.style.setProperty('max-width', '380px', 'important');
+          mainContainer.style.setProperty('height', '100dvh', 'important');
+          mainContainer.style.setProperty('margin', '0', 'important');
+        }
+      }
+
+      // 3. Left Rail ke neeche Gallery & Camera buttons add karein
+      var bottomBox = document.getElementById('wa-rail-bottom');
+      if (!bottomBox) {
+        bottomBox = document.createElement('div');
+        bottomBox.id = 'wa-rail-bottom';
+        bottomBox.innerHTML =
+          '<div class="wa-rail-extra" id="rail-gallery-btn" title="Gallery / Media">🖼️</div>' +
+          '<div class="wa-rail-extra" id="rail-camera-btn" title="Camera">📷</div>';
+        document.body.appendChild(bottomBox);
+
+        document.getElementById('rail-gallery-btn').onclick = function() {
+          var fInp = document.querySelector('input[type="file"]');
+          if (fInp) fInp.click();
+          else if (typeof toast === 'function') toast('🖼️ Pehle koi chat kholein media bhejne ke liye');
+        };
+        document.getElementById('rail-camera-btn').onclick = function() {
+          var camBtn = Array.from(document.querySelectorAll('span, button, div')).find(function(el) {
+            return el.children.length === 0 && el.textContent && el.textContent.trim() === '📷' && !el.closest('#wa-rail-bottom');
+          });
+          if (camBtn) camBtn.click();
+        };
+      }
+      bottomBox.style.display = 'flex';
+
+      // 4. Right Chat Window & Typing Bar ko 440px (60px rail + 380px list) ke baad set karein
+      var videoIcon = Array.from(document.querySelectorAll('span, button, div')).find(function(el) {
+        var t = (el.textContent || '').trim();
+        return el.offsetParent !== null && (t === '📹' || t === '🗑');
+      });
+      if (videoIcon) {
+        var chatScreen = videoIcon;
+        while (chatScreen.parentElement && chatScreen.parentElement !== document.body && !chatScreen.parentElement.classList.contains('app-wrap')) {
+          chatScreen = chatScreen.parentElement;
+        }
+        if (chatScreen && chatScreen !== document.body) {
+          chatScreen.style.setProperty('left', '440px', 'important');
+          chatScreen.style.setProperty('width', 'calc(100vw - 440px)', 'important');
+        }
+      }
+
+      var clipBtn = Array.from(document.querySelectorAll('button, span, div')).find(function(el) {
+        return el.children.length === 0 && el.textContent && el.textContent.trim() === '📎';
+      });
+      if (clipBtn && clipBtn.parentElement && clipBtn.parentElement.offsetParent !== null) {
+        clipBtn.parentElement.style.setProperty('left', '452px', 'important');
+      }
+    } else {
+      // Mobile screen par sab kuch original layout mein wapas rakhein
+      var bottomBox = document.getElementById('wa-rail-bottom');
+      if (bottomBox) bottomBox.style.display = 'none';
+      if (navBar && navBar.id === 'wa-vertical-rail') {
+        navBar.id = '';
+        navBar.removeAttribute('style');
+        if (origParent) origParent.insertBefore(navBar, origNextSibling);
+      }
+    }
+  }
+
+  window.addEventListener('resize', syncPerfectRail);
+  setInterval(syncPerfectRail, 300);
+})();
+</script>
+<style>
+  /* Messages ke neeche 88px padding taake aakhri message typing bar ke peeche na chhupe */
+  #messages, .msgs, [id*="msg-list"], [class*="msg-list"] {
+    padding-bottom: 88px !important;
+    box-sizing: border-box !important;
+  }
+
+  /* PC Screen (>= 769px): Zero-Flicker Pure CSS 3-Column Layout (0-60px Rail | 60-440px List | 440px+ Chat) */
+  @media (min-width: 769px) {
+    html, body {
+      margin: 0 !important;
+      padding: 0 !important;
+      width: 100vw !important;
+      height: 100dvh !important;
+      overflow: hidden !important;
+      background: #eae6df !important;
+    }
+
+    /* Column 1: Left Rail (0px se 60px) */
+    #wa-vertical-rail {
+      position: fixed !important;
+      top: 0 !important;
+      left: 0 !important;
+      width: 60px !important;
+      height: 100dvh !important;
+      background: #f0f2f5 !important;
+      border-right: 1px solid #d1d7db !important;
+      display: flex !important;
+      flex-direction: column !important;
+      align-items: center !important;
+      padding-top: 14px !important;
+      gap: 8px !important;
+      z-index: 100 !important;
+    }
+
+    /* Column 2: Middle Whatsup Main Screen (60px se 440px) */
+    .app-wrap {
+      position: fixed !important;
+      top: 0 !important;
+      left: 60px !important;
+      width: 380px !important;
+      max-width: 380px !important;
+      height: 100dvh !important;
+      margin: 0 !important;
+      background: #ffffff !important;
+      border-right: 1px solid #d1d7db !important;
+      overflow-y: auto !important;
+      overflow-x: hidden !important;
+      z-index: 50 !important;
+    }
+
+    /* Column 3: Right User Chat Window & Typing Bar (440px se aakhir tak - Zero Overlap!) */
+    .app-wrap ~ div:not(#wa-vertical-rail):not(#wa-rail-bottom):not(#live-msg-popup):not(#wa-safe-mobile-bar) {
+      left: 440px !important;
+      width: calc(100vw - 440px) !important;
+      max-width: calc(100vw - 440px) !important;
+      box-sizing: border-box !important;
+    }
+  }
+</style>
+<script>
+// PC Screen (>= 769px): Show Only All, Unread, Communities & + Filter Tabs (Hide Favorites & People)
+(function() {
+  function filterPcPills() {
+    if (window.innerWidth < 769) return;
+    var wrap = document.querySelector('.app-wrap') || document;
+    wrap.querySelectorAll('button, div, span').forEach(function(el) {
+      if (el.children.length > 0) return;
+      var txt = (el.textContent || '').trim().toLowerCase();
+      if (txt === 'favorites' || txt === 'favourite' || txt === 'people' || txt === 'peoples') {
+        el.style.setProperty('display', 'none', 'important');
+      }
+    });
+  }
+  filterPcPills();
+  setInterval(filterPcPills, 500);
+})();
+</script>
+<style>
+  @media (min-width: 769px) {
+    /* Typing bar ko thoda chhota aur balanced width dein */
+    #wa-input-bar,
+    body > div:has(#msg-inp),
+    div:has(> input[placeholder*="Message"]) {
+      left: 440px !important;
+      right: 20px !important;
+      width: calc(100vw - 460px) !important;
+      max-width: 760px !important;
+      margin: 0 auto !important;
+      bottom: 12px !important;
+    }
+  }
+</style>
+<style>
+  @media (min-width: 769px) {
+    html, body {
+      margin: 0 !important;
+      padding: 0 !important;
+      width: 100vw !important;
+      height: 100dvh !important;
+      overflow: hidden !important;
+      background: #eae6df !important;
+    }
+
+    /* 1. Left-Most Vertical Icon Rail (0px se 60px) */
+    #wa-vertical-rail {
+      position: fixed !important;
+      top: 0 !important;
+      left: 0 !important;
+      width: 60px !important;
+      height: 100dvh !important;
+      background: #f0f2f5 !important;
+      border-right: 1px solid #d1d7db !important;
+      display: flex !important;
+      flex-direction: column !important;
+      align-items: center !important;
+      padding-top: 14px !important;
+      gap: 10px !important;
+      z-index: 1000 !important;
+      box-sizing: border-box !important;
+    }
+    #wa-vertical-rail > * {
+      flex: none !important;
+      width: 42px !important;
+      height: 42px !important;
+      border-radius: 50% !important;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      font-size: 20px !important;
+      cursor: pointer !important;
+    }
+    #wa-vertical-rail > * > *:last-child {
+      display: none !important;
+    }
+
+    /* 2. Middle Whatsup Main List (Exact 60px se 420px -> Width 360px) */
+    .app-wrap {
+      position: fixed !important;
+      top: 0 !important;
+      left: 60px !important;
+      width: 360px !important;
+      min-width: 360px !important;
+      max-width: 360px !important;
+      height: 100dvh !important;
+      margin: 0 !important;
+      background: #ffffff !important;
+      border-right: 1px solid #d1d7db !important;
+      overflow-y: auto !important;
+      overflow-x: hidden !important;
+      z-index: 500 !important;
+      box-sizing: border-box !important;
+    }
+
+    /* 3. Right Side User Chat Window (Exact 420px se aakhir tak -> 0 Overlap!) */
+    #wa-right-chat-box {
+      position: fixed !important;
+      top: 0 !important;
+      left: 420px !important;
+      right: 0 !important;
+      width: calc(100vw - 420px) !important;
+      max-width: calc(100vw - 420px) !important;
+      height: 100dvh !important;
+      margin: 0 !important;
+      transform: none !important;
+      z-index: 600 !important;
+      box-sizing: border-box !important;
+    }
+
+    /* 4. Compact & Balanced Typing Bar Inside Right Window */
+    #wa-compact-bar {
+      position: fixed !important;
+      bottom: 12px !important;
+      left: 440px !important;
+      right: 24px !important;
+      width: calc(100vw - 464px) !important;
+      max-width: 720px !important;
+      margin: 0 auto !important;
+      z-index: 900 !important;
+    }
+  }
+</style>
+
+<script>
+// Clean Event-Driven WhatsApp Web Layout (Zero Flicker, Exact 3-Column Alignment + Compact Typing Bar)
+(function() {
+  function syncWebView() {
+    if (window.innerWidth < 769) return;
+
+    // 1. Bottom bar ko Left Vertical Rail mein move karein
+    var navBar = document.getElementById('wa-vertical-rail') || Array.from(document.querySelectorAll('div, nav, footer')).find(function(el) {
+      if (el.querySelector('#user-list') || el.querySelector('#messages')) return false;
+      var t = (el.innerText || '').toLowerCase();
+      return t.includes('chats') && t.includes('updates') && t.includes('communities') && t.includes('calls') && el.children.length >= 4 && el.children.length <= 6;
+    });
+    if (navBar && navBar.id !== 'wa-vertical-rail') {
+      navBar.id = 'wa-vertical-rail';
+      document.body.appendChild(navBar);
+    }
+
+    // 2. Sirf All, Unread, Communities, + pills rakhein
+    document.querySelectorAll('.app-wrap button, .app-wrap div, .app-wrap span').forEach(function(el) {
+      if (el.children.length > 0) return;
+      var t = (el.textContent || '').trim().toLowerCase();
+      if (t === 'favorites' || t === 'favourite' || t === 'people' || t === 'peoples') {
+        el.style.setProperty('display', 'none', 'important');
+      }
+    });
+
+    // 3. Active User Chat Window ko Right Side (420px+) par lock karein
+    var videoIcon = Array.from(document.querySelectorAll('span, button, div')).find(function(el) {
+      var t = (el.textContent || '').trim();
+      return el.offsetParent !== null && (t === '📹' || t === '🗑');
+    });
+    if (videoIcon) {
+      var chatScreen = videoIcon;
+      while (chatScreen.parentElement && chatScreen.parentElement !== document.body && !chatScreen.parentElement.classList.contains('app-wrap')) {
+        chatScreen = chatScreen.parentElement;
+      }
+      if (chatScreen && chatScreen !== document.body) {
+        chatScreen.id = 'wa-right-chat-box';
+      }
+    }
+
+    // 4. Typing Bar ko Compact Size (#wa-compact-bar) dein
+    var clipBtn = Array.from(document.querySelectorAll('button, span, div')).find(function(el) {
+      return el.children.length === 0 && el.textContent && el.textContent.trim() === '📎';
+    });
+    if (clipBtn && clipBtn.parentElement && clipBtn.parentElement.offsetParent !== null) {
+      clipBtn.parentElement.id = 'wa-compact-bar';
+    }
+  }
+
+  syncWebView();
+  window.addEventListener('resize', syncWebView);
+  document.addEventListener('click', function() {
+    setTimeout(syncWebView, 30);
+    setTimeout(syncWebView, 200);
+  });
+})();
+</script>
 <style>
   /* Messages ke neeche space taake aakhri message typing bar ke peeche na chhupe */
   #messages {
