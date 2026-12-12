@@ -1,232 +1,375 @@
-const SUPABASE_URL = "https://" + "ifkmvaeswrvefdlyvgdf.supabase.co";
-const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imlma212YWVzd3J2ZWZkbHl2Z2RmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY3ODc1MTEsImV4cCI6MjExMjM2MzUxMX0.qpGS9el7Um99NUjRkodPWAq8d-ucymmJOlZx01mRYyc";
+const PID = "ifkmvaeswrvefdlyvgdf";
+const KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imlma212YWVzd3J2ZWZkbHl2Z2RmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY3ODc1MTEsImV4cCI6MjExMjM2MzUxMX0.qpGS9el7Um99NUjRkodPWAq8d-ucymmJOlZx01mRYyc";
+const API = "https://" + PID + ".supabase.co/rest/v1/";
 
-// Direct Supabase API Helper (Bina kisi external library ke)
-async function sbReq(path, method = "GET", body = null) {
-  const opts = {
+let ME = localStorage.getItem("wu_me") || "";
+let OTHER = "", curTab = 0, curFilter = "all", lastM = 0;
+let usersData = [], statusesData = [];
+let favs = JSON.parse(localStorage.getItem("wu_favs") || "[]");
+let comms = JSON.parse(localStorage.getItem("wu_comms") || '["Whatsup Official Community"]');
+let callLogs = JSON.parse(localStorage.getItem("wu_calls") || "[]");
+
+const TAB_IDS = ["page-chats", "page-updates", "page-communities", "page-calls"];
+const TAB_TITLES = ["Whatsup", "Updates", "Communities", "Calls"];
+
+const MENUS = {
+  0: ["New group", "New broadcast", "New community", "Broadcast lists", "Linked devices", "Starred", "Read all", "Events", "Settings", "Logout"],
+  1: ["Create channel", "Status privacy", "Starred", "Ad preferences", "Events", "Settings"],
+  2: ["New community", "Settings"],
+  3: ["Clear call log", "New broadcast", "Schedule calls", "Settings"]
+};
+
+async function db(path, method = "GET", body = null) {
+  const r = await fetch(API + path, {
     method,
-    headers: {
-      "apikey": SUPABASE_KEY,
-      "Authorization": "Bearer " + SUPABASE_KEY,
-      "Content-Type": "application/json",
-      "Prefer": "return=representation"
-    }
-  };
-  if (body) opts.body = JSON.stringify(body);
-  const res = await fetch(SUPABASE_URL + "/rest/v1/" + path, opts);
-  const text = await res.text();
-  const data = text ? JSON.parse(text) : null;
-  if (!res.ok) throw new Error((data && data.message) || "Database Error " + res.status);
-  return data;
-}
-
-let ME = localStorage.getItem("whatsup_user") || "";
-let active = null, lastM = 0, usersData = [], curFilter = 'all';
-let favs = JSON.parse(localStorage.getItem('favs') || '[]');
-let comms = JSON.parse(localStorage.getItem('comms') || '["Whatsup Official Community"]');
-
-window.onload = () => { if (ME) initApp(); };
-
-function showAlert(msg, isErr = true) {
-  const el = document.getElementById("auth-alert");
-  el.className = isErr ? "err-alert" : "msg-alert";
-  el.innerText = msg;
-  el.style.display = "block";
-}
-
-function showAuthTab(t) {
-  document.getElementById('form-in').style.display = t === 'in' ? 'block' : 'none';
-  document.getElementById('form-up').style.display = t === 'up' ? 'block' : 'none';
-  document.querySelectorAll('.tab')[0].classList.toggle('active', t === 'in');
-  document.querySelectorAll('.tab')[1].classList.toggle('active', t === 'up');
-}
-
-async function handleSignUp(e) {
-  e.preventDefault();
-  showAlert("Account ban raha hai...", false);
-  try {
-    const name = document.getElementById('up-name').value.trim();
-    const email = document.getElementById('up-email').value.trim();
-    const phone = document.getElementById('up-phone').value.trim();
-    const username = document.getElementById('up-u').value.trim();
-    const password = document.getElementById('up-p').value.trim();
-
-    await sbReq("users_v2", "POST", [{ name, email, phone, username, password }]);
-    ME = username;
-    localStorage.setItem("whatsup_user", ME);
-    initApp();
-  } catch (err) {
-    showAlert("Error: " + err.message);
-  }
-}
-
-async function handleSignIn(e) {
-  e.preventDefault();
-  showAlert("Sign in ho raha hai...", false);
-  try {
-    const u = encodeURIComponent(document.getElementById('in-u').value.trim());
-    const p = encodeURIComponent(document.getElementById('in-p').value.trim());
-
-    const data = await sbReq(`users_v2?or=(username.eq.${u},phone.eq.${u})&password=eq.${p}&select=*`);
-    if (!data || !data.length) { showAlert("Username ya Password ghalat hai!"); return; }
-    ME = data[0].username;
-    localStorage.setItem("whatsup_user", ME);
-    initApp();
-  } catch (err) {
-    showAlert("Error: " + err.message);
-  }
-}
-
-function logout() { localStorage.removeItem("whatsup_user"); location.reload(); }
-
-function initApp() {
-  document.getElementById('auth-screen').style.display = 'none';
-  document.getElementById('home').style.display = 'flex';
-  document.getElementById('me-label').innerText = ME;
-  loadUsers(); loadStatus(); renderComms();
-  setInterval(() => { active ? loadMsgs() : loadUsers(); }, 3000);
+    headers: { "apikey": KEY, "Authorization": "Bearer " + KEY, "Content-Type": "application/json", "Prefer": "return=representation" },
+    body: body ? JSON.stringify(body) : null
+  });
+  const txt = await r.text();
+  const d = txt ? JSON.parse(txt) : null;
+  if (!r.ok) throw new Error((d && d.message) || "HTTP " + r.status);
+  return d;
 }
 
 function toast(t) {
-  let e = document.getElementById('toast');
-  e.innerText = t; e.style.display = 'block';
-  setTimeout(() => { e.style.display = 'none'; }, 3000);
+  const el = document.getElementById("toast");
+  el.innerText = t; el.style.display = "block";
+  setTimeout(() => { el.style.display = "none"; }, 2800);
 }
 
-function handleBodyClick(e) {
-  let m = document.getElementById('top-menu');
-  if (m && !e.target.closest('.top-icons') && !e.target.closest('#top-menu')) m.style.display = 'none';
+function msgBox(t, err = true) {
+  const a = document.getElementById("auth-alert");
+  a.className = err ? "err-alert" : "msg-alert";
+  a.innerText = t; a.style.display = "block";
 }
 
-function toggleMenu(e) {
+function showTab(t) {
+  document.getElementById("form-in").style.display = t === "in" ? "block" : "none";
+  document.getElementById("form-up").style.display = t === "up" ? "block" : "none";
+  document.querySelectorAll(".tab")[0].classList.toggle("active", t === "in");
+  document.querySelectorAll(".tab")[1].classList.toggle("active", t === "up");
+}
+
+async function doSignUp(e) {
+  e.preventDefault(); msgBox("Creating account...", false);
+  try {
+    const u = document.getElementById("up-u").value.trim();
+    await db("users_v2", "POST", [{
+      name: document.getElementById("up-name").value.trim(),
+      email: document.getElementById("up-email").value.trim(),
+      phone: document.getElementById("up-phone").value.trim(),
+      username: u, password: document.getElementById("up-p").value.trim()
+    }]);
+    ME = u; localStorage.setItem("wu_me", ME); initApp();
+  } catch (err) { msgBox("Error: " + err.message); }
+}
+
+async function doSignIn(e) {
+  e.preventDefault(); msgBox("Signing in...", false);
+  try {
+    const u = encodeURIComponent(document.getElementById("in-u").value.trim());
+    const p = encodeURIComponent(document.getElementById("in-p").value.trim());
+    const d = await db(`users_v2?or=(username.eq.${u},phone.eq.${u})&password=eq.${p}&select=*`);
+    if (!d || !d.length) return msgBox("Ghalat username ya password!");
+    ME = d[0].username; localStorage.setItem("wu_me", ME); initApp();
+  } catch (err) { msgBox("Error: " + err.message); }
+}
+
+function initApp() {
+  document.getElementById("auth-screen").style.display = "none";
+  document.getElementById("home").style.display = "flex";
+  document.getElementById("my-st-initial").innerText = ME[0].toUpperCase();
+  goTab(0); loadUsers(); loadStatuses(); renderComms(); renderCalls(); setupSwipe();
+  setInterval(() => { OTHER ? loadMsgs() : loadUsers(); }, 3000);
+}
+
+function goTab(idx) {
+  if (idx < 0 || idx > 3) return;
+  curTab = idx;
+  TAB_IDS.forEach((id, i) => document.getElementById(id).classList.toggle("active", i === idx));
+  document.querySelectorAll(".nav-btn").forEach((b, i) => b.classList.toggle("active", i === idx));
+  document.getElementById("header-title").innerText = TAB_TITLES[idx];
+  renderTopMenu();
+  if (idx === 1) loadStatuses();
+  if (idx === 2) renderComms();
+  if (idx === 3) renderCalls();
+}
+
+function setupSwipe() {
+  const area = document.getElementById("swipe-area");
+  let startX = 0, startY = 0;
+  area.addEventListener("touchstart", e => { startX = e.touches[0].clientX; startY = e.touches[0].clientY; }, { passive: true });
+  area.addEventListener("touchend", e => {
+    const dx = e.changedTouches[0].clientX - startX;
+    const dy = e.changedTouches[0].clientY - startY;
+    if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+      if (dx < 0 && curTab < 3) goTab(curTab + 1);
+      else if (dx > 0 && curTab > 0) goTab(curTab - 1);
+    }
+  }, { passive: true });
+}
+
+function renderTopMenu() {
+  const items = MENUS[curTab] || [];
+  document.getElementById("top-menu").innerHTML = items.map(item =>
+    `<div class="menu-item" style="${item === 'Logout' ? 'color:#ef4444;border-top:1px solid #eee' : ''}" onclick="handleMenu('${item}')">${item}</div>`
+  ).join("");
+}
+
+function toggleTopMenu(e) {
   e.stopPropagation();
-  let m = document.getElementById('top-menu');
-  m.style.display = m.style.display === 'block' ? 'none' : 'block';
+  const m = document.getElementById("top-menu");
+  m.style.display = m.style.display === "block" ? "none" : "block";
 }
 
-function switchTab(t, el) {
-  ['chats', 'updates', 'communities'].forEach(x => {
-    document.getElementById('tab-' + x).style.display = x === t ? (x === 'chats' ? 'flex' : 'block') : 'none';
-  });
-  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
-  el.classList.add('active');
-  if (t === 'updates') loadStatus();
-  if (t === 'communities') renderComms();
+function closeMenus(e) {
+  const m = document.getElementById("top-menu");
+  if (m && !e.target.closest(".top-icons") && !e.target.closest("#top-menu")) m.style.display = "none";
 }
+
+async function handleMenu(action) {
+  document.getElementById("top-menu").style.display = "none";
+  if (action === "Logout") { localStorage.removeItem("wu_me"); location.reload(); }
+  else if (action === "New group") { const g = prompt("Group name:"); if (g && g.trim()) openChat("Group: " + g.trim()); }
+  else if (action === "New broadcast") { const b = prompt("Broadcast list name:"); if (b && b.trim()) openChat("Broadcast: " + b.trim()); }
+  else if (action === "New community") { createNewCommunity(); }
+  else if (action === "Read all") {
+    await db(`messages?receiver=eq.${encodeURIComponent(ME)}&seen=eq.false`, "PATCH", { seen: true });
+    loadUsers(); toast("✓✓ All messages marked read");
+  }
+  else if (action === "Starred") { goTab(0); setFilter("fav", document.querySelectorAll(".chip")[1]); }
+  else if (action === "Clear call log") { callLogs = []; localStorage.setItem("wu_calls", "[]"); renderCalls(); toast("Call log cleared"); }
+  else { toast("📌 " + action + " opened"); }
+}
+let recorder = null, audioChunks = [], isRec = false;
 
 function setFilter(f, el) {
   curFilter = f;
-  document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
-  if (el) el.classList.add('active');
+  document.querySelectorAll(".chip").forEach(c => c.classList.remove("active"));
+  if (el) el.classList.add("active");
   renderUsers();
 }
 
 function toggleFav(e, u) {
   e.stopPropagation();
   favs = favs.includes(u) ? favs.filter(x => x !== u) : favs.concat(u);
-  localStorage.setItem('favs', JSON.stringify(favs));
+  localStorage.setItem("wu_favs", JSON.stringify(favs));
   renderUsers();
 }
 
 async function loadUsers() {
   try {
-    const contacts = await sbReq(`contacts?owner=eq.${encodeURIComponent(ME)}&select=contact`);
-    const unreadMsgs = await sbReq(`messages?receiver=eq.${encodeURIComponent(ME)}&seen=eq.false&select=sender`);
-
-    const contactSet = new Set((contacts || []).map(c => c.contact));
-    const unreadMap = {};
-    (unreadMsgs || []).forEach(m => {
-      contactSet.add(m.sender);
-      unreadMap[m.sender] = (unreadMap[m.sender] || 0) + 1;
-    });
-
-    usersData = Array.from(contactSet).filter(u => u !== ME).map(u => ({ username: u, unread: unreadMap[u] || 0 }));
-    let tot = usersData.reduce((s, x) => s + x.unread, 0);
-    document.getElementById('unread-chip').innerText = tot ? `(${tot})` : '';
+    const contacts = await db(`contacts?owner=eq.${encodeURIComponent(ME)}&select=contact`);
+    const unread = await db(`messages?receiver=eq.${encodeURIComponent(ME)}&seen=eq.false&select=sender`);
+    const set = new Set((contacts || []).map(c => c.contact));
+    const uMap = {};
+    (unread || []).forEach(m => { set.add(m.sender); uMap[m.sender] = (uMap[m.sender] || 0) + 1; });
+    usersData = Array.from(set).filter(u => u !== ME).map(u => ({ username: u, unread: uMap[u] || 0 }));
+    const tot = usersData.reduce((s, x) => s + x.unread, 0);
+    document.getElementById("unread-chip").innerText = tot ? `(${tot})` : "";
     renderUsers();
   } catch (e) {}
 }
 
 function renderUsers() {
-  let q = (document.getElementById('search-inp').value || '').toLowerCase();
-  if (curFilter === 'comm') {
-    document.getElementById('user-list').innerHTML = comms.map(c => `<div class="user-item" onclick="openChat('Comm: ${c}')"><span>👥 <b>${c}</b></span></div>`).join('');
+  const q = (document.getElementById("search-inp").value || "").toLowerCase();
+  if (curFilter === "comm") {
+    document.getElementById("user-list").innerHTML = comms.map(c =>
+      `<div class="user-item" onclick="openChat('Comm: ${c}')"><div style="display:flex;align-items:center;gap:12px"><div class="avatar-circle">👥</div><b>${c}</b></div></div>`
+    ).join("");
     return;
   }
   let list = usersData.filter(x => x.username.toLowerCase().includes(q));
-  if (curFilter === 'fav') list = list.filter(x => favs.includes(x.username));
-  if (curFilter === 'unread') list = list.filter(x => x.unread > 0);
+  if (curFilter === "fav") list = list.filter(x => favs.includes(x.username));
+  if (curFilter === "unread") list = list.filter(x => x.unread > 0);
+  if (curFilter === "people") list = list.filter(x => !x.username.startsWith("Group:"));
 
-  document.getElementById('user-list').innerHTML = list.length
-    ? list.map(x => `<div class="user-item" onclick="openChat('${x.username}')"><span>👤 <b>${x.username}</b></span><div><span onclick="toggleFav(event,'${x.username}')" style="font-size:18px;margin-right:8px">${favs.includes(x.username) ? '⭐' : '☆'}</span>${x.unread ? `<span class="badge">${x.unread}</span>` : ''}</div></div>`).join('')
-    : '<p style="text-align:center;color:#777;margin-top:40px">Koi contact nahi. + daba kar chat shuru karein.</p>';
+  document.getElementById("user-list").innerHTML = list.length
+    ? list.map(x => `<div class="user-item" onclick="openChat('${x.username}')">
+        <div style="display:flex;align-items:center;gap:12px">
+          <div class="avatar-circle">${x.username[0].toUpperCase()}</div>
+          <div><b>${x.username}</b><div style="font-size:12px;color:#667781">Tap to chat</div></div>
+        </div>
+        <div>
+          <span onclick="toggleFav(event,'${x.username}')" style="font-size:18px;margin-right:8px">${favs.includes(x.username) ? "⭐" : "☆"}</span>
+          ${x.unread ? `<span class="badge">${x.unread}</span>` : ""}
+        </div>
+      </div>`).join("")
+    : '<p style="text-align:center;color:#667781;margin-top:40px">No chats yet. Tap + or 💬 to start!</p>';
 }
 
-async function startChat() {
-  let u = document.getElementById('new-u').value.trim();
+function openNewChatModal() { document.getElementById("modal-new-chat").style.display = "flex"; }
+function closeModal(id) { document.getElementById(id).style.display = "none"; }
+
+async function startNewChat() {
+  const u = document.getElementById("new-u").value.trim();
   if (!u || u === ME) return;
-  await sbReq("contacts?on_conflict=owner,contact", "POST", [{ owner: ME, contact: u }]);
-  document.getElementById('modal').style.display = 'none';
-  document.getElementById('new-u').value = '';
+  await db("contacts?on_conflict=owner,contact", "POST", [{ owner: ME, contact: u }]);
+  closeModal("modal-new-chat"); document.getElementById("new-u").value = "";
   loadUsers(); openChat(u);
 }
 
 function openChat(u) {
-  active = u; lastM = 0;
-  document.getElementById('home').style.display = 'none';
-  document.getElementById('chat-box').style.display = 'flex';
-  document.getElementById('ctitle').innerText = u;
+  OTHER = u; lastM = 0;
+  document.getElementById("home").style.display = "none";
+  document.getElementById("chat-box").style.display = "flex";
+  document.getElementById("ctitle").innerText = u;
   loadMsgs();
 }
 
-function back() {
-  active = null;
-  document.getElementById('chat-box').style.display = 'none';
-  document.getElementById('home').style.display = 'flex';
+function backHome() {
+  OTHER = "";
+  document.getElementById("chat-box").style.display = "none";
+  document.getElementById("home").style.display = "flex";
   loadUsers();
 }
 
 function renderMsgBody(x) {
-  if (x.msg_type === 'image') return `<img src="${x.file_data}" style="max-width:200px;border-radius:6px;display:block">`;
-  if (x.msg_type === 'audio') return `<audio controls src="${x.file_data}" style="max-width:210px;height:36px"></audio>`;
-  if (x.msg_type === 'file') return `<div>📄 <b>${x.file_name}</b></div><a href="${x.file_data}" download="${x.file_name}">⬇ Download</a>`;
+  if (x.msg_type === "image") return `<img src="${x.file_data}" style="max-width:210px;border-radius:8px;display:block">`;
+  if (x.msg_type === "audio") return `<audio controls src="${x.file_data}" style="max-width:210px;height:36px"></audio>`;
+  if (x.msg_type === "file") return `<div>📄 <b>${x.file_name}</b></div><a href="${x.file_data}" download="${x.file_name}">⬇ Download</a>`;
   return x.text;
 }
 
 async function loadMsgs() {
-  if (!active) return;
+  if (!OTHER) return;
   try {
     let m;
-    if (active.startsWith("Comm: ")) {
-      m = await sbReq(`messages?receiver=eq.${encodeURIComponent(active)}&order=id.asc&limit=200`);
+    if (OTHER.includes(":")) {
+      m = await db(`messages?receiver=eq.${encodeURIComponent(OTHER)}&order=id.asc&limit=200`);
     } else {
-      await sbReq(`messages?sender=eq.${encodeURIComponent(active)}&receiver=eq.${encodeURIComponent(ME)}&seen=eq.false`, "PATCH", { seen: true });
-      const u1 = encodeURIComponent(ME), u2 = encodeURIComponent(active);
-      m = await sbReq(`messages?or=(and(sender.eq.${u1},receiver.eq.${u2}),and(sender.eq.${u2},receiver.eq.${u1}))&order=id.asc&limit=200`);
+      await db(`messages?sender=eq.${encodeURIComponent(OTHER)}&receiver=eq.${encodeURIComponent(ME)}&seen=eq.false`, "PATCH", { seen: true });
+      const u1 = encodeURIComponent(ME), u2 = encodeURIComponent(OTHER);
+      m = await db(`messages?or=(and(sender.eq.${u1},receiver.eq.${u2}),and(sender.eq.${u2},receiver.eq.${u1}))&order=id.asc&limit=200`);
     }
     if (m && m.length !== lastM) {
       lastM = m.length;
-      let b = document.getElementById('messages');
-      b.innerHTML = m.map(x => `<div class="msg ${x.sender === ME ? 'me' : 'other'}">${active.startsWith("Comm: ") && x.sender !== ME ? `<div style="font-size:11px;color:#075E54;font-weight:bold">${x.sender}</div>` : ''}${renderMsgBody(x)}${x.sender === ME ? `<span class="tick ${x.seen ? 'seen' : ''}">✓✓</span>` : ''}</div>`).join('');
+      const b = document.getElementById("messages");
+      b.innerHTML = m.map(x => `<div class="msg ${x.sender === ME ? "me" : "other"}">${renderMsgBody(x)}${x.sender === ME ? `<span class="tick ${x.seen ? "seen" : ""}">✓✓</span>` : ""}</div>`).join("");
       b.scrollTop = b.scrollHeight;
     }
   } catch (e) {}
 }
 
-function toggleBtn() {
-  let h = document.getElementById('minput').value.trim().length > 0;
-  document.getElementById('mic-btn').style.display = h ? 'none' : 'flex';
-  document.getElementById('send-btn').style.display = h ? 'flex' : 'none';
+function toggleSendBtn() {
+  const h = document.getElementById("minput").value.trim().length > 0;
+  document.getElementById("mic-btn").style.display = h ? "none" : "flex";
+  document.getElementById("send-btn").style.display = h ? "flex" : "none";
 }
 
-async function send() {
-  let i = document.getElementById('minput');
-  let txt = i.value.trim();
-  if (!txt || !active) return;
-  i.value = ''; toggleBtn();
-  await sbReq("messages", "POST", [{ sender: ME, receiver: active, msg_type: 'text', text: txt }]);
-  if (!active.startsWith("Comm: ")) {
-    await sbReq("contacts?on_conflict=owner,contact", "POST", [{ owner: active, contact: ME }]);
-  }
+async function sendMsg() {
+  const i = document.getElementById("minput");
+  const txt = i.value.trim();
+  if (!txt || !OTHER) return;
+  i.value = ""; toggleSendBtn();
+  await db("messages", "POST", [{ sender: ME, receiver: OTHER, msg_type: "text", text: txt }]);
+  if (!OTHER.includes(":")) await db("contacts?on_conflict=owner,contact", "POST", [{ owner: OTHER, contact: ME }]);
   loadMsgs();
 }
+
+function sendFile(inp) {
+  const f = inp.files[0]; if (!f || !OTHER) return;
+  const r = new FileReader();
+  r.onload = async e => {
+    await db("messages", "POST", [{ sender: ME, receiver: OTHER, msg_type: f.type.startsWith("image/") ? "image" : "file", file_data: e.target.result, file_name: f.name }]);
+    inp.value = ""; loadMsgs();
+  };
+  r.readAsDataURL(f);
+}
+
+async function toggleRec() {
+  const btn = document.getElementById("mic-btn");
+  if (!isRec) {
+    try {
+      const s = await navigator.mediaDevices.getUserMedia({ audio: true });
+      recorder = new MediaRecorder(s); audioChunks = [];
+      recorder.ondataavailable = e => audioChunks.push(e.data);
+      recorder.onstop = () => {
+        const b = new Blob(audioChunks, { type: "audio/webm" });
+        const r = new FileReader();
+        r.onload = async e => { await db("messages", "POST", [{ sender: ME, receiver: OTHER, msg_type: "audio", file_data: e.target.result, file_name: "voice.webm" }]); loadMsgs(); };
+        r.readAsDataURL(b); s.getTracks().forEach(t => t.stop());
+      };
+      recorder.start(); isRec = true; btn.style.background = "#ef4444"; btn.innerText = "⏹";
+    } catch (e) { alert("Allow mic permission"); }
+  } else { recorder.stop(); isRec = false; btn.style.background = "#25D366"; btn.innerText = "🎤"; }
+}
+
+async function clearChat() {
+  if (!OTHER || !confirm("Clear chat?")) return;
+  const u1 = encodeURIComponent(ME), u2 = encodeURIComponent(OTHER);
+  await db(`messages?or=(and(sender.eq.${u1},receiver.eq.${u2}),and(sender.eq.${u2},receiver.eq.${u1}))`, "DELETE");
+  lastM = -1; loadMsgs();
+}
+// Updates (Status)
+function openTextStatusModal() { document.getElementById("modal-text-status").style.display = "flex"; }
+
+async function postTextStatus() {
+  const txt = document.getElementById("st-text-inp").value.trim();
+  if (!txt) return;
+  await db("statuses", "POST", [{ username: ME, text: txt }]);
+  document.getElementById("st-text-inp").value = "";
+  closeModal("modal-text-status"); loadStatuses(); toast("✅ Status posted!");
+}
+
+function postMediaStatus(inp) {
+  const f = inp.files[0]; if (!f) return;
+  const r = new FileReader();
+  r.onload = async e => {
+    await db("statuses", "POST", [{ username: ME, text: f.type.startsWith("video/") ? "🎥 Video Status" : "📷 Photo Status", media_data: e.target.result }]);
+    inp.value = ""; goTab(1); loadStatuses(); toast("✅ Media status posted!");
+  };
+  r.readAsDataURL(f);
+}
+
+async function loadStatuses() {
+  try { statusesData = await db("statuses?order=id.desc&limit=30") || []; renderStatuses(); } catch (e) {}
+}
+
+function renderStatuses() {
+  const q = (document.getElementById("status-search").value || "").toLowerCase();
+  const list = statusesData.filter(s => s.username.toLowerCase().includes(q) || (s.text || "").toLowerCase().includes(q));
+  document.getElementById("status-list").innerHTML = list.length
+    ? list.map(s => `<div class="user-item"><div style="display:flex;align-items:center;gap:12px">
+        <div class="status-ring"><div class="avatar-circle">${s.username[0].toUpperCase()}</div></div>
+        <div><b>${s.username}</b><div style="font-size:13px;color:#54656f">${s.text || ""}</div>
+        ${s.media_data && s.media_data.startsWith("data:image") ? `<img src="${s.media_data}" style="max-width:120px;border-radius:6px;margin-top:4px">` : ""}</div>
+      </div></div>`).join("")
+    : '<p style="padding:16px;color:#667781">No recent status updates.</p>';
+}
+
+// Communities & Calls
+function createNewCommunity() {
+  const c = prompt("Community name:");
+  if (c && c.trim()) { comms.push(c.trim()); localStorage.setItem("wu_comms", JSON.stringify(comms)); renderComms(); toast("✅ Community created!"); }
+}
+
+function renderComms() {
+  document.getElementById("comm-list").innerHTML = comms.map(c =>
+    `<div class="user-item" onclick="openChat('Comm: ${c}')"><div style="display:flex;align-items:center;gap:12px"><div class="avatar-circle" style="border-radius:12px">👥</div><b>${c}</b></div><span style="color:#25D366">Open ›</span></div>`
+  ).join("");
+}
+
+function makeCall(user, type) {
+  if (!user) return;
+  callLogs.unshift({ user, type, time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) });
+  localStorage.setItem("wu_calls", JSON.stringify(callLogs));
+  toast(`📞 ${type} calling ${user}...`);
+}
+
+function startQuickCall() {
+  const u = prompt("Enter username to call:");
+  if (u && u.trim()) { makeCall(u.trim(), "Audio"); renderCalls(); }
+}
+
+function renderCalls() {
+  document.getElementById("call-logs-list").innerHTML = callLogs.length
+    ? callLogs.map(c => `<div class="user-item" onclick="makeCall('${c.user}','${c.type}')">
+        <div style="display:flex;align-items:center;gap:12px"><div class="avatar-circle">${c.user[0].toUpperCase()}</div>
+        <div><b>${c.user}</b><div style="font-size:12px;color:#667781">↗ Outgoing • ${c.time}</div></div></div>
+        <span style="color:#25D366;font-size:18px">${c.type === "Video" ? "📹" : "📞"}</span>
+      </div>`).join("")
+    : '<p style="padding:16px;color:#667781">No recent calls.</p>';
+}
+
+if (ME) initApp();
