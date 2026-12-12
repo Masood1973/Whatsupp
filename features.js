@@ -80,14 +80,24 @@ window.handleMenu = async function(e, action) {
       if (typeof toast === 'function') toast('🗑️ Call log cleared');
       break;
 
-       case 'Settings':
+          case 'Settings':
       if (typeof openSettings === 'function') {
         openSettings();
       }
       var sPage = document.getElementById('settings-page');
       if (sPage) {
         sPage.style.setProperty('display', 'flex', 'important');
-        sPage.style.setProperty('z-index', '99999', 'important');
+        sPage.style.setProperty('position', 'fixed', 'important');
+        sPage.style.setProperty('top', '0', 'important');
+        sPage.style.setProperty('left', '0', 'important');
+        sPage.style.setProperty('right', '0', 'important');
+        sPage.style.setProperty('bottom', '0', 'important');
+        sPage.style.setProperty('width', '100vw', 'important');
+        sPage.style.setProperty('height', '100dvh', 'important');
+        sPage.style.setProperty('margin', '0', 'important');
+        sPage.style.setProperty('background', '#ffffff', 'important');
+        sPage.style.setProperty('z-index', '2147483647', 'important');
+
         var uEl = document.getElementById('set-uname');
         var dEl = document.getElementById('set-disp-name');
         var iEl = document.getElementById('set-dp-init');
@@ -96,6 +106,7 @@ window.handleMenu = async function(e, action) {
         if (iEl && window.ME) iEl.innerText = window.ME.charAt(0).toUpperCase();
       }
       break;
+
 
 // 1. Send Photo / File
 window.sendFile = function(inp) {
