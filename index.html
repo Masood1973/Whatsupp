@@ -468,8 +468,42 @@
 
     function renderUsers() {
       const q = (document.getElementById("search-inp").value || "").toLowerCase();
-      if (curFilter === "comm") { document.getElementById("user-list").innerHTML = comms.map(c => `<div class="user-item" onclick="openChat('Comm: ${c}')"><div style="display:flex;align-items:center;gap:12px"><div class="avatar-circle">👥</div><b>${c}</b></div></div>`).join(""); return; }
-      let list = usersData.filter(x => x.username.toLowerCase().includes(q));
+           if (curFilter === "comm") {
+        const chipCommHtml =
+          '<div style="display:flex;flex-direction:column;align-items:center;text-align:center;padding:42px 20px 14px;font-family:sans-serif;max-width:320px;margin:0 auto;">' +
+            '<svg width="86" height="76" viewBox="0 0 180 150" fill="none" xmlns="http://w3.org">' +
+              '<rect x="26" y="18" width="62" height="58" rx="14" fill="#D9FDD3" stroke="#111B21" stroke-width="2.5"/>' +
+              '<circle cx="48" cy="40" r="6" stroke="#111B21" stroke-width="2.2"/>' +
+              '<circle cx="62" cy="40" r="6" stroke="#111B21" stroke-width="2.2"/>' +
+              '<path d="M38 56C38 51 43 48 48 48C53 48 58 51 58 56" stroke="#111B21" stroke-width="2.2" stroke-linecap="round"/>' +
+              '<path d="M54 56C54 52 58 49 62 49C66 49 70 52 70 56" stroke="#111B21" stroke-width="2.2" stroke-linecap="round"/>' +
+              '<path d="M96 54L126 16L138 25L108 63L92 67L96 54Z" fill="#A3E635" stroke="#111B21" stroke-width="2.5" stroke-linejoin="round"/>' +
+              '<path d="M26 98C26 83 38 74 52 78C66 74 78 83 78 98C78 114 66 126 52 126C38 126 26 114 26 98Z" fill="#4ADE80" stroke="#111B21" stroke-width="2.5"/>' +
+              '<path d="M52 78C53 70 59 66 65 66" stroke="#111B21" stroke-width="2.5" stroke-linecap="round"/>' +
+              '<rect x="78" y="64" width="68" height="68" rx="14" fill="#25D366" stroke="#111B21" stroke-width="2.5"/>' +
+              '<line x1="112" y1="64" x2="112" y2="132" stroke="#111B21" stroke-width="2.5"/>' +
+              '<line x1="78" y1="98" x2="146" y2="98" stroke="#111B21" stroke-width="2.5"/>' +
+              '<line x1="88" y1="81" x2="102" y2="81" stroke="#111B21" stroke-width="2.5" stroke-linecap="round"/>' +
+              '<line x1="129" y1="74" x2="129" y2="88" stroke="#111B21" stroke-width="2.5" stroke-linecap="round"/>' +
+              '<line x1="122" y1="81" x2="136" y2="81" stroke="#111B21" stroke-width="2.5" stroke-linecap="round"/>' +
+              '<line x1="89" y1="111" x2="101" y2="111" stroke="#111B21" stroke-width="2.5" stroke-linecap="round"/>' +
+              '<line x1="89" y1="118" x2="101" y2="118" stroke="#111B21" stroke-width="2.5" stroke-linecap="round"/>' +
+              '<line x1="123" y1="109" x2="135" y2="121" stroke="#111B21" stroke-width="2.5" stroke-linecap="round"/>' +
+              '<line x1="135" y1="109" x2="123" y2="121" stroke="#111B21" stroke-width="2.5" stroke-linecap="round"/>' +
+            '</svg>' +
+            '<h3 style="margin:12px 0 6px;font-size:18px;font-weight:700;color:#111B21;">Stay connected with a community</h3>' +
+            '<p style="margin:0 0 16px;font-size:13px;line-height:1.45;color:#54656F;">' +
+              'Communities bring members together in topic-based groups, and make it easy to get admin announcements.' +
+            '</p>' +
+            '<button onclick="createNewCommunity()" style="width:100%;max-width:270px;background:#1DAA61;color:#FFFFFF;border:none;border-radius:24px;padding:10px 18px;font-size:14px;font-weight:600;cursor:pointer;">' +
+              'Start your community' +
+            '</button>' +
+          '</div>';
+        const listPart = comms.map(c => `<div class="user-item" onclick="openChat('Comm: ${c}')"><div style="display:flex;align-items:center;gap:12px"><div class="avatar-circle" style="border-radius:12px;background:#d9fdd3;color:#075E54">👥</div><b>${c}</b></div><span style="color:#1DAA61">Open ›</span></div>`).join("");
+        document.getElementById("user-list").innerHTML = chipCommHtml + listPart;
+        return;
+      }
+
       if (curFilter === "fav") list = list.filter(x => favs.includes(x.username));
       if (curFilter === "unread") list = list.filter(x => x.unread > 0);
       if (curFilter === "people") list = list.filter(x => !x.username.startsWith("Group:"));
