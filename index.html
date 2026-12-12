@@ -499,7 +499,6 @@
     z-index: 999999 !important;
   }
 </style>
-
 <script>
 // Mobile Phone Back Button / Gesture se Settings & Modals Band Karein
 (function() {
@@ -748,7 +747,6 @@ setInterval(function() {
   }, 1500);
 })();
 </script>
-<script>
 <script>
 // Instant Message Tone on Arrival (HTML5 Audio + Web Audio Fallback - No Tap Delay!)
 (function() {
@@ -1662,5 +1660,30 @@ window.addEventListener('load', function() {
   });
 })();
 </script>
+<style>
+  /* Computer Screen (>= 769px): Sirf All, Unread, Communities, People aur + dikhayein (Favorites hide) */
+  @media (min-width: 769px) {
+    /* 1. Favorites tab (2nd chip) ko hide karein */
+    #home .chips .chip:nth-child(2) {
+      display: none !important;
+    }
+
+    /* 2. Baqi 5 tabs (All, Unread, Communities, People, +) ko ek hi line mein poora fit karein */
+    #home .chips {
+      display: flex !important;
+      align-items: center !important;
+      gap: 4px !important;
+      padding: 6px 8px !important;
+      overflow: hidden !important;
+    }
+
+    #home .chips .chip {
+      padding: 5px 8px !important;
+      font-size: 12px !important;
+      white-space: nowrap !important;
+      flex-shrink: 1 !important;
+    }
+  }
+</style>
 </body>
 </html>
