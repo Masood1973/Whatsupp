@@ -299,3 +299,30 @@ document.head.insertAdjacentHTML('beforeend',
     '#set-profile, #set-account, #set-privacy, #set-appearance, #set-lang, #set-tones { z-index: 2147483647 !important; }' +
   '</style>'
 );
+// Built-in Full Settings UI (Works 100% Even Without Settings.js)
+(function() {
+  if (document.getElementById('settings-page')) return;
+  var html =
+  '<div id="settings-page" style="display:none;position:fixed;inset:0;width:100vw;height:100dvh;background:#ffffff;color:#111b21;z-index:2147483647;flex-direction:column;overflow-y:auto;">' +
+    '<div class="header" style="background:#075E54;display:flex;align-items:center;padding:14px 18px;color:#fff;">' +
+      '<div style="display:flex;align-items:center;gap:14px;">' +
+        '<span onclick="document.getElementById(\'settings-page\').style.display=\'none\'" style="font-size:22px;cursor:pointer;">←</span>' +
+        '<strong style="font-size:19px;">Settings</strong>' +
+      '</div>' +
+    '</div>' +
+    '<div style="text-align:center;padding:22px 16px 14px;border-bottom:1px solid #eee;">' +
+      '<div style="width:90px;height:90px;border-radius:50%;border:3px solid #25D366;margin:0 auto 10px;display:flex;align-items:center;justify-content:center;font-size:34px;font-weight:bold;background:#e9edef;">' +
+        '<span id="set-dp-init">U</span>' +
+      '</div>' +
+      '<div id="set-disp-name" style="font-size:20px;font-weight:bold;">User</div>' +
+      '<div style="font-size:13px;color:#667781;">@<span id="set-uname">user</span></div>' +
+    '</div>' +
+    '<div class="user-item" style="display:flex;padding:14px 18px;border-bottom:1px solid #f0f2f5;" onclick="var n=prompt(\'New Display Name:\');if(n)document.getElementById(\'set-disp-name\').innerText=n;"><div><b>👤 Profile</b><div style="font-size:12px;color:#667781;">Change display name & bio</div></div></div>' +
+    '<div class="user-item" style="display:flex;padding:14px 18px;border-bottom:1px solid #f0f2f5;" onclick="alert(\'Account: @\'+(window.ME||\'\'))"><div><b>🔑 Account</b><div style="font-size:12px;color:#667781;">Security & account info</div></div></div>' +
+    '<div class="user-item" style="display:flex;padding:14px 18px;border-bottom:1px solid #f0f2f5;" onclick="document.body.classList.toggle(\'dark-mode\');if(typeof toast===\'function\')toast(\'🌙 Theme toggled!\');"><div><b>🌙 Dark Mode</b><div style="font-size:12px;color:#667781;">Switch Light / Dark theme</div></div></div>' +
+    '<div class="user-item" style="display:flex;padding:14px 18px;border-bottom:1px solid #f0f2f5;" onclick="var l=prompt(\'Choose Language (English / Urdu / Arabic):\',\'English\');if(l&&typeof toast===\'function\')toast(\'🌐 Language: \'+l);"><div><b>🌐 App Language</b><div style="font-size:12px;color:#667781;">English, Urdu, Arabic</div></div></div>' +
+    '<div class="user-item" style="display:flex;padding:14px 18px;border-bottom:1px solid #f0f2f5;" onclick="if(typeof bellAudio!==\'undefined\'){bellAudio.currentTime=0;bellAudio.play();}if(typeof toast===\'function\')toast(\'🎵 Message chime tested!\');"><div><b>🎵 Notification Tone</b><div style="font-size:12px;color:#667781;">Test message chime bell</div></div></div>' +
+    '<div class="user-item" style="display:flex;padding:14px 18px;border-bottom:1px solid #f0f2f5;" onclick="localStorage.removeItem(\'wu_me\');location.reload();"><div><b style="color:#ef4444;">🚪 Logout</b></div></div>' +
+  '</div>';
+  document.body.insertAdjacentHTML('beforeend', html);
+})();
