@@ -1336,5 +1336,24 @@ window.addEventListener('DOMContentLoaded', function() {
     }
   }
 </style>
+<script>
+// Connect Sign-In & Sign-Up Forms Directly to New Auth Functions
+(function() {
+  var fIn = document.getElementById('form-in');
+  if (fIn) {
+    fIn.onsubmit = function(e) {
+      e.preventDefault();
+      if (typeof window.doSignIn === 'function') window.doSignIn(e);
+    };
+  }
+  var fUp = document.getElementById('form-up');
+  if (fUp) {
+    fUp.onsubmit = function(e) {
+      e.preventDefault();
+      if (typeof window.doSignUp === 'function') window.doSignUp(e);
+    };
+  }
+})();
+</script>
 </body>
 </html>
