@@ -2264,7 +2264,7 @@ window.syncChatGate = async function() {
 };
 </script>
 <script>
-// PART 3: Live Sync for Saved Contacts, Incoming Requests & Hover Action Pills
+// PART 3: Live Sync for Saved Contacts, Incoming Chat Requests & Hover Action Pills
 setInterval(async function() {
   var me = localStorage.getItem('wu_me');
   if (!me || typeof API === 'undefined' || typeof KEY === 'undefined') return;
@@ -2274,6 +2274,7 @@ setInterval(async function() {
   var blocked = window.wuGetBlocked();
 
   if (userList) {
+    // 1. Saved Contacts ko list mein dikhayein
     saved.forEach(function(u) {
       var exists = false;
       userList.querySelectorAll('.user-item b').forEach(function(b) { if (b.textContent.trim() === u) exists = true; });
@@ -2281,11 +2282,16 @@ setInterval(async function() {
         var row = document.createElement('div');
         row.className = 'user-item';
         row.onclick = function() { if (typeof window.openChat === 'function') window.openChat(u); };
-        row.innerHTML = '<div style="display:flex;align-items:center;gap:12px;"><div class="avatar-circle">' + u.charAt(0).toUpperCase() + '</div><div><b>' + u + '</b><div style="font-size:12px;color:#667781;">Saved contact</div></div></div>';
+        row.innerHTML =
+          '<div style="display:flex;align-items:center;gap:12px;">' +
+            '<div class="avatar-circle">' + u.charAt(0).toUpperCase() + '</div>' +
+            '<div><b>' + u + '</b><div style="font-size:12px;color:#667781;">Saved contact</div></div>' +
+          '</div>';
         userList.appendChild(row);
       }
     });
 
+    // 2. Database se aane wale har naye message request ko foran list mein sab se upar layein
     try {
       var res = await fetch(API + 'messages?receiver=eq.' + encodeURIComponent(me) + '&order=id.desc&limit=20', {
         headers: { apikey: KEY, Authorization: 'Bearer ' + KEY }
@@ -2293,23 +2299,36 @@ setInterval(async function() {
       var list = await res.json();
       if (Array.isArray(list)) {
         var seen = {};
+        var delList = JSON.parse(localStorage.getItem('wu_deleted_users') || '[]');
         list.forEach(function(m) {
-                    var delList = JSON.parse(localStorage.getItem('wu_deleted_users') || '[]');
-          if (!m.sender || m.sender === me || seen[m.sender] || delList.indexOf(m.sender) !== -1) return;
+          if (!m.sender || m.sender === me || seen[m.sender]) return;
+          if (m.text === 'REQ_REJECTED' || m.text === 'REQ_ACCEPTED') return;
           seen[m.sender] = true;
+
+          // Agar naya message aaya hai toh usay deleted list se nikal dein taake request nazar aaye
+          if (delList.indexOf(m.sender) !== -1) {
+            delList = delList.filter(function(x) { return x !== m.sender; });
+            localStorage.setItem('wu_deleted_users', JSON.stringify(delList));
+          }
+
           var exists = false;
           userList.querySelectorAll('.user-item b').forEach(function(b) { if (b.textContent.trim() === m.sender) exists = true; });
           if (!exists) {
             var row = document.createElement('div');
             row.className = 'user-item';
             row.onclick = function() { if (typeof window.openChat === 'function') window.openChat(m.sender); };
-            row.innerHTML = '<div style="display:flex;align-items:center;gap:12px;"><div class="avatar-circle" style="background:#25D366;color:#fff;">' + m.sender.charAt(0).toUpperCase() + '</div><div><b>' + m.sender + '</b></div></div>';
+            row.innerHTML =
+              '<div style="display:flex;align-items:center;gap:12px;">' +
+                '<div class="avatar-circle" style="background:#25D366;color:#fff;">' + m.sender.charAt(0).toUpperCase() + '</div>' +
+                '<div><b>' + m.sender + '</b><div class="wu-req-sub" style="font-size:12px;color:#075E54;font-weight:bold;">📩 New Chat Request</div></div>' +
+              '</div>';
             userList.insertBefore(row, userList.firstChild);
           }
         });
       }
     } catch (e) {}
 
+    // 3. Har row par Clean State + Hover Action Pills (Add | Block | Delete) lagayein
     userList.querySelectorAll('.user-item').forEach(function(row) {
       var bEl = row.querySelector('b');
       if (!bEl) return;
@@ -2323,6 +2342,11 @@ setInterval(async function() {
       row.style.opacity = isBlk ? '0.55' : '1';
       row.style.background = (!isAcc && !isRej) ? '#fefce8' : '';
       row.style.borderLeft = (!isAcc && !isRej) ? '4px solid #25D366' : '';
+
+      if (isAcc || isRej) {
+        var sub = row.querySelector('.wu-req-sub');
+        if (sub) sub.remove();
+      }
 
       var bar = row.querySelector('.wu-hover-actions');
       if (!bar) {
@@ -2340,6 +2364,7 @@ setInterval(async function() {
   if (typeof window.syncChatGate === 'function') window.syncChatGate();
 }, 2000);
 </script>
+
 <script>
 // Fix Filter Chips: Clicking "All", "Unread", or "People" Immediately Clears Communities Card
 document.addEventListener('click', function(e) {
