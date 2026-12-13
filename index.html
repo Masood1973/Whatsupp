@@ -3714,6 +3714,76 @@ if ('serviceWorker' in navigator) {
     authTitle.parentNode.insertBefore(aBox, authTitle);
   }
 })();
+</script><script>
+// AUTO-GENERATE 512x512 PNG "wu" ICON FOR CHROME TAB FAVICON & APP INSTALL
+(function() {
+  var c = document.createElement('canvas');
+  c.width = 512;
+  c.height = 512;
+  var ctx = c.getContext('2d');
+
+  // 1. Green Rounded Square Background (#25D366)
+  ctx.fillStyle = '#25D366';
+  ctx.beginPath();
+  ctx.roundRect(0, 0, 512, 512, 115);
+  ctx.fill();
+
+  // 2. White Chat Bubble with Right Arrow Tail
+  ctx.fillStyle = '#ffffff';
+  ctx.beginPath();
+  ctx.arc(256, 245, 145, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.beginPath();
+  ctx.moveTo(350, 340);
+  ctx.lineTo(410, 395);
+  ctx.lineTo(315, 375);
+  ctx.closePath();
+  ctx.fill();
+
+  // 3. Bold Green "wu" Text Inside Bubble
+  ctx.fillStyle = '#25D366';
+  ctx.font = '900 120px Arial, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText('wu', 256, 252);
+
+  var pngUrl = c.toDataURL('image/png');
+
+  // Set Browser Tab Favicon & Apple Touch Icon
+  document.querySelectorAll('link[rel*="icon"]').forEach(function(el) { el.remove(); });
+  var link = document.createElement('link');
+  link.rel = 'icon';
+  link.type = 'image/png';
+  link.href = pngUrl;
+  document.head.appendChild(link);
+
+  var apple = document.createElement('link');
+  apple.rel = 'apple-touch-icon';
+  apple.href = pngUrl;
+  document.head.appendChild(apple);
+
+  // Update Dynamic Manifest with Real 512x512 PNG Icon for Chrome/Android Install
+  var manifestObj = {
+    name: 'Whatsup Messenger',
+    short_name: 'Whatsup',
+    description: 'Private encrypted messaging and calls app',
+    start_url: location.origin + '/',
+    display: 'standalone',
+    background_color: '#075E54',
+    theme_color: '#075E54',
+    icons: [
+      { src: pngUrl, sizes: '192x192', type: 'image/png', purpose: 'any' },
+      { src: pngUrl, sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
+    ]
+  };
+  var mBlob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
+  var mOld = document.querySelector('link[rel="manifest"]');
+  if (mOld) mOld.remove();
+  var mLink = document.createElement('link');
+  mLink.rel = 'manifest';
+  mLink.href = URL.createObjectURL(mBlob);
+  document.head.appendChild(mLink);
+})();
 </script>
 </body>
 </html>
