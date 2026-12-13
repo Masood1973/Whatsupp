@@ -2434,12 +2434,35 @@ document.addEventListener('click', function(e) {
 
     document.getElementById('pop-close-x').onclick = function() { pop.remove(); };
 
+        function forceOpenUserChat(targetUser) {
+      window.OTHER = targetUser;
+      if (typeof OTHER !== 'undefined') OTHER = targetUser;
+
+      var cname = document.getElementById('cname');
+      var cavatar = document.getElementById('cavatar');
+      if (cname) cname.innerText = targetUser;
+      if (cavatar) cavatar.innerText = targetUser.charAt(0).toUpperCase();
+
+      var chatBox = document.getElementById('chat-box');
+      if (chatBox) {
+        if (window.innerWidth <= 768) chatBox.classList.add('mobile-open');
+        chatBox.style.setProperty('display', 'flex', 'important');
+      }
+
+      if (typeof window.openChat === 'function') {
+        try { window.openChat(targetUser); } catch (e) {}
+      }
+      if (typeof window.syncChatGate === 'function') {
+        setTimeout(window.syncChatGate, 80);
+      }
+    }
+
     var accBtn = document.getElementById('pop-acc-btn');
     if (accBtn) {
       accBtn.onclick = async function() {
         pop.remove();
         if (typeof window.acceptChatReq === 'function') await window.acceptChatReq(sender);
-        if (typeof window.openChat === 'function') window.openChat(sender);
+        forceOpenUserChat(sender);
       };
     }
 
@@ -2455,9 +2478,10 @@ document.addEventListener('click', function(e) {
     if (openBtn) {
       openBtn.onclick = function() {
         pop.remove();
-        if (typeof window.openChat === 'function') window.openChat(sender);
+        forceOpenUserChat(sender);
       };
     }
+
 
     setTimeout(function() { if (pop.parentNode) pop.remove(); }, 8000);
   }
