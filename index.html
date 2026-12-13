@@ -1619,6 +1619,42 @@ window.sendMsg = async function() {
   }
 };
 </script>
+<script>
+// Direct Self-Contained "New Chat" Modal Handler (Works Even If External Scripts Fail)
+window.startNewChat = function() {
+  var inp = document.getElementById('new-chat-u');
+  var u = inp ? inp.value.trim() : '';
+  if (!u) return alert('⚠️ Pehle User ID likhein!');
 
+  inp.value = '';
+  var modal = document.getElementById('modal-new-chat');
+  if (modal) modal.style.display = 'none';
+
+  // Open Chat Window Directly
+  window.OTHER = u;
+  if (typeof OTHER !== 'undefined') OTHER = u;
+
+  var cname = document.getElementById('cname');
+  var cavatar = document.getElementById('cavatar');
+  if (cname) cname.innerText = u;
+  if (cavatar) cavatar.innerText = u.charAt(0).toUpperCase();
+
+  var chatBox = document.getElementById('chat-box');
+  if (chatBox) chatBox.style.display = 'flex';
+
+  if (typeof openChat === 'function') {
+    try { openChat(u); } catch (e) {}
+  }
+};
+
+// Direct Click Listener on "New Chat" Green Button
+document.addEventListener('click', function(e) {
+  var btn = e.target.closest('#modal-new-chat button');
+  if (!btn || (btn.textContent || '').trim() !== 'Chat') return;
+  e.preventDefault();
+  e.stopPropagation();
+  window.startNewChat();
+}, true);
+</script>
 </body>
 </html>
