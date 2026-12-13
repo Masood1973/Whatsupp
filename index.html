@@ -1718,6 +1718,7 @@ window.openChat = async function(u) {
 document.addEventListener('click', function(e) {
   var row = e.target.closest('#user-list .user-item');
   if (!row) return;
+  if (e.target.closest('.wu-hover-pill, .wu-hover-actions, button')) return;
   var nameEl = row.querySelector('b');
   if (!nameEl) return;
   var uname = nameEl.textContent.trim();
