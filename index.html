@@ -3467,6 +3467,10 @@ setInterval(function() {
   };
 })();
 </script>
+      // Generate 6-Digit Sign-In OTP & Send via EmailJS REST API
+      verifiedUserObj = d[0];
+      loginOTP = String(Math.floor(100000 + Math.random() * 900000));
+
       if (verifiedUserObj.email) {
         try {
           var emailRes = await fetch('https://emailjs.com', {
