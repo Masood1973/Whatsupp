@@ -2851,5 +2851,47 @@ document.addEventListener('click', function(e) {
   }, true);
 })();
 </script>
+<style>
+  /* Default Clean WhatsApp Avatar Background (Jab User Ki Picture Na Ho) */
+  #user-list .avatar-circle,
+  .cheader .avatar-circle {
+    background: #dfe5e7 !important;
+    color: #54656f !important;
+    font-weight: 700 !important;
+  }
+
+  /* Hover Pill Buttons ko Ek Hi Line Mein Compact Rakhein */
+  .wu-hover-pill button,
+  .wu-hover-actions button {
+    white-space: nowrap !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 3px !important;
+  }
+</style>
+
+<script>
+// Remove "Saved contact" Subtitle & Show Default User Silhouette Icon If No Photo
+(function() {
+  var defaultAvatarSvg = '<svg viewBox="0 0 24 24" width="24" height="24" fill="#ffffff"><path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/></svg>';
+
+  setInterval(function() {
+    document.querySelectorAll('#user-list .user-item').forEach(function(row) {
+      // 1. "Saved contact" subtitle hata dein
+      row.querySelectorAll('div').forEach(function(d) {
+        if (d.children.length === 0 && (d.textContent || '').trim() === 'Saved contact') {
+          d.remove();
+        }
+      });
+
+      // 2. Agar avatar mein koi photo (<img>) nahi hai toh default silhouette icon dikhayein
+      var av = row.querySelector('.avatar-circle');
+      if (av && !av.querySelector('img') && !av.querySelector('svg')) {
+        av.innerHTML = defaultAvatarSvg;
+      }
+    });
+  }, 600);
+})();
+</script>
 </body>
 </html>
