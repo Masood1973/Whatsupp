@@ -2,17 +2,27 @@
   "id": "/",
   "name": "Whatsup Messenger",
   "short_name": "Whatsup",
-  "description": "Private, encrypted messaging, audio/video calls, and communities app.",
+  "description": "Fast, private, end-to-end encrypted messaging, audio/video calls, and communities app.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
+  "orientation": "portrait",
   "background_color": "#075E54",
   "theme_color": "#075E54",
+  "lang": "en",
+  "dir": "ltr",
+  "categories": ["social", "communication"],
   "icons": [
     {
-      "src": "/logo.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
+      "src": "/logo.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/logo.png",
+      "sizes": "512x512",
+      "type": "image/png",
       "purpose": "any maskable"
     }
   ]
