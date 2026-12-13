@@ -3038,5 +3038,125 @@ document.addEventListener('click', function(e) {
   };
 })();
 </script>
+<script>
+// MOBILE NUMBER CHAT & CONTACT SUPPORT (Same Flow as User ID, Displays +CountryCode Number on Screen)
+(function() {
+  var phoneToUserMap = JSON.parse(localStorage.getItem('wu_phone_to_user') || '{}');
+  var userToPhoneMap = JSON.parse(localStorage.getItem('wu_user_to_phone') || '{}');
+
+  function isPhoneFormat(str) {
+    return /^\+[1-9][0-9]{7,14}$/.test((str || '').replace(/[\s\-()]/g, ''));
+  }
+
+  function cleanPhone(str) {
+    return (str || '').replace(/[\s\-()]/g, '');
+  }
+
+  // Update New Chat Modal Input Placeholder
+  setInterval(function() {
+    var modalInp = document.querySelector('#modal-new-chat input');
+    if (modalInp && modalInp.placeholder.indexOf('+CountryCode') === -1) {
+      modalInp.placeholder = 'Enter User ID or +CountryCode Mobile (e.g. +97433001122)';
+    }
+
+    // Keep Display Name as Mobile Number (+974...) on Chat List & Header if added via Mobile
+    document.querySelectorAll('#user-list .user-item b').forEach(function(b) {
+      var val = b.textContent.trim();
+      if (userToPhoneMap[val]) {
+        b.setAttribute('data-real-user', val);
+        b.textContent = userToPhoneMap[val];
+      }
+    });
+
+    var cname = document.getElementById('cname');
+    var activeOther = window.OTHER || (typeof OTHER !== 'undefined' ? OTHER : '');
+    if (cname && activeOther && userToPhoneMap[activeOther]) {
+      cname.innerText = userToPhoneMap[activeOther];
+    }
+  }, 700);
+
+  // Resolve +CountryCode Mobile Number to Registered Username in Supabase
+  async function resolvePhoneToUsername(inputStr) {
+    var clean = cleanPhone(inputStr);
+    if (!isPhoneFormat(clean)) return { ok: true, username: inputStr.trim(), displayPhone: '' };
+
+    if (phoneToUserMap[clean]) {
+      return { ok: true, username: phoneToUserMap[clean], displayPhone: clean };
+    }
+
+    var apiUrl = typeof API !== 'undefined' ? API : '';
+    var apiKey = typeof KEY !== 'undefined' ? KEY : '';
+    if (!apiUrl || !apiKey) return { ok: false, msg: 'Database connection missing!' };
+
+    try {
+      var res = await fetch(apiUrl + 'users_v2?select=username,phone', {
+        headers: { apikey: apiKey, Authorization: 'Bearer ' + apiKey }
+      });
+      var list = await res.json();
+      if (Array.isArray(list)) {
+        var found = list.find(function(u) {
+          return cleanPhone(u.phone) === clean;
+        });
+        if (found && found.username) {
+          phoneToUserMap[clean] = found.username;
+          userToPhoneMap[found.username] = clean;
+          localStorage.setItem('wu_phone_to_user', JSON.stringify(phoneToUserMap));
+          localStorage.setItem('wu_user_to_phone', JSON.stringify(userToPhoneMap));
+          return { ok: true, username: found.username, displayPhone: clean };
+        }
+      }
+      return { ok: false, msg: '❌ Yeh Mobile Number (' + clean + ') Whatsup par registered nahi hai!' };
+    } catch (e) {
+      return { ok: false, msg: 'Error: ' + e.message };
+    }
+  }
+
+  // Hook 1: "+ New Chat" Modal -> Green "Chat" Button with Mobile Number
+  var prevStartNewChat = window.startNewChat;
+  window.startNewChat = async function() {
+    var inp = document.querySelector('#modal-new-chat input');
+    var raw = inp ? inp.value.trim() : '';
+    if (!raw) return alert('⚠️ Pehle User ID ya +CountryCode Mobile Number likhein!');
+
+    if (/^[0-9]{7,15}$/.test(cleanPhone(raw))) {
+      return alert('⚠️ Mobile number ke saath Country Code (+974, +92, +91...) lagana zaroori hai!');
+    }
+
+    var resolved = await resolvePhoneToUsername(raw);
+    if (!resolved.ok) return alert(resolved.msg);
+
+    inp.value = resolved.username;
+    if (typeof prevStartNewChat === 'function') prevStartNewChat();
+
+    if (resolved.displayPhone) {
+      var cname = document.getElementById('cname');
+      if (cname) cname.innerText = resolved.displayPhone;
+    }
+  };
+
+  // Hook 2: "+ Save Contact" Button with Mobile Number
+  var prevSavePerm = window.saveUserPermanent;
+  window.saveUserPermanent = async function(targetInput) {
+    var raw = (targetInput || '').trim();
+    if (/^[0-9]{7,15}$/.test(cleanPhone(raw))) {
+      alert('⚠️ Mobile number ke saath Country Code (+974, +92, +91...) lagana zaroori hai!');
+      return;
+    }
+
+    var resolved = await resolvePhoneToUsername(raw);
+    if (!resolved.ok) {
+      alert(resolved.msg);
+      return;
+    }
+
+    if (typeof prevSavePerm === 'function') {
+      await prevSavePerm(resolved.username);
+    }
+    if (typeof window.renderSavedContactsNow === 'function') {
+      window.renderSavedContactsNow();
+    }
+  };
+})();
+</script>
 </body>
 </html>
