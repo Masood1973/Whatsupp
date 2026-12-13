@@ -316,8 +316,8 @@
   </div>
   <script>
     PID = "ifkmvaeswrvefdlyvgdf";
-    const KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imlma212YWVzd3J2ZWZkbHl2Z2RmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY3ODc1MTEsImV4cCI6MjExMjM2MzUxMX0.qpGS9el7Um99NUjRkodPWAq8d-ucymmJOlZx01mRYyc";
-    const API = "https://" + PID + String.fromCharCode(46) + "supabase.co/rest/v1/";
+    KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imlma212YWVzd3J2ZWZkbHl2Z2RmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY3ODc1MTEsImV4cCI6MjExMjM2MzUxMX0.qpGS9el7Um99NUjRkodPWAq8d-ucymmJOlZx01mRYyc";
+    API = "https://" + PID + String.fromCharCode(46) + "supabase.co/rest/v1/";
 
     let ME = localStorage.getItem("wu_me") || "";
     let OTHER = "", curTab = 0, curFilter = "all", lastM = 0;
@@ -623,7 +623,6 @@
   </script>
 
   <script src="script.js"></script>
-  <script src="Settings.js"></script>
   <script src="features.js"></script>
   <script src="tab.js"></script>
   <script src="themes-lang.js"></script>
@@ -863,7 +862,7 @@ window.addEventListener('DOMContentLoaded', function() {
     }
   </script>
 <script>
-// Green Screen + Yellow Fingerprint + 4-Digit PIN Biometric App Lock (100% Clean)
+// Green Screen + Yellow Fingerprint + 4-Digit PIN Biometric App Lock (Verified)
 (function() {
   function showYellowBioLock() {
     if (localStorage.getItem('wu_bio_lock') !== 'on' || !localStorage.getItem('wu_me')) return;
@@ -928,7 +927,7 @@ window.addEventListener('DOMContentLoaded', function() {
         if (typeof toast === 'function') toast('👆 Fingerprint verify nahi hua — PIN likhein');
       }
     }
- 
+
     document.getElementById('yellow-finger-btn').onclick = tryFingerprint;
 
     function checkPin() {
@@ -968,6 +967,7 @@ window.addEventListener('DOMContentLoaded', function() {
   showYellowBioLock();
 })();
 </script>
+
 <script>
 // Calls Tab Par Top Header Mein Camera (📷) Hata Kar Search (🔍) Lagayein
 (function() {
