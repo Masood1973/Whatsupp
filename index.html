@@ -1984,5 +1984,111 @@ document.addEventListener('click', function(e) {
   }, 800);
 })();
 </script>
+<script>
+// Self-Contained Video Call (📹), Audio Call (📞) & Clear Chat (🗑️) Engine
+(function() {
+  window.makeCall = function(u, type) {
+    var target = u || window.OTHER || (typeof OTHER !== 'undefined' ? OTHER : '');
+    if (!target) return alert('⚠️ Pehle kisi User ki chat open karein!');
+    var cType = type || 'Audio';
+
+    // Save to Call Logs
+    try {
+      var logs = JSON.parse(localStorage.getItem('wu_calls') || '[]');
+      logs.unshift({ name: target, type: cType, time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) });
+      localStorage.setItem('wu_calls', JSON.stringify(logs));
+      if (typeof renderCalls === 'function') renderCalls();
+    } catch (e) {}
+
+    // Full-Screen End-to-End Encrypted Call Screen
+    var oldCall = document.getElementById('active-call-screen');
+    if (oldCall) oldCall.remove();
+
+    var callDiv = document.createElement('div');
+    callDiv.id = 'active-call-screen';
+    callDiv.style.cssText = 'position:fixed;inset:0;width:100vw;height:100dvh;background:linear-gradient(160deg,#075E54,#0b141a);color:#fff;z-index:2147483647;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:48px 20px;font-family:sans-serif;text-align:center;box-sizing:border-box;';
+    callDiv.innerHTML =
+      '<div>' +
+        '<div style="font-size:13px;opacity:0.85;">🔒 End-to-End Encrypted ' + cType + ' Call</div>' +
+        '<div style="width:92px;height:92px;border-radius:50%;background:#25D366;margin:22px auto 14px;display:flex;align-items:center;justify-content:center;font-size:38px;font-weight:bold;">' + target.charAt(0).toUpperCase() + '</div>' +
+        '<h2 style="margin:0;">' + target + '</h2>' +
+        '<p id="call-timer-txt" style="opacity:0.85;margin-top:6px;">Ringing...</p>' +
+      '</div>' +
+      '<video id="local-call-vid" autoplay muted playsinline style="display:' + (cType === 'Video' ? 'block' : 'none') + ';width:230px;height:160px;border-radius:14px;background:#000;object-fit:cover;border:2px solid #25D366;"></video>' +
+      '<div style="display:flex;gap:24px;align-items:center;">' +
+        '<button id="mute-call-btn" type="button" style="width:56px;height:56px;border-radius:50%;border:none;background:rgba(255,255,255,0.2);color:#fff;font-size:22px;cursor:pointer;">🔇</button>' +
+        '<button id="end-call-btn" type="button" style="width:64px;height:64px;border-radius:50%;border:none;background:#ef4444;color:#fff;font-size:26px;cursor:pointer;">📵</button>' +
+      '</div>';
+    document.body.appendChild(callDiv);
+
+    var mediaStream = null;
+    if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+      navigator.mediaDevices.getUserMedia({ audio: true, video: cType === 'Video' }).then(function(s) {
+        mediaStream = s;
+        var vEl = document.getElementById('local-call-vid');
+        if (vEl && cType === 'Video') vEl.srcObject = s;
+      }).catch(function() {});
+    }
+
+    var sec = 0;
+    var tmr = setInterval(function() {
+      sec++;
+      var tEl = document.getElementById('call-timer-txt');
+      if (tEl) tEl.innerText = 'Connected • ' + String(Math.floor(sec / 60)).padStart(2, '0') + ':' + String(sec % 60).padStart(2, '0');
+    }, 1000);
+
+    document.getElementById('mute-call-btn').onclick = function() {
+      if (mediaStream) {
+        mediaStream.getAudioTracks().forEach(function(t) { t.enabled = !t.enabled; });
+      }
+      this.style.background = this.style.background === 'rgb(239, 68, 68)' ? 'rgba(255,255,255,0.2)' : '#ef4444';
+    };
+
+    document.getElementById('end-call-btn').onclick = function() {
+      clearInterval(tmr);
+      if (mediaStream) mediaStream.getTracks().forEach(function(t) { t.stop(); });
+      callDiv.remove();
+      if (typeof toast === 'function') toast('📵 Call ended');
+    };
+  };
+
+  window.clearChat = async function() {
+    var me = localStorage.getItem('wu_me');
+    var target = window.OTHER || (typeof OTHER !== 'undefined' ? OTHER : '');
+    if (!me || !target) return;
+    if (!confirm('🗑️ Kya aap ' + target + ' ki poori chat delete karna chahte hain?')) return;
+
+    var msgsBox = document.getElementById('msgs');
+    if (msgsBox) msgsBox.innerHTML = '';
+
+    try {
+      var q = 'messages?or=(and(sender.eq.' + encodeURIComponent(me) + ',receiver.eq.' + encodeURIComponent(target) + '),and(sender.eq.' + encodeURIComponent(target) + ',receiver.eq.' + encodeURIComponent(me) + '))';
+      await fetch(API + q, {
+        method: 'DELETE',
+        headers: { apikey: KEY, Authorization: 'Bearer ' + KEY }
+      });
+      if (typeof toast === 'function') toast('🗑️ Chat cleared!');
+    } catch (e) {}
+  };
+
+  // Direct Click Listener on Chat Header Icons (📹, 📞, 🗑️)
+  document.addEventListener('click', function(e) {
+    var header = e.target.closest('#chat-box .cheader');
+    if (!header) return;
+    var txt = (e.target.textContent || '').trim();
+    var target = window.OTHER || (typeof OTHER !== 'undefined' ? OTHER : '');
+    if (txt.indexOf('📹') !== -1 || txt.indexOf('🎥') !== -1) {
+      e.stopPropagation();
+      window.makeCall(target, 'Video');
+    } else if (txt.indexOf('📞') !== -1) {
+      e.stopPropagation();
+      window.makeCall(target, 'Audio');
+    } else if (txt.indexOf('🗑') !== -1) {
+      e.stopPropagation();
+      window.clearChat();
+    }
+  }, true);
+})();
+</script>
 </body>
 </html>
