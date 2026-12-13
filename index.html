@@ -1270,5 +1270,15 @@ window.addEventListener('DOMContentLoaded', function() {
     }
   }
 </style>
+<script>
+// Force Instant Desktop Sign-In & Hide Auth Overlay
+document.addEventListener('submit', function(e) {
+  if (e.target && e.target.id === 'form-in') {
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    if (typeof window.doSignIn === 'function') window.doSignIn(e);
+  }
+}, true);
+</script>
 </body>
 </html>
