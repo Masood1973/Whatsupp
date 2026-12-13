@@ -401,17 +401,30 @@
         ME = u; localStorage.setItem("wu_me", ME); initApp();
       } catch (err) { msgBox("Error: " + err.message); }
     }
+async function doSignIn(e) {
+  if (e) e.preventDefault();
+  var rawId = (document.getElementById("in-u").value || "").trim();
+  var rawPass = (document.getElementById("in-p").value || "").trim();
+  if (!rawId || !rawPass) return msgBox("⚠️ User ID/Mobile/Email aur Password dono likhein!");
+  msgBox("Signing in...", false);
+  try {
+    var idVal = encodeURIComponent(rawId);
+    var pVal = encodeURIComponent(rawPass);
+    var res = await fetch(API + "users_v2?or=(username.eq." + idVal + ",phone.eq." + idVal + ",email.eq." + idVal + ")&password=eq." + pVal + "&select=*", {
+      headers: { apikey: KEY, Authorization: "Bearer " + KEY }
+    });
+    var d = await res.json();
+    if (!d || !d.length) return msgBox("❌ Ghalat User ID/Mobile/Email ya Password!");
+    ME = d.at(0).username;
+    localStorage.setItem("wu_me", ME);
+    document.getElementById("auth-screen").style.setProperty("display", "none", "important");
+    initApp();
+  } catch (err) {
+    msgBox("Error: " + err.message);
+  }
+}
 
-    async function doSignIn(e) {
-      e.preventDefault(); msgBox("Signing in...", false);
-      try {
-        const u = encodeURIComponent(document.getElementById("in-u").value.trim());
-        const p = encodeURIComponent(document.getElementById("in-p").value.trim());
-        const d = await db(`users_v2?or=(username.eq.${u},phone.eq.${u})&password=eq.${p}&select=*`);
-        if (!d || !d.length) return msgBox("Ghalat username ya password!");
-        ME = d.at(0).username; localStorage.setItem("wu_me", ME); initApp();
-      } catch (err) { msgBox("Error: " + err.message); }
-    }
+    
 
     function initApp() {
       document.getElementById("auth-screen").style.display = "none";
