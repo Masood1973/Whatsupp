@@ -3467,5 +3467,29 @@ setInterval(function() {
   };
 })();
 </script>
+      if (verifiedUserObj.email) {
+        try {
+          var emailRes = await fetch('https://emailjs.com', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              service_id: 'service_8v9x551',
+              template_id: 'template_5g4xqcv',
+              user_id: 'MrUsHj9Dh_bLHYgc6',
+              template_params: {
+                to_email: verifiedUserObj.email,
+                to_name: verifiedUserObj.name || verifiedUserObj.username,
+                otp: loginOTP
+              }
+            })
+          });
+          if (!emailRes.ok) {
+            var errTxt = await emailRes.text();
+            alert('❌ EmailJS Error: ' + errTxt);
+          }
+        } catch (err) {
+          alert('❌ Network Error: ' + err.message);
+        }
+      }
 </body>
 </html>
