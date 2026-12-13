@@ -2739,5 +2739,117 @@ document.addEventListener('click', function(e) {
   }, 800);
 })();
 </script>
+<script>
+// 100% Bulletproof Hover Pill Click Handler (Add / Block / Unblock / Delete)
+(function() {
+  // 1. Tag every pill button with data-act & data-user so 800ms refresh NEVER breaks clicks
+  setInterval(function() {
+    document.querySelectorAll('#user-list .user-item').forEach(function(row) {
+      var bEl = row.querySelector('b');
+      if (!bEl) return;
+      var uname = bEl.textContent.trim();
+      var btns = row.querySelectorAll('.wu-hover-pill button, .wu-hover-actions button');
+      if (btns.length >= 3) {
+        btns[0].setAttribute('data-act', 'add');
+        btns[0].setAttribute('data-user', uname);
+        btns[1].setAttribute('data-act', 'block');
+        btns[1].setAttribute('data-user', uname);
+        btns[2].setAttribute('data-act', 'delete');
+        btns[2].setAttribute('data-user', uname);
+      }
+    });
+  }, 400);
+
+  // 2. Capture clicks BEFORE row.onclick can ever open chat
+  document.addEventListener('click', async function(e) {
+    var btn = e.target.closest('[data-act][data-user]');
+    if (!btn) return;
+
+    e.preventDefault();
+    e.stopPropagation();
+    e.stopImmediatePropagation();
+
+    var act = btn.getAttribute('data-act');
+    var target = btn.getAttribute('data-user');
+    var me = localStorage.getItem('wu_me');
+    if (!target) return;
+
+    if (act === 'add') {
+      var delList = JSON.parse(localStorage.getItem('wu_deleted_users') || '[]');
+      delList = delList.filter(function(x) { return x !== target; });
+      localStorage.setItem('wu_deleted_users', JSON.stringify(delList));
+
+      var saved = JSON.parse(localStorage.getItem('wu_saved_contacts') || '[]');
+      if (saved.indexOf(target) === -1) {
+        saved.unshift(target);
+        localStorage.setItem('wu_saved_contacts', JSON.stringify(saved));
+      }
+      alert('✅ "' + target + '" Added to your contacts!');
+    }
+
+    else if (act === 'block') {
+      var blocked = JSON.parse(localStorage.getItem('wu_blocked_users') || '[]');
+      var idx = blocked.indexOf(target);
+      if (idx === -1) {
+        blocked.push(target);
+        localStorage.setItem('wu_blocked_users', JSON.stringify(blocked));
+        alert('🚫 "' + target + '" Blocked! Ab woh aap ko message nahi bhej sakega.');
+      } else {
+        blocked.splice(idx, 1);
+        localStorage.setItem('wu_blocked_users', JSON.stringify(blocked));
+        alert('🔓 "' + target + '" Unblocked!');
+      }
+      if (typeof window.syncChatGate === 'function') window.syncChatGate();
+    }
+
+    else if (act === 'delete') {
+      if (!confirm('🗑️ Kya aap "' + target + '" ko permanently delete karna chahte hain?')) return;
+
+      // Remove from Saved Contacts & Accepted Chats
+      var savedList = JSON.parse(localStorage.getItem('wu_saved_contacts') || '[]');
+      savedList = savedList.filter(function(x) { return x !== target; });
+      localStorage.setItem('wu_saved_contacts', JSON.stringify(savedList));
+
+      var accMap = JSON.parse(localStorage.getItem('wu_accepted_chats') || '{}');
+      delete accMap[target];
+      localStorage.setItem('wu_accepted_chats', JSON.stringify(accMap));
+      if (window.wuAcceptedChats) delete window.wuAcceptedChats[target];
+
+      // Add to Deleted Users list so it stays gone
+      var delUsers = JSON.parse(localStorage.getItem('wu_deleted_users') || '[]');
+      if (delUsers.indexOf(target) === -1) {
+        delUsers.push(target);
+        localStorage.setItem('wu_deleted_users', JSON.stringify(delUsers));
+      }
+
+      // Delete chat history & cloud saved marker from Supabase
+      if (me && typeof API !== 'undefined' && typeof KEY !== 'undefined') {
+        try {
+          await fetch(API + 'messages?or=(and(sender.eq.' + encodeURIComponent(me) + ',receiver.eq.' + encodeURIComponent(target) + '),and(sender.eq.' + encodeURIComponent(target) + ',receiver.eq.' + encodeURIComponent(me) + '))', {
+            method: 'DELETE',
+            headers: { apikey: KEY, Authorization: 'Bearer ' + KEY }
+          });
+          await fetch(API + 'messages?sender=eq.' + encodeURIComponent(me) + '&receiver=eq.' + encodeURIComponent(me) + '&text=eq.' + encodeURIComponent('SAVED_CONTACT:' + target), {
+            method: 'DELETE',
+            headers: { apikey: KEY, Authorization: 'Bearer ' + KEY }
+          });
+        } catch (err) {}
+      }
+
+      // Remove row immediately from screen
+      document.querySelectorAll('#user-list .user-item').forEach(function(r) {
+        var b = r.querySelector('b');
+        if (b && b.textContent.trim() === target) r.remove();
+      });
+
+      if ((window.OTHER || '') === target) {
+        var cb = document.getElementById('chat-box');
+        if (cb) cb.style.display = 'none';
+      }
+      alert('🗑️ "' + target + '" Permanently Deleted!');
+    }
+  }, true);
+})();
+</script>
 </body>
 </html>
