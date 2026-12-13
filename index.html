@@ -2382,5 +2382,132 @@ document.addEventListener('click', function(e) {
   }
 }, true);
 </script>
+<script>
+// INSTANT INCOMING MESSAGE & CHAT REQUEST POPUP ENGINE (100% Independent)
+(function() {
+  var lastSeenId = Number(localStorage.getItem('wu_last_seen_msg_id') || '0');
+
+  function ringBell() {
+    try {
+      var ctx = new (window.AudioContext || window.webkitAudioContext)();
+      var osc = ctx.createOscillator();
+      var g = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(920, ctx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(1380, ctx.currentTime + 0.15);
+      g.gain.setValueAtTime(0.22, ctx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.28);
+      osc.connect(g);
+      g.connect(ctx.destination);
+      osc.start();
+      osc.stop(ctx.currentTime + 0.3);
+    } catch (e) {}
+    if (navigator.vibrate) navigator.vibrate([150, 80, 150]);
+  }
+
+  function showInstantRequestPopup(sender, text, isNewReq) {
+    var old = document.getElementById('wu-instant-popup');
+    if (old) old.remove();
+
+    var pop = document.createElement('div');
+    pop.id = 'wu-instant-popup';
+    pop.style.cssText = 'position:fixed;top:14px;left:12px;right:12px;max-width:390px;margin:0 auto;background:#075E54;color:#fff;padding:12px 14px;border-radius:16px;box-shadow:0 10px 28px rgba(0,0,0,0.35);z-index:2147483647;font-family:sans-serif;border:1px solid #25D366;';
+
+    var actionBtns = isNewReq
+      ? '<div style="display:flex;gap:8px;margin-top:10px;">' +
+          '<button type="button" id="pop-acc-btn" style="flex:1;background:#25D366;color:#fff;border:none;padding:7px 10px;border-radius:12px;font-weight:bold;font-size:12px;cursor:pointer;">✓ Accept & Open</button>' +
+          '<button type="button" id="pop-rej-btn" style="flex:1;background:#ef4444;color:#fff;border:none;padding:7px 10px;border-radius:12px;font-weight:bold;font-size:12px;cursor:pointer;">✕ Reject</button>' +
+        '</div>'
+      : '<div style="margin-top:8px;text-align:right;">' +
+          '<button type="button" id="pop-open-btn" style="background:#25D366;color:#fff;border:none;padding:5px 14px;border-radius:12px;font-weight:bold;font-size:12px;cursor:pointer;">Open Chat ›</button>' +
+        '</div>';
+
+    pop.innerHTML =
+      '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">' +
+        '<div style="font-size:13px;font-weight:bold;color:#4ade80;">' + (isNewReq ? '📩 New Chat Request: ' : '💬 Message from ') + sender + '</div>' +
+        '<span id="pop-close-x" style="cursor:pointer;font-size:16px;opacity:0.8;padding:0 4px;">✕</span>' +
+      '</div>' +
+      '<div style="font-size:13px;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:0.95;">' + (text || 'New message') + '</div>' +
+      actionBtns;
+
+    document.body.appendChild(pop);
+
+    document.getElementById('pop-close-x').onclick = function() { pop.remove(); };
+
+    var accBtn = document.getElementById('pop-acc-btn');
+    if (accBtn) {
+      accBtn.onclick = async function() {
+        pop.remove();
+        if (typeof window.acceptChatReq === 'function') await window.acceptChatReq(sender);
+        if (typeof window.openChat === 'function') window.openChat(sender);
+      };
+    }
+
+    var rejBtn = document.getElementById('pop-rej-btn');
+    if (rejBtn) {
+      rejBtn.onclick = async function() {
+        pop.remove();
+        if (typeof window.rejectChatReq === 'function') await window.rejectChatReq(sender);
+      };
+    }
+
+    var openBtn = document.getElementById('pop-open-btn');
+    if (openBtn) {
+      openBtn.onclick = function() {
+        pop.remove();
+        if (typeof window.openChat === 'function') window.openChat(sender);
+      };
+    }
+
+    setTimeout(function() { if (pop.parentNode) pop.remove(); }, 8000);
+  }
+
+  setInterval(async function() {
+    var me = localStorage.getItem('wu_me');
+    if (!me) return;
+
+    var apiUrl = typeof API !== 'undefined' ? API : '';
+    var apiKey = typeof KEY !== 'undefined' ? KEY : '';
+    if (!apiUrl || !apiKey) return;
+
+    try {
+      var res = await fetch(apiUrl + 'messages?receiver=eq.' + encodeURIComponent(me) + '&order=id.desc&limit=5', {
+        headers: { apikey: apiKey, Authorization: 'Bearer ' + apiKey }
+      });
+      var rows = await res.json();
+      if (!Array.isArray(rows) || rows.length === 0) return;
+
+      var latest = rows[0];
+      if (!latest || !latest.id || latest.sender === me) return;
+      if (latest.text === 'REQ_ACCEPTED' || latest.text === 'REQ_REJECTED') {
+        if (latest.id > lastSeenId) {
+          lastSeenId = latest.id;
+          localStorage.setItem('wu_last_seen_msg_id', String(lastSeenId));
+        }
+        return;
+      }
+
+      if (lastSeenId === 0) {
+        lastSeenId = latest.id;
+        localStorage.setItem('wu_last_seen_msg_id', String(lastSeenId));
+        return;
+      }
+
+      if (latest.id > lastSeenId) {
+        lastSeenId = latest.id;
+        localStorage.setItem('wu_last_seen_msg_id', String(lastSeenId));
+
+        var accMap = JSON.parse(localStorage.getItem('wu_accepted_chats') || '{}');
+        var blkList = JSON.parse(localStorage.getItem('wu_blocked_users') || '[]');
+        if (blkList.indexOf(latest.sender) !== -1) return;
+
+        var isNewRequest = !accMap[latest.sender];
+        ringBell();
+        showInstantRequestPopup(latest.sender, latest.text, isNewRequest);
+      }
+    } catch (e) {}
+  }, 1500);
+})();
+</script>
 </body>
 </html>
