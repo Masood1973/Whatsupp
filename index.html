@@ -1425,106 +1425,7 @@ window.doSignIn = async function(e) {
     });
   }
 
-  // Real Sender vs Receiver Chat Request Flow (Synced via Supabase Messages)
-  async function checkChatRequestBar() {
-    var me = localStorage.getItem('wu_me');
-    var activeOther = window.OTHER || (typeof OTHER !== 'undefined' ? OTHER : '');
-    var chatBox = document.getElementById('chat-box');
-    var existingBar = document.getElementById('wu-req-bar');
-
-    if (!me || !activeOther || !chatBox || chatBox.style.display === 'none' || activeOther.indexOf('Comm:') === 0) {
-      if (existingBar) existingBar.remove();
-      return;
-    }
-
-    if (acceptedChats[activeOther]) {
-      if (existingBar) existingBar.remove();
-      return;
-    }
-
-    try {
-      var q = 'messages?or=(and(sender.eq.' + encodeURIComponent(me) + ',receiver.eq.' + encodeURIComponent(activeOther) + '),and(sender.eq.' + encodeURIComponent(activeOther) + ',receiver.eq.' + encodeURIComponent(me) + '))&order=id.asc&limit=15';
-      var res = await fetch(API + q, { headers: { apikey: KEY, Authorization: 'Bearer ' + KEY } });
-      var history = await res.json();
-      if (!Array.isArray(history) || history.length === 0) {
-        if (existingBar) existingBar.remove();
-        return;
-      }
-
-      var hasMeSent = history.some(function(m) { return m.sender === me && m.text !== 'REQ_REJECTED'; });
-      var hasOtherSent = history.some(function(m) { return m.sender === activeOther && m.text !== 'REQ_REJECTED' && m.text !== 'REQ_ACCEPTED'; });
-      var isAccepted = history.some(function(m) { return m.text === 'REQ_ACCEPTED'; }) || (hasMeSent && hasOtherSent);
-      var isRejected = history.some(function(m) { return m.text === 'REQ_REJECTED'; });
-
-      if (isAccepted) {
-        acceptedChats[activeOther] = true;
-        localStorage.setItem('wu_accepted_chats', JSON.stringify(acceptedChats));
-        if (existingBar) existingBar.remove();
-        return;
-      }
-
-      if (!existingBar) {
-        existingBar = document.createElement('div');
-        existingBar.id = 'wu-req-bar';
-        chatBox.insertBefore(existingBar, document.getElementById('msgs'));
-      }
-
-      // Case 1: Request Rejected
-      if (isRejected) {
-        existingBar.style.cssText = 'background:#fee2e2;color:#991b1b;padding:10px 14px;font-size:13px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #fecaca;z-index:20;';
-        existingBar.innerHTML = '<span>🚫 Chat request rejected.</span>';
-        return;
-      }
-
-      // Case 2: Main Sender Hoon (Maine pehla message bheja hai) -> Mujhe sirf "Waiting" dikhe!
-      if (hasMeSent && !hasOtherSent) {
-        existingBar.style.cssText = 'background:#e0f2fe;color:#075985;padding:10px 14px;font-size:13px;display:flex;align-items:center;justify-content:center;border-bottom:1px solid #bae6fd;z-index:20;';
-        existingBar.innerHTML = '<span>⏳ Waiting for <b>' + activeOther + '</b> to accept your chat request...</span>';
-        return;
-      }
-
-      // Case 3: Main Receiver Hoon (Saamne wale ne mujhe request bheji hai) -> Mujhe Accept / Reject dikhe!
-      if (hasOtherSent && !hasMeSent) {
-        existingBar.style.cssText = 'background:#fef9c3;color:#854d0e;padding:10px 14px;font-size:13px;display:flex;align-items:center;justify-content:space-between;gap:8px;border-bottom:1px solid #fde047;z-index:20;';
-        existingBar.innerHTML =
-          '<span>📩 <b>' + activeOther + '</b> wants to chat with you:</span>' +
-          '<div style="display:flex;gap:6px;">' +
-            '<button onclick="window.acceptChatReq(\'' + activeOther + '\')" style="background:#25D366;color:#fff;border:none;padding:5px 12px;border-radius:12px;font-weight:bold;cursor:pointer;">✓ Accept</button>' +
-            '<button onclick="window.rejectChatReq(\'' + activeOther + '\')" style="background:#ef4444;color:#fff;border:none;padding:5px 12px;border-radius:12px;font-weight:bold;cursor:pointer;">✕ Reject</button>' +
-          '</div>';
-      }
-    } catch (e) {}
-  }
-
-  window.acceptChatReq = async function(u) {
-    var me = localStorage.getItem('wu_me');
-    acceptedChats[u] = true;
-    localStorage.setItem('wu_accepted_chats', JSON.stringify(acceptedChats));
-    var bar = document.getElementById('wu-req-bar');
-    if (bar) bar.remove();
-    try {
-      await fetch(API + 'messages', {
-        method: 'POST',
-        headers: { apikey: KEY, Authorization: 'Bearer ' + KEY, 'Content-Type': 'application/json' },
-        body: JSON.stringify(new Array({ sender: me, receiver: u, text: 'REQ_ACCEPTED', msg_type: 'text' }))
-      });
-    } catch (e) {}
-    if (typeof toast === 'function') toast('✅ Chat accepted with ' + u);
-  };
-
-  window.rejectChatReq = async function(u) {
-    var me = localStorage.getItem('wu_me');
-    try {
-      await fetch(API + 'messages', {
-        method: 'POST',
-        headers: { apikey: KEY, Authorization: 'Bearer ' + KEY, 'Content-Type': 'application/json' },
-        body: JSON.stringify(new Array({ sender: me, receiver: u, text: 'REQ_REJECTED', msg_type: 'text' }))
-      });
-    } catch (e) {}
-    checkChatRequestBar();
-    if (typeof toast === 'function') toast('🚫 Chat rejected');
-  };
-
+  
   // Clear Unread Count When User Opens Chat
   var origOpenChat = window.openChat;
   window.openChat = function(u) {
@@ -2174,6 +2075,307 @@ document.addEventListener('click', function(e) {
     });
   }, 1500);
 })();
+</script>
+<style>
+  #user-list .user-item { position: relative !important; }
+  .wu-hover-actions {
+    display: none;
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: #ffffff;
+    border: 1px solid #d1d7db;
+    border-radius: 20px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.14);
+    padding: 4px 6px;
+    gap: 4px;
+    z-index: 60;
+  }
+  #user-list .user-item:hover .wu-hover-actions { display: flex !important; align-items: center; }
+  .wu-hbtn { border: none; border-radius: 14px; padding: 4px 9px; font-size: 11px; font-weight: bold; cursor: pointer; white-space: nowrap; }
+</style>
+
+<script>
+// PART 1: Unified Contact Manager (Add / Block / Unblock / Delete)
+window.wuAcceptedChats = JSON.parse(localStorage.getItem('wu_accepted_chats') || '{}');
+window.wuRejectedChats = JSON.parse(localStorage.getItem('wu_rejected_chats') || '{}');
+
+window.wuGetSaved = function() { return JSON.parse(localStorage.getItem('wu_saved_contacts') || '[]'); };
+window.wuGetBlocked = function() { return JSON.parse(localStorage.getItem('wu_blocked_users') || '[]'); };
+
+window.wuContactAction = function(action, u, e) {
+  if (e) { e.stopPropagation(); e.preventDefault(); }
+  var target = u || window.OTHER || (typeof OTHER !== 'undefined' ? OTHER : '');
+  if (!target) return;
+
+  var saved = window.wuGetSaved();
+  var blocked = window.wuGetBlocked();
+
+  if (action === 'add') {
+    if (saved.indexOf(target) === -1) {
+      saved.unshift(target);
+      localStorage.setItem('wu_saved_contacts', JSON.stringify(saved));
+    }
+    if (typeof toast === 'function') toast('✅ "' + target + '" Added to Saved Contacts!');
+  } else if (action === 'block') {
+    var idx = blocked.indexOf(target);
+    if (idx === -1) {
+      blocked.push(target);
+      localStorage.setItem('wu_blocked_users', JSON.stringify(blocked));
+      if (typeof toast === 'function') toast('🚫 "' + target + '" Blocked!');
+    } else {
+      blocked.splice(idx, 1);
+      localStorage.setItem('wu_blocked_users', JSON.stringify(blocked));
+      if (typeof toast === 'function') toast('🔓 "' + target + '" Unblocked!');
+    }
+    if (typeof window.syncChatGate === 'function') window.syncChatGate();
+  } else if (action === 'delete') {
+    if (!confirm('🗑️ Kya aap "' + target + '" ko delete karna chahte hain?')) return;
+    saved = saved.filter(function(x) { return x !== target; });
+    localStorage.setItem('wu_saved_contacts', JSON.stringify(saved));
+    delete window.wuAcceptedChats[target];
+    localStorage.setItem('wu_accepted_chats', JSON.stringify(window.wuAcceptedChats));
+    document.querySelectorAll('#user-list .user-item').forEach(function(r) {
+      var b = r.querySelector('b');
+      if (b && b.textContent.trim() === target) r.remove();
+    });
+    if ((window.OTHER || '') === target) {
+      var cb = document.getElementById('chat-box');
+      if (cb) cb.style.display = 'none';
+    }
+    if (typeof toast === 'function') toast('🗑️ "' + target + '" Deleted!');
+  }
+};
+</script>
+<script>
+// PART 2: Strict Accept/Reject Chat Gate & Header Toolbar
+window.setTypingEnabled = function(allowed, reasonText) {
+  var inp = document.getElementById('minput');
+  var inpBar = document.querySelector('#chat-box .inp');
+  if (!inp || !inpBar) return;
+  inp.disabled = !allowed;
+  inp.placeholder = allowed ? 'Type a message...' : (reasonText || 'Chat locked');
+  inpBar.style.opacity = allowed ? '1' : '0.55';
+  inpBar.style.pointerEvents = allowed ? 'auto' : 'none';
+};
+
+window.acceptChatReq = async function(u) {
+  var me = localStorage.getItem('wu_me');
+  window.wuAcceptedChats[u] = true;
+  delete window.wuRejectedChats[u];
+  localStorage.setItem('wu_accepted_chats', JSON.stringify(window.wuAcceptedChats));
+  localStorage.setItem('wu_rejected_chats', JSON.stringify(window.wuRejectedChats));
+  window.setTypingEnabled(true);
+  var bar = document.getElementById('wu-req-bar');
+  if (bar) bar.remove();
+  try {
+    await fetch(API + 'messages', {
+      method: 'POST',
+      headers: { apikey: KEY, Authorization: 'Bearer ' + KEY, 'Content-Type': 'application/json' },
+      body: JSON.stringify(new Array({ sender: me, receiver: u, text: 'REQ_ACCEPTED', msg_type: 'text' }))
+    });
+  } catch (e) {}
+  if (typeof toast === 'function') toast('✅ Chat accepted! Now you can chat.');
+};
+
+window.rejectChatReq = async function(u) {
+  var me = localStorage.getItem('wu_me');
+  window.wuRejectedChats[u] = true;
+  delete window.wuAcceptedChats[u];
+  localStorage.setItem('wu_rejected_chats', JSON.stringify(window.wuRejectedChats));
+  window.setTypingEnabled(false, '🚫 Chat request rejected');
+  try {
+    await fetch(API + 'messages', {
+      method: 'POST',
+      headers: { apikey: KEY, Authorization: 'Bearer ' + KEY, 'Content-Type': 'application/json' },
+      body: JSON.stringify(new Array({ sender: me, receiver: u, text: 'REQ_REJECTED', msg_type: 'text' }))
+    });
+  } catch (e) {}
+  if (typeof window.syncChatGate === 'function') window.syncChatGate();
+  if (typeof toast === 'function') toast('🚫 Chat rejected!');
+};
+
+window.syncChatGate = async function() {
+  var me = localStorage.getItem('wu_me');
+  var activeOther = window.OTHER || (typeof OTHER !== 'undefined' ? OTHER : '');
+  var chatBox = document.getElementById('chat-box');
+  var existingBar = document.getElementById('wu-req-bar');
+
+  if (!me || !activeOther || !chatBox || chatBox.style.display === 'none' || activeOther.indexOf('Comm:') === 0) {
+    if (existingBar) existingBar.remove();
+    return;
+  }
+
+  var cheader = chatBox.querySelector('.cheader');
+  if (cheader) {
+    var hdrTools = document.getElementById('wu-chat-hdr-tools');
+    if (!hdrTools) {
+      hdrTools = document.createElement('div');
+      hdrTools.id = 'wu-chat-hdr-tools';
+      hdrTools.style.cssText = 'display:flex;align-items:center;gap:5px;margin-right:8px;';
+      var rightIcons = cheader.lastElementChild;
+      if (rightIcons) rightIcons.insertBefore(hdrTools, rightIcons.firstChild);
+    }
+    var isBlkLocal = window.wuGetBlocked().indexOf(activeOther) !== -1;
+    hdrTools.innerHTML =
+      '<button type="button" onclick="wuContactAction(\'add\',\'' + activeOther + '\',event)" style="background:rgba(255,255,255,0.2);color:#fff;border:none;border-radius:10px;padding:3px 8px;font-size:11px;cursor:pointer;">➕ Add</button>' +
+      '<button type="button" onclick="wuContactAction(\'block\',\'' + activeOther + '\',event)" style="background:rgba(255,255,255,0.2);color:#fff;border:none;border-radius:10px;padding:3px 8px;font-size:11px;cursor:pointer;">' + (isBlkLocal ? '🔓 Unblock' : '🚫 Block') + '</button>' +
+      '<button type="button" onclick="wuContactAction(\'delete\',\'' + activeOther + '\',event)" style="background:rgba(239,68,68,0.85);color:#fff;border:none;border-radius:10px;padding:3px 8px;font-size:11px;cursor:pointer;">🗑️ Del</button>';
+  }
+
+  if (window.wuGetBlocked().indexOf(activeOther) !== -1) {
+    if (!existingBar) {
+      existingBar = document.createElement('div');
+      existingBar.id = 'wu-req-bar';
+      chatBox.insertBefore(existingBar, document.getElementById('msgs'));
+    }
+    existingBar.style.cssText = 'background:#fee2e2;color:#991b1b;padding:10px 14px;font-size:13px;display:flex;align-items:center;justify-content:space-between;z-index:20;';
+    existingBar.innerHTML = '<span>🚫 You blocked <b>' + activeOther + '</b>.</span><button type="button" onclick="wuContactAction(\'block\',\'' + activeOther + '\',event)" style="background:#075E54;color:#fff;border:none;padding:4px 12px;border-radius:12px;cursor:pointer;font-size:12px;">🔓 Unblock</button>';
+    window.setTypingEnabled(false, '🚫 User is blocked');
+    return;
+  }
+
+  if (window.wuAcceptedChats[activeOther]) {
+    if (existingBar) existingBar.remove();
+    window.setTypingEnabled(true);
+    return;
+  }
+
+  try {
+    var q = 'messages?or=(and(sender.eq.' + encodeURIComponent(me) + ',receiver.eq.' + encodeURIComponent(activeOther) + '),and(sender.eq.' + encodeURIComponent(activeOther) + ',receiver.eq.' + encodeURIComponent(me) + '))&order=id.asc&limit=20';
+    var res = await fetch(API + q, { headers: { apikey: KEY, Authorization: 'Bearer ' + KEY } });
+    var history = await res.json();
+
+    if (!Array.isArray(history) || history.length === 0) {
+      if (existingBar) existingBar.remove();
+      window.setTypingEnabled(true);
+      return;
+    }
+
+    var hasMeSent = history.some(function(m) { return m.sender === me && m.text !== 'REQ_REJECTED'; });
+    var hasOtherSent = history.some(function(m) { return m.sender === activeOther && m.text !== 'REQ_REJECTED' && m.text !== 'REQ_ACCEPTED'; });
+    var isAccepted = history.some(function(m) { return m.text === 'REQ_ACCEPTED'; }) || (hasMeSent && hasOtherSent);
+    var isRejected = history.some(function(m) { return m.text === 'REQ_REJECTED'; });
+
+    if (isAccepted) {
+      window.wuAcceptedChats[activeOther] = true;
+      delete window.wuRejectedChats[activeOther];
+      localStorage.setItem('wu_accepted_chats', JSON.stringify(window.wuAcceptedChats));
+      if (existingBar) existingBar.remove();
+      window.setTypingEnabled(true);
+      return;
+    }
+
+    if (!existingBar) {
+      existingBar = document.createElement('div');
+      existingBar.id = 'wu-req-bar';
+      chatBox.insertBefore(existingBar, document.getElementById('msgs'));
+    }
+
+    if (isRejected || window.wuRejectedChats[activeOther]) {
+      existingBar.style.cssText = 'background:#fee2e2;color:#991b1b;padding:10px 14px;font-size:13px;display:flex;align-items:center;justify-content:space-between;z-index:20;';
+      existingBar.innerHTML = '<span>🚫 Chat request rejected.</span>' +
+        (hasOtherSent && !hasMeSent ? '<button type="button" onclick="window.acceptChatReq(\'' + activeOther + '\')" style="background:#075E54;color:#fff;border:none;padding:4px 12px;border-radius:12px;cursor:pointer;font-size:12px;">Accept Now</button>' : '');
+      window.setTypingEnabled(false, '🚫 Chat request rejected');
+      return;
+    }
+
+    if (hasMeSent && !hasOtherSent) {
+      existingBar.style.cssText = 'background:#e0f2fe;color:#075985;padding:10px 14px;font-size:13px;text-align:center;z-index:20;';
+      existingBar.innerHTML = '<span>⏳ Waiting for <b>' + activeOther + '</b> to accept your chat request...</span>';
+      window.setTypingEnabled(false, '⏳ Waiting for acceptance...');
+      return;
+    }
+
+    if (hasOtherSent && !hasMeSent) {
+      existingBar.style.cssText = 'background:#fef9c3;color:#854d0e;padding:10px 14px;font-size:13px;display:flex;align-items:center;justify-content:space-between;gap:8px;z-index:20;';
+      existingBar.innerHTML =
+        '<span>📩 <b>' + activeOther + '</b> sent a chat request:</span>' +
+        '<div style="display:flex;gap:6px;">' +
+          '<button type="button" onclick="window.acceptChatReq(\'' + activeOther + '\')" style="background:#25D366;color:#fff;border:none;padding:5px 12px;border-radius:12px;font-weight:bold;cursor:pointer;">✓ Accept</button>' +
+          '<button type="button" onclick="window.rejectChatReq(\'' + activeOther + '\')" style="background:#ef4444;color:#fff;border:none;padding:5px 12px;border-radius:12px;font-weight:bold;cursor:pointer;">✕ Reject</button>' +
+        '</div>';
+      window.setTypingEnabled(false, '📩 Accept request above to reply');
+    }
+  } catch (e) {}
+};
+</script>
+<script>
+// PART 3: Live Sync for Saved Contacts, Incoming Requests & Hover Action Pills
+setInterval(async function() {
+  var me = localStorage.getItem('wu_me');
+  if (!me || typeof API === 'undefined' || typeof KEY === 'undefined') return;
+
+  var userList = document.getElementById('user-list');
+  var saved = window.wuGetSaved();
+  var blocked = window.wuGetBlocked();
+
+  if (userList) {
+    saved.forEach(function(u) {
+      var exists = false;
+      userList.querySelectorAll('.user-item b').forEach(function(b) { if (b.textContent.trim() === u) exists = true; });
+      if (!exists) {
+        var row = document.createElement('div');
+        row.className = 'user-item';
+        row.onclick = function() { if (typeof window.openChat === 'function') window.openChat(u); };
+        row.innerHTML = '<div style="display:flex;align-items:center;gap:12px;"><div class="avatar-circle">' + u.charAt(0).toUpperCase() + '</div><div><b>' + u + '</b><div style="font-size:12px;color:#667781;">Saved contact</div></div></div>';
+        userList.appendChild(row);
+      }
+    });
+
+    try {
+      var res = await fetch(API + 'messages?receiver=eq.' + encodeURIComponent(me) + '&order=id.desc&limit=20', {
+        headers: { apikey: KEY, Authorization: 'Bearer ' + KEY }
+      });
+      var list = await res.json();
+      if (Array.isArray(list)) {
+        var seen = {};
+        list.forEach(function(m) {
+          if (!m.sender || m.sender === me || seen[m.sender]) return;
+          seen[m.sender] = true;
+          var exists = false;
+          userList.querySelectorAll('.user-item b').forEach(function(b) { if (b.textContent.trim() === m.sender) exists = true; });
+          if (!exists) {
+            var row = document.createElement('div');
+            row.className = 'user-item';
+            row.onclick = function() { if (typeof window.openChat === 'function') window.openChat(m.sender); };
+            row.innerHTML = '<div style="display:flex;align-items:center;gap:12px;"><div class="avatar-circle" style="background:#25D366;color:#fff;">' + m.sender.charAt(0).toUpperCase() + '</div><div><b>' + m.sender + '</b></div></div>';
+            userList.insertBefore(row, userList.firstChild);
+          }
+        });
+      }
+    } catch (e) {}
+
+    userList.querySelectorAll('.user-item').forEach(function(row) {
+      var bEl = row.querySelector('b');
+      if (!bEl) return;
+      var uname = bEl.textContent.trim();
+      if (!uname || uname === 'New community') return;
+
+      var isAcc = !!window.wuAcceptedChats[uname];
+      var isRej = !!window.wuRejectedChats[uname];
+      var isBlk = blocked.indexOf(uname) !== -1;
+
+      row.style.opacity = isBlk ? '0.55' : '1';
+      row.style.background = (!isAcc && !isRej) ? '#fefce8' : '';
+      row.style.borderLeft = (!isAcc && !isRej) ? '4px solid #25D366' : '';
+
+      var bar = row.querySelector('.wu-hover-actions');
+      if (!bar) {
+        bar = document.createElement('div');
+        bar.className = 'wu-hover-actions';
+        row.appendChild(bar);
+      }
+      bar.innerHTML =
+        '<button type="button" class="wu-hbtn" style="background:#d9fdd3;color:#075E54;" onclick="wuContactAction(\'add\',\'' + uname + '\',event)">➕ Add</button>' +
+        '<button type="button" class="wu-hbtn" style="background:#fef3c7;color:#92400e;" onclick="wuContactAction(\'block\',\'' + uname + '\',event)">' + (isBlk ? '🔓 Unblock' : '🚫 Block') + '</button>' +
+        '<button type="button" class="wu-hbtn" style="background:#fee2e2;color:#b91c1c;" onclick="wuContactAction(\'delete\',\'' + uname + '\',event)">🗑️ Delete</button>';
+    });
+  }
+
+  if (typeof window.syncChatGate === 'function') window.syncChatGate();
+}, 2000);
 </script>
 </body>
 </html>
