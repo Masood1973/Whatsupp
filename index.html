@@ -794,73 +794,7 @@ window.addEventListener('DOMContentLoaded', function() {
     }
   }
 </style>
-<script>
-// Green Screen + Yellow Fingerprint + 4-Digit PIN Biometric App Lock
-(function() {
-  function showYellowBioLock() {
-    if (localStorage.getItem('wu_bio_lock') !== 'on' || !localStorage.getItem('wu_me')) return;
-    if (document.getElementById('bio-lock-screen')) return;
 
-    var savedPin = localStorage.getItem('wu_bio_pin') || '1234';
-    var lockDiv = document.createElement('div');
-    lockDiv.id = 'bio-lock-screen';
-    lockDiv.style.cssText = 'position:fixed;inset:0;width:100vw;height:100dvh;background:linear-gradient(160deg,#075E54,#05463e);color:#fff;z-index:2147483647;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;font-family:sans-serif;text-align:center;padding:24px;box-sizing:border-box;';
-    lockDiv.innerHTML =
-      '<div id="yellow-finger-btn" style="width:88px;height:88px;border-radius:50%;background:rgba(255,215,0,0.16);border:2px solid #FFD700;display:flex;align-items:center;justify-content:center;font-size:44px;cursor:pointer;box-shadow:0 0 20px rgba(255,215,0,0.35);">👆</div>' +
-      '<h2 style="margin:4px 0 0;font-size:22px;">Whatsup Locked</h2>' +
-      '<p style="margin:0;opacity:0.85;font-size:13px;">Touch yellow fingerprint or enter 4-digit PIN</p>' +
-      '<input id="bio-pin-inp" type="password" maxlength="4" inputmode="numeric" placeholder="••••" style="width:150px;text-align:center;font-size:24px;letter-spacing:8px;padding:10px;border-radius:12px;border:2px solid #FFD700;background:rgba(255,255,255,0.12);color:#fff;outline:none;margin-top:6px;">' +
-      '<button id="bio-pin-btn" style="background:#FFD700;color:#075E54;border:none;padding:11px 30px;border-radius:24px;font-size:15px;font-weight:bold;cursor:pointer;">🔓 Unlock</button>';
-    document.body.appendChild(lockDiv);
-
-    async function tryFingerprint() {
-      try {
-        if (!window.PublicKeyCredential || !navigator.credentials) {
-          if (typeof toast === 'function') toast('⚠️ Is browser mein Fingerprint supported nahi, PIN use karein');
-          return;
-        }
-        var ch = new Uint8Array(16);
-        window.crypto.getRandomValues(ch);
-        var credId = localStorage.getItem('wu_bio_cred_id');
-
-        // Agar pehle se device fingerprint registered nahi hai toh pehle register karein
-        if (!credId) {
-          var uid = new Uint8Array(16);
-          window.crypto.getRandomValues(uid);
-          var newCred = await navigator.credentials.create({
-            publicKey: {
-              challenge: ch,
-              rp: { name: 'Whatsup' },
-              user: { id: uid, name: localStorage.getItem('wu_me') || 'user', displayName: localStorage.getItem('wu_me') || 'User' },
-              pubKeyCredParams: [{ type: 'public-key', alg: -7 }, { type: 'public-key', alg: -257 }],
-              authenticatorSelection: { authenticatorAttachment: 'platform', userVerification: 'required' },
-              timeout: 20000
-            }
-          });
-          if (newCred && newCred.rawId) {
-            var arr = Array.from(new Uint8Array(newCred.rawId));
-            localStorage.setItem('wu_bio_cred_id', JSON.stringify(arr));
-            lockDiv.remove();
-            return;
-          }
-        } else {
-  // Registered fingerprint sensor ke zariye verify kar ke unlock karein
-          var rawArr = new Uint8Array(JSON.parse(credId));
-          await navigator.credentials.get({
-            publicKey: {
-              challenge: ch,
-              allowCredentials: [{ id: rawArr, type: 'public-key' }],
-              userVerification: 'required',
-              timeout: 20000
-            }
-          });
-          lockDiv.remove();
-        }
-      } catch (e) {
-        if (typeof toast === 'function') toast('👆 Fingerprint verify nahi hua — PIN likhein');
-      }
-    }
-  </script>
 <script>
 // Green Screen + Yellow Fingerprint + 4-Digit PIN Biometric App Lock (Verified)
 (function() {
