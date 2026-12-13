@@ -298,7 +298,7 @@ document.head.insertAdjacentHTML('beforeend',
     '#settings-page .user-item { display: flex !important; align-items: center !important; justify-content: space-between !important; padding: 14px 18px !important; border-bottom: 1px solid #f0f2f5 !important; color: #111b21 !important; opacity: 1 !important; visibility: visible !important; cursor: pointer !important; }' +
     '#set-profile, #set-account, #set-privacy, #set-appearance, #set-lang, #set-tones { z-index: 2147483647 !important; }' +
   '</style>'
-);
+})();
 // Built-in Full Settings UI (Works 100% Even Without Settings.js)
 (function() {
   if (document.getElementById('settings-page')) return;
