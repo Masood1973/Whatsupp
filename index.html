@@ -1578,5 +1578,48 @@ window.doSignIn = async function(e) {
   }, 2500);
 })();
 </script>
+<script>
+// Direct Self-Contained Message Sender (100% Independent of Any Broken Script)
+window.sendMsg = async function() {
+  var inp = document.getElementById('minput');
+  var txt = inp ? inp.value.trim() : '';
+  var sender = localStorage.getItem('wu_me') || (typeof ME !== 'undefined' ? ME : '');
+  var receiver = window.OTHER || (typeof OTHER !== 'undefined' ? OTHER : '');
+
+  if (!txt) return;
+  if (!sender) return alert('⚠️ Pehle Sign In karein!');
+  if (!receiver) return alert('⚠️ Pehle kisi User ki chat open karein!');
+
+  inp.value = '';
+  if (typeof toggleSendBtn === 'function') toggleSendBtn();
+
+  try {
+    var res = await fetch(API + 'messages', {
+      method: 'POST',
+      headers: {
+        apikey: KEY,
+        Authorization: 'Bearer ' + KEY,
+        'Content-Type': 'application/json',
+        Prefer: 'return=representation'
+      },
+      body: JSON.stringify(new Array({
+        sender: sender,
+        receiver: receiver,
+        text: txt,
+        msg_type: 'text'
+      }))
+    });
+    if (!res.ok) {
+      var err = await res.json();
+      alert('❌ Message Error: ' + (err.message || res.status));
+      return;
+    }
+    if (typeof loadMsgs === 'function') loadMsgs();
+  } catch (e) {
+    alert('❌ Network Error: ' + e.message);
+  }
+};
+</script>
+
 </body>
 </html>
