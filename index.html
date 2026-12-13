@@ -1704,5 +1704,53 @@ document.addEventListener('click', function(e) {
   }, 2000);
 })();
 </script>
+<script>
+// Fix White Screen on Opening Incoming Chat Request & Load Messages Instantly
+window.openChat = async function(u) {
+  if (!u) return;
+  window.OTHER = u;
+  if (typeof OTHER !== 'undefined') OTHER = u;
+
+  // Mobile par #home chhupayein aur #chat-box dikhayein; PC par dono dikhayein
+  var homeEl = document.getElementById('home');
+  var chatBox = document.getElementById('chat-box');
+  if (window.innerWidth <= 768) {
+    if (homeEl) homeEl.style.display = 'none';
+  }
+  if (chatBox) chatBox.style.setProperty('display', 'flex', 'important');
+
+  var cname = document.getElementById('cname');
+  var cavatar = document.getElementById('cavatar');
+  if (cname) cname.innerText = u;
+  if (cavatar) cavatar.innerText = u.charAt(0).toUpperCase();
+
+  // Direct fetch messages so screen is NEVER white/blank
+  var me = localStorage.getItem('wu_me');
+  var msgsBox = document.getElementById('msgs');
+  if (me && msgsBox && typeof API !== 'undefined' && typeof KEY !== 'undefined') {
+    msgsBox.innerHTML = '<div style="text-align:center;color:#667781;padding:20px;font-size:13px;">Loading messages...</div>';
+    try {
+      var q = 'messages?or=(and(sender.eq.' + encodeURIComponent(me) + ',receiver.eq.' + encodeURIComponent(u) + '),and(sender.eq.' + encodeURIComponent(u) + ',receiver.eq.' + encodeURIComponent(me) + '))&order=id.asc';
+      var res = await fetch(API + q, { headers: { apikey: KEY, Authorization: 'Bearer ' + KEY } });
+      var list = await res.json();
+      if (Array.isArray(list)) {
+        msgsBox.innerHTML = list.filter(function(m) {
+          return m.text !== 'REQ_ACCEPTED' && m.text !== 'REQ_REJECTED';
+        }).map(function(m) {
+          var isMe = m.sender === me;
+          return '<div class="msg ' + (isMe ? 'sent' : 'recv') + '" style="max-width:75%;padding:8px 12px;margin:4px 0;border-radius:10px;align-self:' + (isMe ? 'flex-end' : 'flex-start') + ';background:' + (isMe ? '#d9fdd3' : '#fff') + ';box-shadow:0 1px 1px rgba(0,0,0,0.08);">' +
+            '<div>' + (m.text || '') + '</div>' +
+          '</div>';
+        }).join('');
+        msgsBox.scrollTop = msgsBox.scrollHeight;
+      }
+    } catch (e) {}
+  }
+
+  if (typeof loadMsgs === 'function') {
+    try { loadMsgs(); } catch (e) {}
+  }
+};
+</script>
 </body>
 </html>
