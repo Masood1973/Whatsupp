@@ -3425,7 +3425,7 @@ setInterval(function() {
 
             if (verifiedUserObj.email) {
         try {
-            var emailRes = await fetch('https://api.' + 'https://emailjs.com', {
+          var emailRes = await fetch('https://api.emailjs' + '.com/api/v1.0/email/send', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
@@ -3576,7 +3576,7 @@ setInterval(function() {
 
       if (verifiedUserObj.email) {
         try {
-        var emailRes = await fetch('https://api.' + 'https://emailjs.com', {
+          var emailRes = await fetch('https://api.emailjs' + '.com/api/v1.0/email/send', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
