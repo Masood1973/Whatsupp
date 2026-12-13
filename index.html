@@ -3268,5 +3268,80 @@ setInterval(function() {
   }
 }, 500);
 </script>
+<script>
+// CLEAN DIRECTORY DISPLAY: Shows Only Full Name & User ID on Whatsup Screen
+(function() {
+  var userDirectory = JSON.parse(localStorage.getItem('wu_user_directory') || '{}');
+
+  async function refreshUserDirectory() {
+    var apiUrl = typeof API !== 'undefined' ? API : '';
+    var apiKey = typeof KEY !== 'undefined' ? KEY : '';
+    if (!apiUrl || !apiKey) return;
+    try {
+      var res = await fetch(apiUrl + 'users_v2?select=username,name', {
+        headers: { apikey: apiKey, Authorization: 'Bearer ' + apiKey }
+      });
+      var rows = await res.json();
+      if (Array.isArray(rows)) {
+        rows.forEach(function(u) {
+          if (u.username) {
+            userDirectory[u.username] = (u.name || '').trim();
+          }
+        });
+        localStorage.setItem('wu_user_directory', JSON.stringify(userDirectory));
+      }
+    } catch (e) {}
+  }
+
+  refreshUserDirectory();
+  setInterval(refreshUserDirectory, 15000);
+
+  setInterval(function() {
+    var phoneAddedMap = JSON.parse(localStorage.getItem('wu_user_to_phone') || '{}');
+
+    // 1. Contact List mein sirf Full Name aur User ID dikhayein
+    document.querySelectorAll('#user-list .user-item').forEach(function(row) {
+      var bEl = row.querySelector('b');
+      if (!bEl) return;
+      var realU = bEl.getAttribute('data-real-user') || bEl.textContent.trim();
+      if (!realU || realU === 'New community') return;
+      bEl.setAttribute('data-real-user', realU);
+
+      var fullName = userDirectory[realU] || '';
+      var addedByPhone = !!phoneAddedMap[realU];
+
+      // Upar Bold Title: Mobile se add hua ho toh Full Name, warna User ID
+      var mainTitle = (addedByPhone && fullName) ? fullName : realU;
+      if (bEl.textContent !== mainTitle) bEl.textContent = mainTitle;
+
+      // Neeche Subtitle: Mobile se add hua ho toh User ID, warna Full Name
+      var subText = addedByPhone ? ('ID: ' + realU) : fullName;
+
+      var subEl = row.querySelector('.wu-dir-sub');
+      if (subText) {
+        if (!subEl) {
+          subEl = document.createElement('div');
+          subEl.className = 'wu-dir-sub';
+          subEl.style.cssText = 'font-size:12px;color:#667781;margin-top:2px;';
+          bEl.parentNode.appendChild(subEl);
+        }
+        if (subEl.textContent !== subText) subEl.textContent = subText;
+      }
+    });
+
+    // 2. Active Chat Header mein bhi sirf Full Name aur User ID dikhayein
+    var cname = document.getElementById('cname');
+    var activeOther = window.OTHER || (typeof OTHER !== 'undefined' ? OTHER : '');
+    if (cname && activeOther) {
+      var hName = userDirectory[activeOther] || '';
+      var hByPhone = !!phoneAddedMap[activeOther];
+      var hTitle = (hByPhone && hName)
+        ? (hName + ' (' + activeOther + ')')
+        : (hName ? activeOther + ' (' + hName + ')' : activeOther);
+      if (cname.innerText !== hTitle) cname.innerText = hTitle;
+    }
+  }, 600);
+})();
+</script>
 </body>
 </html>
