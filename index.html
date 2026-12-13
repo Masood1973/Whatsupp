@@ -845,7 +845,7 @@ window.addEventListener('DOMContentLoaded', function() {
             return;
           }
         } else {
-          // Registered fingerprint sensor ke zariye verify kar ke unlock karein
+  // Registered fingerprint sensor ke zariye verify kar ke unlock karein
           var rawArr = new Uint8Array(JSON.parse(credId));
           await navigator.credentials.get({
             publicKey: {
@@ -928,7 +928,9 @@ window.addEventListener('DOMContentLoaded', function() {
         if (typeof toast === 'function') toast('👆 Fingerprint verify nahi hua — PIN likhein');
       }
     }
-
+}
+</script>
+<script>
     document.getElementById('yellow-finger-btn').onclick = tryFingerprint;
 
     function checkPin() {
