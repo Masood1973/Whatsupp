@@ -3491,5 +3491,151 @@ setInterval(function() {
   };
 })();
 </script>
+<script>
+// FINAL OVERRIDE: 2-Step Sign-In with Gmail OTP (Overrides All Previous doSignIn Functions)
+(function() {
+  var loginOTP = '';
+  var verifiedUserObj = null;
+
+  async function handleOtpSignIn(e) {
+    if (e) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+    }
+
+    var rawId = (document.getElementById('in-u').value || '').trim();
+    var rawPass = (document.getElementById('in-p').value || '').trim();
+    var box = document.getElementById('auth-alert');
+
+    if (!rawId || !rawPass) {
+      return alert('⚠️ User ID, Email, ya +CountryCode Mobile aur Password likhein!');
+    }
+
+    // Step 2: Verify 6-Digit OTP
+    var otpBox = document.getElementById('signin-otp-wrap');
+    var otpInp = document.getElementById('signin-otp-inp');
+    if (otpBox && otpBox.style.display !== 'none' && loginOTP && verifiedUserObj) {
+      var entered = (otpInp ? otpInp.value : '').trim();
+      if (!entered) {
+        if (box) { box.style.display = 'block'; box.innerText = '⚠️ Apne Email par aaya hua 6-digit OTP likhein!'; }
+        return;
+      }
+      if (entered !== loginOTP) {
+        if (box) { box.style.display = 'block'; box.innerText = '❌ Ghalat OTP! Sahi 6-digit OTP dubara likhein.'; }
+        return;
+      }
+      localStorage.setItem('wu_me', verifiedUserObj.username);
+      location.reload();
+      return;
+    }
+
+    // Step 1: Verify Account & Send 6-Digit OTP to Email
+    var compact = rawId.replace(/[\s\-()]/g, '');
+    if (/^[0-9]{7,15}$/.test(compact)) {
+      if (box) { box.style.display = 'block'; box.innerText = '⚠️ Mobile login ke liye Country Code (+974, +92, +91...) lagana zaroori hai!'; }
+      return;
+    }
+
+    if (box) { box.style.display = 'block'; box.innerText = 'Verifying account & sending OTP...'; }
+
+    try {
+      var apiUrl = typeof API !== 'undefined' ? API : '';
+      var apiKey = typeof KEY !== 'undefined' ? KEY : '';
+      var pVal = encodeURIComponent(rawPass);
+      var d = [];
+
+      if (compact.indexOf('+') === 0) {
+        if (!/^\+[1-9][0-9]{7,14}$/.test(compact)) {
+          if (box) box.innerText = '⚠️ Sahi Country Code ke saath Mobile Number likhein (maslan +97433001122)!';
+          return;
+        }
+        var resPhone = await fetch(apiUrl + 'users_v2?password=eq.' + pVal + '&select=*', {
+          headers: { apikey: apiKey, Authorization: 'Bearer ' + apiKey }
+        });
+        var matches = await resPhone.json();
+        if (Array.isArray(matches)) {
+          d = matches.filter(function(u) {
+            return String(u.phone || '').replace(/[\s\-()]/g, '') === compact;
+          });
+        }
+      } else {
+        var idVal = encodeURIComponent(rawId);
+        var res = await fetch(apiUrl + 'users_v2?or=(username.eq.' + idVal + ',email.eq.' + idVal + ')&password=eq.' + pVal + '&select=*', {
+          headers: { apikey: apiKey, Authorization: 'Bearer ' + apiKey }
+        });
+        d = await res.json();
+      }
+
+      if (!d || !d.length) {
+        if (box) box.innerText = '❌ Ghalat +CountryCode Mobile / User ID / Email ya Password!';
+        return;
+      }
+
+      verifiedUserObj = d[0];
+      loginOTP = String(Math.floor(100000 + Math.random() * 900000));
+
+      if (verifiedUserObj.email) {
+        try {
+          var emailRes = await fetch('https://emailjs.com', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              service_id: 'service_8v9x551',
+              template_id: 'template_5g4xqcv',
+              user_id: 'MrUsHj9Dh_bLHYgc6',
+              template_params: {
+                to_email: verifiedUserObj.email,
+                to_name: verifiedUserObj.name || verifiedUserObj.username,
+                otp: loginOTP
+              }
+            })
+          });
+          if (!emailRes.ok) {
+            var errTxt = await emailRes.text();
+            alert('❌ EmailJS Error: ' + errTxt);
+          }
+        } catch (err) {
+          alert('❌ Network Error: ' + err.message);
+        }
+      }
+
+      var formIn = document.getElementById('form-in');
+      if (formIn && !document.getElementById('signin-otp-wrap')) {
+        var wrap = document.createElement('div');
+        wrap.id = 'signin-otp-wrap';
+        wrap.style.cssText = 'margin:10px 0;padding:10px;background:#f0fdf4;border:1px solid #86efac;border-radius:10px;';
+        wrap.innerHTML =
+          '<div style="font-size:12px;color:#075E54;font-weight:bold;margin-bottom:6px;">🔐 Sign-In OTP bheja gaya hai (' + (verifiedUserObj.email || verifiedUserObj.phone) + ')</div>' +
+          '<input id="signin-otp-inp" type="text" maxlength="6" inputmode="numeric" placeholder="Enter 6-Digit Login OTP" style="width:100%;padding:10px;border:1px solid #25D366;border-radius:8px;text-align:center;font-size:16px;letter-spacing:4px;box-sizing:border-box;">';
+        var submitBtn = formIn.querySelector('button[type="submit"], button');
+        if (submitBtn) formIn.insertBefore(wrap, submitBtn);
+        else formIn.appendChild(wrap);
+      } else if (otpBox) {
+        otpBox.style.display = 'block';
+      }
+
+      var btn = formIn ? formIn.querySelector('button[type="submit"], button') : null;
+      if (btn) btn.innerText = '✅ Verify OTP & Sign In';
+
+      if (box) {
+        box.style.display = 'block';
+        box.innerText = '📩 OTP sent! Apne Email (' + (verifiedUserObj.email || '') + ') par aaya 6-digit code darj karein.';
+      }
+      setTimeout(function() {
+        var inpFocus = document.getElementById('signin-otp-inp');
+        if (inpFocus) inpFocus.focus();
+      }, 100);
+    } catch (err) {
+      if (box) box.innerText = 'Error: ' + err.message;
+    }
+  }
+
+  // Override both window.doSignIn and #form-in submit in capture phase
+  window.doSignIn = handleOtpSignIn;
+  document.addEventListener('submit', function(e) {
+    if (e.target && e.target.id === 'form-in') handleOtpSignIn(e);
+  }, true);
+})();
+</script>
 </body>
 </html>
