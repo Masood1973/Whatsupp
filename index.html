@@ -1934,5 +1934,55 @@ document.addEventListener('click', function(e) {
     }
   }
 </style>
+<script>
+// Instantly Clear Unread Counters (Top Chip + User Row Badge) When Chat Is Opened or Viewed
+(function() {
+  function clearUnreadForUser(u) {
+    if (!u) return;
+    var map = JSON.parse(localStorage.getItem('wu_unread_map') || '{}');
+    if (map[u]) {
+      delete map[u];
+      localStorage.setItem('wu_unread_map', JSON.stringify(map));
+    }
+
+    // 1. User row se green badge foran hatayein
+    document.querySelectorAll('#user-list .user-item').forEach(function(row) {
+      var bEl = row.querySelector('b');
+      if (bEl && bEl.textContent.trim() === u) {
+        var rb = row.querySelector('.wu-row-badge');
+        if (rb) rb.remove();
+      }
+    });
+
+    // 2. Top "Unread" chip ka total update karein (0 hone par sirf "Unread" dikhayein)
+    var total = 0;
+    Object.keys(map).forEach(function(k) { total += (map[k] || 0); });
+    document.querySelectorAll('#home .chips .chip').forEach(function(ch) {
+      if ((ch.textContent || '').indexOf('Unread') !== -1) {
+        ch.innerHTML = total > 0
+          ? 'Unread <span style="background:#25D366;color:#fff;padding:1px 6px;border-radius:10px;font-size:11px;margin-left:4px;">' + total + '</span>'
+          : 'Unread';
+      }
+    });
+  }
+
+  // Hook 1: User list mein kisi bhi chat par click karte hi unread clear karein
+  document.addEventListener('click', function(e) {
+    var row = e.target.closest('#user-list .user-item');
+    if (!row) return;
+    var bEl = row.querySelector('b');
+    if (bEl) clearUnreadForUser(bEl.textContent.trim());
+  }, true);
+
+  // Hook 2: Jab tak chat screen khuli hai, us user ka unread counter hamesha 0 rakhein
+  setInterval(function() {
+    var chatBox = document.getElementById('chat-box');
+    var activeOther = window.OTHER || (typeof OTHER !== 'undefined' ? OTHER : '');
+    if (chatBox && chatBox.style.display !== 'none' && activeOther) {
+      clearUnreadForUser(activeOther);
+    }
+  }, 800);
+})();
+</script>
 </body>
 </html>
