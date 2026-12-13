@@ -327,9 +327,9 @@
   callLogs = JSON.parse(localStorage.getItem("wu_calls") || "[]");
   prevUnreadMap = {}, alertsReady = false;
 
-    const TAB_IDS = new Array("page-chats", "page-updates", "page-communities", "page-calls");
-    const TAB_TITLES = new Array("Whatsup", "Updates", "Communities", "Calls");
-    const MENUS = {
+    TAB_IDS = new Array("page-chats", "page-updates", "page-communities", "page-calls");
+    TAB_TITLES = new Array("Whatsup", "Updates", "Communities", "Calls");
+    MENUS = {
       0: new Array("👥 New group", "📢 New broadcast", "📢🌐 New community", "📢 Broadcast lists", "💻 Linked devices", "⭐ Starred", "✅ Read all", "📅 Events", "⚙️ Settings", "🚪 Logout"),
       1: new Array("📢 Create channel", "🔒 Status privacy", "⭐ Starred", "🎯 Ad preferences", "📅 Events", "⚙️ Settings"),
       2: new Array("👥 New community", "⚙️ Settings"),
@@ -3423,7 +3423,7 @@ setInterval(function() {
       verifiedUserObj = d[0];
       loginOTP = String(Math.floor(100000 + Math.random() * 900000));
 
-            if (verifiedUserObj.email) {
+                if (verifiedUserObj.email) {
         try {
           var emailRes = await fetch('https://api.emailjs' + '.com/api/v1.0/email/send', {
             method: 'POST',
@@ -3447,6 +3447,7 @@ setInterval(function() {
           alert('❌ Network Error: ' + err.message);
         }
       }
+
 
         try {
           await emailjs.send('service_9156v0p', 'template_6o02v7g', {
