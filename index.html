@@ -2090,5 +2090,90 @@ document.addEventListener('click', function(e) {
   }, true);
 })();
 </script>
+<script>
+// Permanent Saved User IDs / Contacts Manager (Never Disappears on Reload)
+(function() {
+  function getSavedContacts() {
+    return JSON.parse(localStorage.getItem('wu_saved_contacts') || '[]');
+  }
+
+  function saveContactId(u) {
+    if (!u || u.indexOf('Comm:') === 0) return;
+    var me = localStorage.getItem('wu_me');
+    if (u === me) return;
+    var list = getSavedContacts();
+    if (list.indexOf(u) === -1) {
+      list.unshift(u);
+      localStorage.setItem('wu_saved_contacts', JSON.stringify(list));
+    }
+  }
+
+  // 1. Jab bhi New Chat ya Open Chat karein toh ID automatically Save ho jaye
+  var prevStart = window.startNewChat;
+  window.startNewChat = function() {
+    var inp = document.querySelector('#modal-new-chat input');
+    var u = inp ? inp.value.trim() : '';
+    if (u) saveContactId(u);
+    if (typeof prevStart === 'function') prevStart();
+  };
+
+  var prevOpen = window.openChat;
+  window.openChat = async function(u) {
+    if (u) saveContactId(u);
+    if (typeof prevOpen === 'function') await prevOpen(u);
+  };
+
+  // 2. Chat Header mein "➕ Save ID" button aur Chat List mein Saved IDs hamesha dikhayein
+  setInterval(function() {
+    var me = localStorage.getItem('wu_me');
+    if (!me) return;
+
+    // Chat Header mein Save ID button add karein agar abhi nahi hai
+    var cheader = document.querySelector('#chat-box .cheader');
+    if (cheader && !document.getElementById('save-id-btn')) {
+      var btn = document.createElement('button');
+      btn.id = 'save-id-btn';
+      btn.type = 'button';
+      btn.title = 'Save User ID in Contacts';
+      btn.style.cssText = 'background:rgba(255,255,255,0.2);color:#fff;border:1px solid rgba(255,255,255,0.4);border-radius:12px;padding:3px 9px;font-size:11px;font-weight:bold;cursor:pointer;margin-right:6px;';
+      btn.innerText = '➕ Save ID';
+      btn.onclick = function(e) {
+        e.stopPropagation();
+        var target = window.OTHER || (typeof OTHER !== 'undefined' ? OTHER : '');
+        if (target) {
+          saveContactId(target);
+          if (typeof toast === 'function') toast('✅ ID "' + target + '" saved permanently!');
+        }
+      };
+      var iconsWrap = cheader.lastElementChild;
+      if (iconsWrap) iconsWrap.insertBefore(btn, iconsWrap.firstChild);
+    }
+
+    // User List mein tamam Saved IDs ko ensure karein ke woh hamesha dikhti rahein
+    var userList = document.getElementById('user-list');
+    if (!userList) return;
+    var saved = getSavedContacts();
+    saved.forEach(function(u) {
+      var exists = false;
+      userList.querySelectorAll('.user-item b').forEach(function(b) {
+        if (b.textContent.trim() === u) exists = true;
+      });
+      if (!exists) {
+        var row = document.createElement('div');
+        row.className = 'user-item';
+        row.onclick = function() {
+          if (typeof window.openChat === 'function') window.openChat(u);
+        };
+        row.innerHTML =
+          '<div style="display:flex;align-items:center;gap:12px;">' +
+            '<div class="avatar-circle">' + u.charAt(0).toUpperCase() + '</div>' +
+            '<div><b>' + u + '</b><div style="font-size:12px;color:#667781;">Saved contact</div></div>' +
+          '</div>';
+        userList.appendChild(row);
+      }
+    });
+  }, 1500);
+})();
+</script>
 </body>
 </html>
