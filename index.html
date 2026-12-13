@@ -2114,11 +2114,16 @@ window.wuContactAction = function(action, u, e) {
   var blocked = window.wuGetBlocked();
 
   if (action === 'add') {
+    var delList = JSON.parse(localStorage.getItem('wu_deleted_users') || '[]');
+    delList = delList.filter(function(x) { return x !== target; });
+    localStorage.setItem('wu_deleted_users', JSON.stringify(delList));
+
     if (saved.indexOf(target) === -1) {
       saved.unshift(target);
       localStorage.setItem('wu_saved_contacts', JSON.stringify(saved));
     }
     if (typeof toast === 'function') toast('✅ "' + target + '" Added to Saved Contacts!');
+
   } else if (action === 'block') {
     var idx = blocked.indexOf(target);
     if (idx === -1) {
