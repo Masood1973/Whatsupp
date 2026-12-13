@@ -2893,5 +2893,150 @@ document.addEventListener('click', function(e) {
   }, 600);
 })();
 </script>
+<script>
+// Mandatory Country Code Selector & Strict Validation for Sign Up & Sign In
+(function() {
+  var codes = [
+    { c: '+974', n: '🇶🇦 +974 (Qatar)' },
+    { c: '+92',  n: '🇵🇰 +92 (Pakistan)' },
+    { c: '+91',  n: '🇮🇳 +91 (India)' },
+    { c: '+971', n: '🇦🇪 +971 (UAE)' },
+    { c: '+966', n: '🇸🇦 +966 (KSA)' },
+    { c: '+965', n: '🇰🇼 +965 (Kuwait)' },
+    { c: '+968', n: '🇴🇲 +968 (Oman)' },
+    { c: '+973', n: '🇧🇭 +973 (Bahrain)' },
+    { c: '+44',  n: '🇬🇧 +44 (UK)' },
+    { c: '+1',   n: '🇺🇸 +1 (USA/CA)' },
+    { c: '+20',  n: '🇪🇬 +20 (Egypt)' },
+    { c: '+63',  n: '🇵🇭 +63 (Philippines)' }
+  ];
+
+  // 1. Add Country Code Dropdown Next to Sign Up Mobile Input (#up-phone)
+  var upPhone = document.getElementById('up-phone');
+  if (upPhone && !document.getElementById('up-cc')) {
+    var wrap = document.createElement('div');
+    wrap.style.cssText = 'display:flex;gap:6px;margin-bottom:8px;align-items:center;';
+    upPhone.parentNode.insertBefore(wrap, upPhone);
+
+    var sel = document.createElement('select');
+    sel.id = 'up-cc';
+    sel.style.cssText = 'padding:10px 6px;border:1px solid #ccc;border-radius:8px;font-size:13px;background:#fff;max-width:130px;flex-shrink:0;';
+    codes.forEach(function(item) {
+      var opt = document.createElement('option');
+      opt.value = item.c;
+      opt.textContent = item.n;
+      sel.appendChild(opt);
+    });
+
+    upPhone.style.marginBottom = '0';
+    upPhone.style.flex = '1';
+    upPhone.placeholder = 'Mobile Number (without country code)';
+    wrap.appendChild(sel);
+    wrap.appendChild(upPhone);
+  }
+
+  // Helper: Combine Country Code + Local Number Cleanly
+  function getFullSignUpPhone() {
+    var cc = document.getElementById('up-cc') ? document.getElementById('up-cc').value : '';
+    var raw = (document.getElementById('up-phone').value || '').trim().replace(/[\s\-()]/g, '');
+    if (raw.indexOf('+') === 0) return raw;
+    raw = raw.replace(/^0+/, '');
+    return cc + raw;
+  }
+
+  // 2. Enforce Country Code on Send OTP & Sign Up
+  var origSendOTP = window.sendSingleOTP;
+  window.sendSingleOTP = function() {
+    var raw = (document.getElementById('up-phone').value || '').trim();
+    if (!raw || raw.replace(/[^0-9]/g, '').length < 6) {
+      return msgBox('⚠️ Country code ke saath sahi Mobile Number darj karein!');
+    }
+    var fullNum = getFullSignUpPhone();
+    if (!/^\+[1-9][0-9]{7,14}$/.test(fullNum)) {
+      return msgBox('⚠️ Country code zaroori hai (maslan +97433001122)!');
+    }
+    if (typeof origSendOTP === 'function') origSendOTP();
+  };
+
+  var origSignUp = window.doSignUp;
+  window.doSignUp = async function(e) {
+    var fullNum = getFullSignUpPhone();
+    if (!/^\+[1-9][0-9]{7,14}$/.test(fullNum)) {
+      if (e) e.preventDefault();
+      return msgBox('⚠️ Mobile number ke saath Country Code (+974, +92, +91...) zaroori hai!');
+    }
+    // Temporarily put full +CountryCodeNumber into #up-phone for database save
+    var inp = document.getElementById('up-phone');
+    var oldVal = inp.value;
+    inp.value = fullNum;
+    if (typeof origSignUp === 'function') {
+      await origSignUp(e);
+    }
+    inp.value = oldVal;
+  };
+
+  // 3. Enforce Strict Country Code (+XXX...) When Logging In With Mobile Number
+  var inU = document.getElementById('in-u');
+  if (inU) {
+    inU.placeholder = 'User ID, Email, or +CountryCode Mobile (e.g. +97433001122)';
+  }
+
+  window.doSignIn = async function(e) {
+    if (e) e.preventDefault();
+    var rawId = (document.getElementById('in-u').value || '').trim();
+    var rawPass = (document.getElementById('in-p').value || '').trim();
+    if (!rawId || !rawPass) return alert('⚠️ User ID, Email, ya +CountryCode Mobile aur Password likhein!');
+
+    var box = document.getElementById('auth-alert');
+    if (box) { box.style.display = 'block'; box.innerText = 'Signing in...'; }
+
+    // Check if user entered digits without '+' (looks like phone without country code)
+    var compact = rawId.replace(/[\s\-()]/g, '');
+    if (/^[0-9]{7,15}$/.test(compact)) {
+      if (box) box.innerText = '⚠️ Mobile login ke liye Country Code (+974, +92, +91...) lagana zaroori hai!';
+      return;
+    }
+
+    try {
+      var apiUrl = typeof API !== 'undefined' ? API : '';
+      var apiKey = typeof KEY !== 'undefined' ? KEY : '';
+      var pVal = encodeURIComponent(rawPass);
+      var d = [];
+
+      if (compact.indexOf('+') === 0) {
+        if (!/^\+[1-9][0-9]{7,14}$/.test(compact)) {
+          if (box) box.innerText = '⚠️ Sahi Country Code ke saath Mobile Number likhein (maslan +97433001122)!';
+          return;
+        }
+        var resPhone = await fetch(apiUrl + 'users_v2?password=eq.' + pVal + '&select=*', {
+          headers: { apikey: apiKey, Authorization: 'Bearer ' + apiKey }
+        });
+        var matches = await resPhone.json();
+        if (Array.isArray(matches)) {
+          d = matches.filter(function(u) {
+            return String(u.phone || '').replace(/[\s\-()]/g, '') === compact;
+          });
+        }
+      } else {
+        var idVal = encodeURIComponent(rawId);
+        var res = await fetch(apiUrl + 'users_v2?or=(username.eq.' + idVal + ',email.eq.' + idVal + ')&password=eq.' + pVal + '&select=*', {
+          headers: { apikey: apiKey, Authorization: 'Bearer ' + apiKey }
+        });
+        d = await res.json();
+      }
+
+      if (!d || !d.length) {
+        if (box) box.innerText = '❌ Ghalat +CountryCode Mobile / User ID / Email ya Password!';
+        return;
+      }
+
+      localStorage.setItem('wu_me', d[0].username);
+      location.reload();
+    } catch (err) {
+      if (box) box.innerText = 'Error: ' + err.message;
+    }
+  };
+})();
+</script>
 </body>
 </html>
