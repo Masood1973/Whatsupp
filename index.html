@@ -3686,5 +3686,13 @@ setInterval(function() {
   }, 250);
 })();
 </script>
+<script>
+// Enable Full-Screen App Install (PWA) on Mobile & PC
+if ('serviceWorker' in navigator) {
+  var swCode = "self.addEventListener('fetch', function(e) {});";
+  var swBlob = new Blob([swCode], { type: 'application/javascript' });
+  navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(function() {});
+}
+</script>
 </body>
 </html>
