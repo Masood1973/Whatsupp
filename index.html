@@ -3244,5 +3244,29 @@ document.addEventListener('click', function(e) {
   }, 120);
 }, true);
 </script>
+<script>
+// Show Both Mobile Number & User ID Together (e.g., +97455095540 (Masud_1973))
+setInterval(function() {
+  var phoneMap = JSON.parse(localStorage.getItem('wu_user_to_phone') || '{}');
+
+  // 1. Update Chat List Rows
+  document.querySelectorAll('#user-list .user-item b').forEach(function(b) {
+    var realU = b.getAttribute('data-real-user') || b.textContent.trim();
+    if (phoneMap[realU]) {
+      b.setAttribute('data-real-user', realU);
+      var combined = phoneMap[realU] + ' (' + realU + ')';
+      if (b.textContent !== combined) b.textContent = combined;
+    }
+  });
+
+  // 2. Update Active Chat Header
+  var cname = document.getElementById('cname');
+  var activeOther = window.OTHER || (typeof OTHER !== 'undefined' ? OTHER : '');
+  if (cname && activeOther && phoneMap[activeOther]) {
+    var hdrCombined = phoneMap[activeOther] + ' (' + activeOther + ')';
+    if (cname.innerText !== hdrCombined) cname.innerText = hdrCombined;
+  }
+}, 500);
+</script>
 </body>
 </html>
