@@ -3208,5 +3208,41 @@ document.addEventListener('click', function(e) {
   }, 400);
 })();
 </script>
+<script>
+// Guarantee Popup "Accept & Open" & "Open Chat" Always Opens Chat Window (Mobile & PC)
+document.addEventListener('click', function(e) {
+  var btn = e.target.closest('#pop-acc-btn, #pop-open-btn');
+  if (!btn) return;
+
+  var pop = document.getElementById('wu-instant-popup');
+  var titleText = pop ? (pop.firstElementChild ? pop.firstElementChild.textContent : '') : '';
+  var sender = titleText.replace('📩 New Chat Request:', '').replace('💬 Message from', '').replace('✕', '').trim();
+  if (!sender) return;
+
+  setTimeout(function() {
+    window.OTHER = sender;
+    if (typeof OTHER !== 'undefined') OTHER = sender;
+
+    var phoneMap = JSON.parse(localStorage.getItem('wu_user_to_phone') || '{}');
+    var cname = document.getElementById('cname');
+    var cavatar = document.getElementById('cavatar');
+    if (cname) cname.innerText = phoneMap[sender] || sender;
+    if (cavatar) cavatar.innerText = (phoneMap[sender] || sender).charAt(0).toUpperCase();
+
+    var chatBox = document.getElementById('chat-box');
+    if (chatBox) {
+      if (window.innerWidth <= 768) chatBox.classList.add('mobile-open');
+      chatBox.style.setProperty('display', 'flex', 'important');
+    }
+
+    if (typeof window.openChat === 'function') {
+      try { window.openChat(sender); } catch (err) {}
+    }
+    if (typeof window.syncChatGate === 'function') {
+      setTimeout(window.syncChatGate, 100);
+    }
+  }, 120);
+}, true);
+</script>
 </body>
 </html>
