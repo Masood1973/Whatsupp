@@ -1320,5 +1320,19 @@ window.doSignIn = async function(e) {
   }
 };
 </script>
+<script>
+// Auto-Hide Sign-In Screen & Open Chat App Immediately When Logged In
+(function() {
+  var savedUser = localStorage.getItem('wu_me');
+  if (savedUser) {
+    var auth = document.getElementById('auth-screen');
+    if (auth) auth.style.setProperty('display', 'none', 'important');
+    if (typeof ME !== 'undefined') ME = savedUser;
+    if (typeof initApp === 'function') {
+      try { initApp(); } catch (e) {}
+    }
+  }
+})();
+</script>
 </body>
 </html>
