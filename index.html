@@ -1293,5 +1293,32 @@ document.addEventListener('submit', function(e) {
   }
 }, true);
 </script>
+<script>
+// Independent Login & Signup Handler (Bypasses Any Syntax Error in Previous Scripts)
+window.doSignIn = async function(e) {
+  if (e) e.preventDefault();
+  var rawId = (document.getElementById("in-u").value || "").trim();
+  var rawPass = (document.getElementById("in-p").value || "").trim();
+  if (!rawId || !rawPass) return alert("⚠️ User ID, Mobile/Email aur Password dono likhein!");
+  var box = document.getElementById("auth-alert");
+  if (box) { box.style.display = "block"; box.innerText = "Signing in..."; }
+  try {
+    var idVal = encodeURIComponent(rawId);
+    var pVal = encodeURIComponent(rawPass);
+    var res = await fetch(API + "users_v2?or=(username.eq." + idVal + ",phone.eq." + idVal + ",email.eq." + idVal + ")&password=eq." + pVal + "&select=*", {
+      headers: { apikey: KEY, Authorization: "Bearer " + KEY }
+    });
+    var d = await res.json();
+    if (!d || !d.length) {
+      if (box) box.innerText = "❌ Ghalat User ID/Mobile/Email ya Password!";
+      return;
+    }
+    localStorage.setItem("wu_me", d[0].username);
+    location.reload();
+  } catch (err) {
+    if (box) box.innerText = "Error: " + err.message;
+  }
+};
+</script>
 </body>
 </html>
