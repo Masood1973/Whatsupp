@@ -1401,11 +1401,13 @@ window.doSignIn = async function(e) {
           ? 'Unread <span style="background:#25D366;color:#fff;padding:1px 6px;border-radius:10px;font-size:11px;margin-left:4px;">' + totalUnread + '</span>'
           : 'Unread';
       }
-      if (txt.indexOf('People') !== -1 || txt.indexOf('Online') !== -1) {
-        var onlineCount = Math.max(0, (totalUsersCount || 1) - 1);
-        ch.innerHTML = 'People <span style="background:#075E54;color:#fff;padding:1px 6px;border-radius:10px;font-size:11px;margin-left:4px;">' + onlineCount + '</span>';
+           if (txt.indexOf('People') !== -1 || txt.indexOf('Online') !== -1) {
+        var mySavedCount = JSON.parse(localStorage.getItem('wu_saved_contacts') || '[]').length;
+        ch.innerHTML = mySavedCount > 0
+          ? 'People <span style="background:#075E54;color:#fff;padding:1px 6px;border-radius:10px;font-size:11px;margin-left:4px;">' + mySavedCount + '</span>'
+          : 'People';
       }
-    });
+
 
     // 2. Per-User Unread Badge in Chat List
     document.querySelectorAll('#user-list .user-item').forEach(function(row) {
