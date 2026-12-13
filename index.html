@@ -2401,5 +2401,22 @@ setInterval(async function() {
   if (typeof window.syncChatGate === 'function') window.syncChatGate();
 }, 2000);
 </script>
+<script>
+// Fix Filter Chips: Clicking "All", "Unread", or "People" Immediately Clears Communities Card
+document.addEventListener('click', function(e) {
+  var chip = e.target.closest('#home .chips .chip');
+  if (!chip) return;
+  var txt = (chip.textContent || '').trim();
+  if (txt.indexOf('Communities') !== -1 || txt === '+') return;
+
+  var userList = document.getElementById('user-list');
+  if (userList && userList.innerHTML.indexOf('Stay connected with a community') !== -1) {
+    userList.innerHTML = '';
+  }
+  if (typeof renderUsers === 'function') {
+    try { renderUsers(); } catch (err) {}
+  }
+}, true);
+</script>
 </body>
 </html>
