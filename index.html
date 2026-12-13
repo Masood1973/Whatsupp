@@ -1805,5 +1805,72 @@ window.openChat = async function(u) {
   }, true);
 })();
 </script>
+<style>
+  /* Problem 1 Fix: Mobile Typing Bar ko Poori Width (100%) Par Center & Fixed Rakhein */
+  @media (max-width: 768px) {
+    #chat-box.mobile-open {
+      display: flex !important;
+      flex-direction: column !important;
+      align-items: stretch !important;
+      position: fixed !important;
+      inset: 0 !important;
+      width: 100% !important;
+      height: 100dvh !important;
+      background: #efeae2 !important;
+      z-index: 99999 !important;
+    }
+
+    #chat-box.mobile-open .cheader,
+    #chat-box.mobile-open #msgs,
+    #chat-box.mobile-open #wu-req-bar {
+      width: 100% !important;
+      max-width: 100% !important;
+      box-sizing: border-box !important;
+    }
+
+    #chat-box.mobile-open .inp {
+      display: flex !important;
+      align-items: center !important;
+      justify-content: space-between !important;
+      width: 100% !important;
+      max-width: 100% !important;
+      left: 0 !important;
+      right: 0 !important;
+      margin: 0 !important;
+      padding: 8px 10px !important;
+      box-sizing: border-box !important;
+    }
+
+    #chat-box.mobile-open #minput {
+      flex: 1 !important;
+      min-width: 0 !important;
+      width: auto !important;
+    }
+  }
+
+  /* Problem 2 Fix: PC Par Request Row ko 100% Clickable Banayein */
+  #user-list .user-item {
+    cursor: pointer !important;
+    pointer-events: auto !important;
+    position: relative !important;
+    z-index: 5 !important;
+  }
+</style>
+
+<script>
+// Problem 2 Fix: Guarantee Request Click Opens Chat on PC & Mobile
+document.addEventListener('click', function(e) {
+  var row = e.target.closest('#user-list .user-item');
+  if (!row) return;
+  var nameEl = row.querySelector('b');
+  if (!nameEl) return;
+  var uname = nameEl.textContent.trim();
+  if (!uname || uname === 'New community') return;
+
+  if (typeof window.openChat === 'function') {
+    window.openChat(uname);
+  }
+}, true);
+</script>
 </body>
 </html>
