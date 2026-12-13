@@ -2581,17 +2581,41 @@ document.addEventListener('click', function(e) {
     if (typeof prevAction === 'function') prevAction(action, target, e);
   };
 
-  // Option B: Inject "➕ Save Contact Only" Button Inside "+ New Chat" Modal
+    // Helper: Foran Main Whatsup Screen (#user-list) Par Saved Contact Row Dikhayein
+  window.renderSavedContactsNow = function() {
+    var userList = document.getElementById('user-list');
+    if (!userList) return;
+    var saved = JSON.parse(localStorage.getItem('wu_saved_contacts') || '[]');
+    saved.forEach(function(u) {
+      var exists = false;
+      userList.querySelectorAll('.user-item b').forEach(function(b) {
+        if (b.textContent.trim() === u) exists = true;
+      });
+      if (!exists) {
+        var row = document.createElement('div');
+        row.className = 'user-item';
+        row.onclick = function() { if (typeof window.openChat === 'function') window.openChat(u); };
+        row.innerHTML =
+          '<div style="display:flex;align-items:center;gap:12px;">' +
+            '<div class="avatar-circle">' + u.charAt(0).toUpperCase() + '</div>' +
+            '<div><b>' + u + '</b><div style="font-size:12px;color:#667781;">Saved contact</div></div>' +
+          '</div>';
+        userList.insertBefore(row, userList.firstChild);
+      }
+    });
+  };
+
+  // Option B: Clean Full-Width "➕ Save Contact" Button Below Cancel/Chat Row
   setInterval(function() {
     var modal = document.getElementById('modal-new-chat');
     if (modal && !document.getElementById('btn-save-contact-only')) {
-      var chatBtn = modal.querySelector('button');
-      if (chatBtn && chatBtn.parentNode) {
+      var mbox = modal.querySelector('.mbox') || modal.firstElementChild;
+      if (mbox) {
         var addOnlyBtn = document.createElement('button');
         addOnlyBtn.id = 'btn-save-contact-only';
         addOnlyBtn.type = 'button';
-        addOnlyBtn.style.cssText = 'width:100%;background:#075E54;color:#fff;border:none;border-radius:10px;padding:10px;font-weight:bold;cursor:pointer;margin-top:8px;';
-        addOnlyBtn.innerText = '➕ Save Contact (Without Messaging)';
+        addOnlyBtn.style.cssText = 'width:100%;background:#075E54;color:#fff;border:none;border-radius:10px;padding:11px;font-size:13px;font-weight:bold;cursor:pointer;margin-top:10px;display:block;';
+        addOnlyBtn.innerText = '➕ Save Contact';
         addOnlyBtn.onclick = async function() {
           var inp = modal.querySelector('input');
           var val = inp ? inp.value.trim() : '';
@@ -2599,10 +2623,14 @@ document.addEventListener('click', function(e) {
           await window.saveUserPermanent(val);
           inp.value = '';
           modal.style.display = 'none';
+          window.renderSavedContactsNow();
         };
-        chatBtn.parentNode.insertBefore(addOnlyBtn, chatBtn.nextSibling);
+        mbox.appendChild(addOnlyBtn);
       }
     }
+
+    // Har cycle mein ensure karein ke saved contacts screen par dikhte rahein
+    window.renderSavedContactsNow();
 
     // Update Header & Row Buttons to show "✓ Added" when user is already saved
     var saved = JSON.parse(localStorage.getItem('wu_saved_contacts') || '[]');
@@ -2628,6 +2656,7 @@ document.addEventListener('click', function(e) {
       }
     });
   }, 1200);
+
 
   // Sync Saved Contacts from Supabase on Load (Cross-Device Sync)
   (async function syncSavedFromCloud() {
