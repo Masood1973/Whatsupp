@@ -2,15 +2,12 @@
   "id": "/",
   "name": "Whatsup Messenger",
   "short_name": "Whatsup",
-  "description": "Fast, private, end-to-end encrypted messaging, audio/video calls, and communities app.",
+  "description": "Private, encrypted messaging, audio/video calls, and communities app.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
-  "orientation": "portrait",
   "background_color": "#075E54",
   "theme_color": "#075E54",
-  "lang": "en",
-  "dir": "ltr",
   "icons": [
     {
       "src": "https://flaticon.com",
