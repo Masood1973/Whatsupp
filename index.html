@@ -3158,5 +3158,55 @@ document.addEventListener('click', function(e) {
   };
 })();
 </script>
+<script>
+// Fix Duplicate Contact Rows When Displaying Phone Number
+(function() {
+  // 1. Update renderSavedContactsNow so it checks BOTH textContent AND data-real-user
+  window.renderSavedContactsNow = function() {
+    var userList = document.getElementById('user-list');
+    if (!userList) return;
+    var saved = JSON.parse(localStorage.getItem('wu_saved_contacts') || '[]');
+    var phoneMap = JSON.parse(localStorage.getItem('wu_user_to_phone') || '{}');
+
+    saved.forEach(function(u) {
+      var exists = false;
+      userList.querySelectorAll('.user-item b').forEach(function(b) {
+        var realU = b.getAttribute('data-real-user') || b.textContent.trim();
+        if (realU === u || b.textContent.trim() === u || (phoneMap[u] && b.textContent.trim() === phoneMap[u])) {
+          exists = true;
+        }
+      });
+      if (!exists) {
+        var row = document.createElement('div');
+        row.className = 'user-item';
+        row.onclick = function() { if (typeof window.openChat === 'function') window.openChat(u); };
+        var disp = phoneMap[u] || u;
+        row.innerHTML =
+          '<div style="display:flex;align-items:center;gap:12px;">' +
+            '<div class="avatar-circle">' + disp.charAt(0).toUpperCase() + '</div>' +
+            '<div><b data-real-user="' + u + '">' + disp + '</b></div>' +
+          '</div>';
+        userList.insertBefore(row, userList.firstChild);
+      }
+    });
+  };
+
+  // 2. Clean up any existing duplicate rows immediately & keep list deduplicated
+  setInterval(function() {
+    var seenNames = {};
+    document.querySelectorAll('#user-list .user-item').forEach(function(row) {
+      var bEl = row.querySelector('b');
+      if (!bEl) return;
+      var key = bEl.getAttribute('data-real-user') || bEl.textContent.trim();
+      if (!key || key === 'New community') return;
+      if (seenNames[key]) {
+        row.remove();
+      } else {
+        seenNames[key] = true;
+      }
+    });
+  }, 400);
+})();
+</script>
 </body>
 </html>
