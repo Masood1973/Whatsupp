@@ -1752,5 +1752,58 @@ window.openChat = async function(u) {
   }
 };
 </script>
+<style>
+  @media (max-width: 768px) {
+    #chat-box.mobile-open {
+      display: flex !important;
+      flex-direction: column !important;
+      position: fixed !important;
+      top: 0 !important;
+      left: 0 !important;
+      right: 0 !important;
+      bottom: 0 !important;
+      width: 100vw !important;
+      height: 100dvh !important;
+      background: #efeae2 !important;
+      z-index: 99999 !important;
+    }
+  }
+</style>
+
+<script>
+// Mobile White Screen 100% Fix: Keep #home intact and slide #chat-box cleanly on top
+(function() {
+  var prevOpenChat = window.openChat;
+  window.openChat = async function(u) {
+    if (!u) return;
+    var homeEl = document.getElementById('home');
+    if (homeEl) homeEl.style.display = 'flex';
+
+    var chatBox = document.getElementById('chat-box');
+    if (chatBox) {
+      chatBox.classList.add('mobile-open');
+      chatBox.style.setProperty('display', 'flex', 'important');
+    }
+
+    if (typeof prevOpenChat === 'function') {
+      await prevOpenChat(u);
+    }
+
+    // Ensure #home stays visible behind #chat-box so screen NEVER goes white
+    if (homeEl) homeEl.style.display = 'flex';
+  };
+
+  // Back button inside chat header closes mobile chat cleanly
+  document.addEventListener('click', function(e) {
+    if (e.target.closest('#chat-box .back-btn') || (e.target.textContent || '').trim() === '←') {
+      var chatBox = document.getElementById('chat-box');
+      if (chatBox) {
+        chatBox.classList.remove('mobile-open');
+        if (window.innerWidth <= 768) chatBox.style.display = 'none';
+      }
+    }
+  }, true);
+})();
+</script>
 </body>
 </html>
