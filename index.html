@@ -2130,12 +2130,29 @@ window.wuContactAction = function(action, u, e) {
       if (typeof toast === 'function') toast('🔓 "' + target + '" Unblocked!');
     }
     if (typeof window.syncChatGate === 'function') window.syncChatGate();
-  } else if (action === 'delete') {
-    if (!confirm('🗑️ Kya aap "' + target + '" ko delete karna chahte hain?')) return;
+    } else if (action === 'delete') {
+    if (!confirm('🗑️ Kya aap "' + target + '" ko permanently delete karna chahte hain?')) return;
     saved = saved.filter(function(x) { return x !== target; });
     localStorage.setItem('wu_saved_contacts', JSON.stringify(saved));
     delete window.wuAcceptedChats[target];
     localStorage.setItem('wu_accepted_chats', JSON.stringify(window.wuAcceptedChats));
+
+    // Permanent Deleted List mein save karein taake Part 3 wapas list mein na laye
+    var delList = JSON.parse(localStorage.getItem('wu_deleted_users') || '[]');
+    if (delList.indexOf(target) === -1) {
+      delList.push(target);
+      localStorage.setItem('wu_deleted_users', JSON.stringify(delList));
+    }
+
+    // Supabase se is user ke purane messages bhi delete kar dein
+    var meNow = localStorage.getItem('wu_me');
+    if (meNow && typeof API !== 'undefined' && typeof KEY !== 'undefined') {
+      fetch(API + 'messages?or=(and(sender.eq.' + encodeURIComponent(meNow) + ',receiver.eq.' + encodeURIComponent(target) + '),and(sender.eq.' + encodeURIComponent(target) + ',receiver.eq.' + encodeURIComponent(meNow) + '))', {
+        method: 'DELETE',
+        headers: { apikey: KEY, Authorization: 'Bearer ' + KEY }
+      }).catch(function() {});
+    }
+
     document.querySelectorAll('#user-list .user-item').forEach(function(r) {
       var b = r.querySelector('b');
       if (b && b.textContent.trim() === target) r.remove();
@@ -2144,9 +2161,9 @@ window.wuContactAction = function(action, u, e) {
       var cb = document.getElementById('chat-box');
       if (cb) cb.style.display = 'none';
     }
-    if (typeof toast === 'function') toast('🗑️ "' + target + '" Deleted!');
+    if (typeof toast === 'function') toast('🗑️ "' + target + '" Permanently Deleted!');
   }
-};
+
 </script>
 <script>
 // PART 2: Strict Accept/Reject Chat Gate & Header Toolbar
@@ -2332,7 +2349,8 @@ setInterval(async function() {
       if (Array.isArray(list)) {
         var seen = {};
         list.forEach(function(m) {
-          if (!m.sender || m.sender === me || seen[m.sender]) return;
+                    var delList = JSON.parse(localStorage.getItem('wu_deleted_users') || '[]');
+          if (!m.sender || m.sender === me || seen[m.sender] || delList.indexOf(m.sender) !== -1) return;
           seen[m.sender] = true;
           var exists = false;
           userList.querySelectorAll('.user-item b').forEach(function(b) { if (b.textContent.trim() === m.sender) exists = true; });
