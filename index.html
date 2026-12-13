@@ -2682,5 +2682,61 @@ document.addEventListener('click', function(e) {
   })();
 })();
 </script>
+<style>
+  #user-list .user-item {
+    position: relative !important;
+  }
+  .wu-hover-pill {
+    display: none;
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: #ffffff;
+    border: 1px solid #d1d7db;
+    border-radius: 20px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.16);
+    padding: 4px 6px;
+    gap: 5px;
+    z-index: 9999;
+  }
+  #user-list .user-item:hover .wu-hover-pill {
+    display: flex !important;
+    align-items: center !important;
+  }
+</style>
+
+<script>
+// Guarantee Hover Menu (✓ Added | 🚫 Block | 🗑️ Delete) on Every Contact Row
+(function() {
+  setInterval(function() {
+    var saved = JSON.parse(localStorage.getItem('wu_saved_contacts') || '[]');
+    var blocked = JSON.parse(localStorage.getItem('wu_blocked_users') || '[]');
+
+    document.querySelectorAll('#user-list .user-item').forEach(function(row) {
+      var bEl = row.querySelector('b');
+      if (!bEl) return;
+      var uname = bEl.textContent.trim();
+      if (!uname || uname === 'New community') return;
+
+      var isSaved = saved.indexOf(uname) !== -1;
+      var isBlocked = blocked.indexOf(uname) !== -1;
+      row.style.opacity = isBlocked ? '0.55' : '1';
+
+      var pill = row.querySelector('.wu-hover-pill');
+      if (!pill) {
+        pill = document.createElement('div');
+        pill.className = 'wu-hover-pill';
+        row.appendChild(pill);
+      }
+
+      pill.innerHTML =
+        '<button type="button" onclick="wuContactAction(\'add\',\'' + uname + '\',event)" style="border:none;border-radius:14px;padding:4px 9px;font-size:11px;font-weight:bold;cursor:pointer;background:' + (isSaved ? '#25D366;color:#fff;' : '#d9fdd3;color:#075E54;') + '">' + (isSaved ? '✓ Added' : '➕ Add') + '</button>' +
+        '<button type="button" onclick="wuContactAction(\'block\',\'' + uname + '\',event)" style="border:none;border-radius:14px;padding:4px 9px;font-size:11px;font-weight:bold;cursor:pointer;background:#fef3c7;color:#92400e;">' + (isBlocked ? '🔓 Unblock' : '🚫 Block') + '</button>' +
+        '<button type="button" onclick="wuContactAction(\'delete\',\'' + uname + '\',event)" style="border:none;border-radius:14px;padding:4px 9px;font-size:11px;font-weight:bold;cursor:pointer;background:#fee2e2;color:#b91c1c;">🗑️ Delete</button>';
+    });
+  }, 800);
+})();
+</script>
 </body>
 </html>
