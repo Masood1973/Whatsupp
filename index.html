@@ -3778,5 +3778,33 @@ if ('serviceWorker' in navigator) {
     ]
   };
 navigator.serviceWorker.register('/sw.js')
+<script>
+// Embed Yellow Circle "wu" Logo in Top Header & Login Screen
+(function() {
+  var wuSvg = '<svg viewBox="0 0 512 512" style="width:100%;height:100%;display:block;"><rect width="512" height="512" rx="115" fill="#25D366"/><path fill="#FFD600" d="M256 104c-86 0-156 64-156 144 0 80 70 144 156 144 26 0 50-6 72-16l68 20-18-62c22-24 34-54 34-86 0-80-70-144-156-144z"/><text x="256" y="276" text-anchor="middle" font-family="Arial,sans-serif" font-weight="900" font-size="115" fill="#ffffff">wu</text></svg>';
+
+  var oldHdr = document.getElementById('wu-hdr-logo');
+  if (oldHdr) oldHdr.remove();
+  var hTitle = document.querySelector('#home .header .title, .header b, #header-title');
+  if (hTitle) {
+    var box = document.createElement('span');
+    box.id = 'wu-hdr-logo';
+    box.style.cssText = 'display:inline-block;width:26px;height:26px;vertical-align:middle;margin-right:8px;';
+    box.innerHTML = wuSvg;
+    hTitle.insertBefore(box, hTitle.firstChild);
+  }
+
+  var oldAuth = document.getElementById('wu-auth-logo');
+  if (oldAuth) oldAuth.remove();
+  var authTitle = document.querySelector('#auth-screen h2, #auth-box h2');
+  if (authTitle) {
+    var aBox = document.createElement('div');
+    aBox.id = 'wu-auth-logo';
+    aBox.style.cssText = 'width:56px;height:56px;margin:0 auto 10px auto;';
+    aBox.innerHTML = wuSvg;
+    authTitle.parentNode.insertBefore(aBox, authTitle);
+  }
+})();
+</script>
 </body>
 </html>
