@@ -2533,5 +2533,125 @@ document.addEventListener('click', function(e) {
   }, 1500);
 })();
 </script>
+<script>
+// BOTH OPTIONS: Permanent Contact Add (Option A: Instant Save + "✓ Added" Badge | Option B: "+ Add Contact" in New Chat Modal)
+(function() {
+  // Helper: Save Contact in LocalStorage + Sync to Supabase so it persists across devices
+  window.saveUserPermanent = async function(targetUser) {
+    var me = localStorage.getItem('wu_me');
+    var u = (targetUser || '').trim();
+    if (!u) return alert('⚠️ Pehle User ID likhein!');
+    if (u === me) return alert('⚠️ Aap apni hi ID add nahi kar sakte!');
+
+    // 1. Remove from deleted list if previously deleted
+    var delList = JSON.parse(localStorage.getItem('wu_deleted_users') || '[]');
+    delList = delList.filter(function(x) { return x !== u; });
+    localStorage.setItem('wu_deleted_users', JSON.stringify(delList));
+
+    // 2. Add to Saved Contacts
+    var saved = JSON.parse(localStorage.getItem('wu_saved_contacts') || '[]');
+    if (saved.indexOf(u) === -1) {
+      saved.unshift(u);
+      localStorage.setItem('wu_saved_contacts', JSON.stringify(saved));
+    }
+
+    // 3. Also store a lightweight contact marker in Supabase so even on PC/Mobile sync it stays saved
+    try {
+      if (me && typeof API !== 'undefined' && typeof KEY !== 'undefined') {
+        await fetch(API + 'messages', {
+          method: 'POST',
+          headers: { apikey: KEY, Authorization: 'Bearer ' + KEY, 'Content-Type': 'application/json' },
+          body: JSON.stringify(new Array({ sender: me, receiver: me, text: 'SAVED_CONTACT:' + u, msg_type: 'text' }))
+        });
+      }
+    } catch (e) {}
+
+    if (typeof toast === 'function') toast('✅ "' + u + '" Added to Contacts!');
+  };
+
+  // Option A Upgrade: Override wuContactAction('add') & show "✓ Added" on Header & Hover Pill
+  var prevAction = window.wuContactAction;
+  window.wuContactAction = async function(action, u, e) {
+    if (e) { e.stopPropagation(); e.preventDefault(); }
+    var target = u || window.OTHER || (typeof OTHER !== 'undefined' ? OTHER : '');
+    if (action === 'add' && target) {
+      await window.saveUserPermanent(target);
+      return;
+    }
+    if (typeof prevAction === 'function') prevAction(action, target, e);
+  };
+
+  // Option B: Inject "➕ Save Contact Only" Button Inside "+ New Chat" Modal
+  setInterval(function() {
+    var modal = document.getElementById('modal-new-chat');
+    if (modal && !document.getElementById('btn-save-contact-only')) {
+      var chatBtn = modal.querySelector('button');
+      if (chatBtn && chatBtn.parentNode) {
+        var addOnlyBtn = document.createElement('button');
+        addOnlyBtn.id = 'btn-save-contact-only';
+        addOnlyBtn.type = 'button';
+        addOnlyBtn.style.cssText = 'width:100%;background:#075E54;color:#fff;border:none;border-radius:10px;padding:10px;font-weight:bold;cursor:pointer;margin-top:8px;';
+        addOnlyBtn.innerText = '➕ Save Contact (Without Messaging)';
+        addOnlyBtn.onclick = async function() {
+          var inp = modal.querySelector('input');
+          var val = inp ? inp.value.trim() : '';
+          if (!val) return alert('⚠️ Pehle User ID likhein!');
+          await window.saveUserPermanent(val);
+          inp.value = '';
+          modal.style.display = 'none';
+        };
+        chatBtn.parentNode.insertBefore(addOnlyBtn, chatBtn.nextSibling);
+      }
+    }
+
+    // Update Header & Row Buttons to show "✓ Added" when user is already saved
+    var saved = JSON.parse(localStorage.getItem('wu_saved_contacts') || '[]');
+    var activeOther = window.OTHER || (typeof OTHER !== 'undefined' ? OTHER : '');
+    var hdrTools = document.getElementById('wu-chat-hdr-tools');
+    if (hdrTools && activeOther) {
+      var addHdrBtn = hdrTools.querySelector('button');
+      if (addHdrBtn) {
+        var isAdded = saved.indexOf(activeOther) !== -1;
+        addHdrBtn.innerText = isAdded ? '✓ Added' : '➕ Add';
+        addHdrBtn.style.background = isAdded ? '#25D366' : 'rgba(255,255,255,0.2)';
+      }
+    }
+
+    document.querySelectorAll('#user-list .user-item').forEach(function(row) {
+      var bEl = row.querySelector('b');
+      if (!bEl) return;
+      var uname = bEl.textContent.trim();
+      var hoverAdd = row.querySelector('.wu-hover-actions .wu-hbtn');
+      if (hoverAdd) {
+        var isRowAdded = saved.indexOf(uname) !== -1;
+        hoverAdd.innerText = isRowAdded ? '✓ Added' : '➕ Add';
+      }
+    });
+  }, 1200);
+
+  // Sync Saved Contacts from Supabase on Load (Cross-Device Sync)
+  (async function syncSavedFromCloud() {
+    var me = localStorage.getItem('wu_me');
+    if (!me || typeof API === 'undefined' || typeof KEY === 'undefined') return;
+    try {
+      var res = await fetch(API + 'messages?sender=eq.' + encodeURIComponent(me) + '&receiver=eq.' + encodeURIComponent(me) + '&text=like.SAVED_CONTACT:*&order=id.desc&limit=50', {
+        headers: { apikey: KEY, Authorization: 'Bearer ' + KEY }
+      });
+      var rows = await res.json();
+      if (Array.isArray(rows) && rows.length > 0) {
+        var saved = JSON.parse(localStorage.getItem('wu_saved_contacts') || '[]');
+        var delList = JSON.parse(localStorage.getItem('wu_deleted_users') || '[]');
+        rows.forEach(function(r) {
+          var u = (r.text || '').replace('SAVED_CONTACT:', '').trim();
+          if (u && delList.indexOf(u) === -1 && saved.indexOf(u) === -1) {
+            saved.push(u);
+          }
+        });
+        localStorage.setItem('wu_saved_contacts', JSON.stringify(saved));
+      }
+    } catch (e) {}
+  })();
+})();
+</script>
 </body>
 </html>
