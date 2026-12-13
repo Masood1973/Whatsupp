@@ -1656,5 +1656,53 @@ document.addEventListener('click', function(e) {
   window.startNewChat();
 }, true);
 </script>
+<script>
+// Auto-Add Incoming Chat Requests to Receiver's Chat List & Show Accept/Reject Immediately
+(function() {
+  setInterval(async function() {
+    var me = localStorage.getItem('wu_me');
+    if (!me || typeof API === 'undefined' || typeof KEY === 'undefined') return;
+
+    try {
+      var res = await fetch(API + 'messages?receiver=eq.' + encodeURIComponent(me) + '&order=id.desc&limit=20', {
+        headers: { apikey: KEY, Authorization: 'Bearer ' + KEY }
+      });
+      var list = await res.json();
+      if (!Array.isArray(list)) return;
+
+      var userList = document.getElementById('user-list');
+      if (!userList) return;
+
+      var seen = {};
+      list.forEach(function(m) {
+        if (!m.sender || m.sender === me || seen[m.sender]) return;
+        seen[m.sender] = true;
+
+        // Check if sender already exists in #user-list
+        var exists = false;
+        userList.querySelectorAll('.user-item b').forEach(function(b) {
+          if (b.textContent.trim() === m.sender) exists = true;
+        });
+
+        if (!exists) {
+          var row = document.createElement('div');
+          row.className = 'user-item';
+          row.style.cssText = 'background:#fefce8;border-left:4px solid #25D366;';
+          row.onclick = function() {
+            if (typeof window.openChat === 'function') window.openChat(m.sender);
+          };
+          row.innerHTML =
+            '<div style="display:flex;align-items:center;gap:12px;">' +
+              '<div class="avatar-circle" style="background:#25D366;color:#fff;">' + m.sender.charAt(0).toUpperCase() + '</div>' +
+              '<div><b>' + m.sender + '</b><div style="font-size:12px;color:#075E54;font-weight:bold;">📩 New Chat Request — Tap to Accept/Reject</div></div>' +
+            '</div>' +
+            '<span style="background:#25D366;color:#fff;padding:3px 9px;border-radius:12px;font-size:11px;font-weight:bold;">Request</span>';
+          userList.insertBefore(row, userList.firstChild);
+        }
+      });
+    } catch (e) {}
+  }, 2000);
+})();
+</script>
 </body>
 </html>
