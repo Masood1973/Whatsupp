@@ -3638,5 +3638,50 @@ setInterval(function() {
   }, true);
 })();
 </script>
+<script>
+// ZERO-FLICKER LOCK: Stops All Competing Loops from Overwriting Contact Name & User ID
+(function() {
+  setInterval(function() {
+    var dir = JSON.parse(localStorage.getItem('wu_user_directory') || '{}');
+    var phoneAddedMap = JSON.parse(localStorage.getItem('wu_user_to_phone') || '{}');
+
+    document.querySelectorAll('#user-list .user-item').forEach(function(row) {
+      var bEl = row.querySelector('b');
+      if (!bEl) return;
+
+      var realU = bEl.getAttribute('data-real-user');
+      if (!realU) {
+        var raw = bEl.textContent.trim();
+        if (!raw || raw === 'New community') return;
+        realU = raw;
+        bEl.setAttribute('data-real-user', realU);
+      }
+
+      var fullName = dir[realU] || '';
+      var addedByPhone = !!phoneAddedMap[realU];
+      var targetTitle = (addedByPhone && fullName) ? fullName : realU;
+      var targetSub = addedByPhone ? ('ID: ' + realU) : fullName;
+
+      // Sirf tabhi update karein jab text waqai mukhtalif ho (No unnecessary DOM writes = Zero Flicker)
+      if (bEl.textContent !== targetTitle) {
+        bEl.textContent = targetTitle;
+      }
+
+      var subEl = row.querySelector('.wu-dir-sub');
+      if (targetSub) {
+        if (!subEl) {
+          subEl = document.createElement('div');
+          subEl.className = 'wu-dir-sub';
+          subEl.style.cssText = 'font-size:12px;color:#667781;margin-top:2px;';
+          bEl.parentNode.appendChild(subEl);
+        }
+        if (subEl.textContent !== targetSub) {
+          subEl.textContent = targetSub;
+        }
+      }
+    });
+  }, 250);
+})();
+</script>
 </body>
 </html>
