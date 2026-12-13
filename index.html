@@ -1622,7 +1622,7 @@ window.sendMsg = async function() {
 <script>
 // Direct Self-Contained "New Chat" Modal Handler (Works Even If External Scripts Fail)
 window.startNewChat = function() {
-  var inp = document.getElementById('new-chat-u');
+  var inp = document.querySelector('#modal-new-chat input');
   var u = inp ? inp.value.trim() : '';
   if (!u) return alert('⚠️ Pehle User ID likhein!');
 
