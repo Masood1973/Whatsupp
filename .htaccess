@@ -1,0 +1,2 @@
+AddType application/manifest+json .json
+Header set Access-Control-Allow-Origin "*"

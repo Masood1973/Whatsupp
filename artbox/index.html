@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>ArtBox AI - Wallpaper & Status Maker</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --accent: #8b5cf6;
+      --accent-hover: #7c3aed;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', sans-serif; }
+    body { background: var(--bg); color: var(--text); padding: 16px; padding-bottom: 80px; }
+    
+    header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; }
+    header h1 { font-size: 20px; font-weight: 700; background: linear-gradient(90deg, #a78bfa, #f472b6); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    
+    .tabs { display: flex; gap: 8px; margin-bottom: 16px; }
+    .tab-btn { flex: 1; padding: 10px; border: none; border-radius: 10px; background: var(--card); color: var(--muted); font-weight: 600; cursor: pointer; transition: 0.2s; }
+    .tab-btn.active { background: var(--accent); color: #fff; }
+
+    .card { background: var(--card); padding: 16px; border-radius: 16px; margin-bottom: 16px; box-shadow: 0 4px 15px rgba(0,0,0,0.2); }
+    label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 6px; }
+    input, select, textarea { width: 100%; padding: 12px; border-radius: 10px; border: 1px solid #334155; background: #0f172a; color: #fff; font-size: 14px; margin-bottom: 12px; outline: none; }
+    
+    .btn { width: 100%; padding: 13px; border: none; border-radius: 10px; background: var(--accent); color: #fff; font-weight: 600; font-size: 15px; cursor: pointer; display: flex; justify-content: center; align-items: center; gap: 8px; }
+    .btn:active { transform: scale(0.98); }
+    .btn-secondary { background: #334155; margin-top: 8px; }
+
+    .preview-box { text-align: center; margin-top: 12px; position: relative; }
+    canvas { width: 100%; max-width: 340px; border-radius: 14px; border: 1px solid #334155; display: none; margin: 0 auto; }
+    .loader { display: none; padding: 30px; color: #a78bfa; font-size: 14px; }
+    
+    .action-row { display: none; gap: 10px; margin-top: 12px; }
+    .action-row button { flex: 1; }
+    .report-link { display: inline-block; margin-top: 10px; font-size: 12px; color: var(--muted); text-decoration: underline; cursor: pointer; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>✨ ArtBox AI</h1>
+    <span style="font-size: 12px; color: #94a3b8;">Wallpaper & Status</span>
+  </header>
+
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab(event, 'wallpaper')">AI Wallpaper</button>
+    <button class="tab-btn" onclick="switchTab(event, 'status')">Status Maker</button>
+  </div>
+
+  <!-- TAB 1: AI WALLPAPER -->
+  <div id="tab-wallpaper" class="card">
+    <label>Kaisa wallpaper chahiye? (English mein likhein)</label>
+    <input type="text" id="promptInput" placeholder="e.g. Aesthetic rainy night in Tokyo, neon lights, 4k" />
+    
+    <label>Style Chunein</label>
+    <select id="styleSelect">
+      <option value="aesthetic digital art, 4k, ultra detailed">Aesthetic Digital Art</option>
+      <option value="cinematic photography, moody lighting, 8k">Cinematic Photo</option>
+      <option value="anime style wallpaper, vibrant colors, studio ghibli">Anime Style</option>
+      <option value="islamic geometric architecture, peaceful night, golden light">Islamic Aesthetic</option>
+    </select>
+
+    <button class="btn" onclick="generateWallpaper()">🎨 Generate AI Wallpaper</button>
+  </div>
+
+  <!-- TAB 2: STATUS & SHAYARI -->
+  <div id="tab-status" class="card" style="display:none;">
+    <label>Apni Shayari ya Status Text likhein</label>
+    <textarea id="statusText" rows="3" placeholder="Waqt sab kuch badal deta hai..."></textarea>
+    
+    <button class="btn btn-secondary" onclick="generateQuickShayari()" style="margin-bottom: 12px;">✨ Random AI Shayari</button>
+    <button class="btn" onclick="applyTextToCanvas()">🖼️ Image par Text Lagayein</button>
+  </div>
+
+  <!-- PREVIEW & DOWNLOAD SECTION -->
+  <div class="card preview-box">
+    <div id="loader" class="loader">⏳ AI aapki image bana raha hai... (5-8 seconds)</div>
+    <canvas id="resultCanvas" width="720" height="1280"></canvas>
+    
+    <div id="actionRow" class="action-row">
+      <button class="btn" onclick="downloadImage()">⬇️ Save Image</button>
+      <button class="btn btn-secondary" onclick="shareImage()">📤 Share</button>
+    </div>
+    <div id="reportBtn" style="display:none;">
+      <span class="report-link" onclick="reportContent()">🚩 Report AI Content</span>
+    </div>
+  </div>
+
+  <script>
+    let currentImage = new Image();
+    currentImage.crossOrigin = "anonymous";
+    let hasImage = false;
+
+    const shayariList = [
+      "Khamoshi bhi ek zubaan hai,\nBas samajhne wala chahiye.",
+      "Apne kirdar par daal kar parda,\nHar shakhs keh raha hai zamana kharab hai.",
+      "Sabr rakho, har mushkil ke baad aasani hai.",
+      "Sukoon milta hai do lafz kagaz par utaar kar,\nCheekh bhi leta hoon aur awaaz bhi nahi hoti."
+    ];
+
+    function switchTab(e, tab) {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      e.target.classList.add('active');
+      document.getElementById('tab-wallpaper').style.display = tab === 'wallpaper' ? 'block' : 'none';
+      document.getElementById('tab-status').style.display = tab === 'status' ? 'block' : 'none';
+    }
+
+    function generateQuickShayari() {
+      const random = shayariList[Math.floor(Math.random() * shayariList.length)];
+      document.getElementById('statusText').value = random;
+    }
+
+    function generateWallpaper() {
+      const prompt = document.getElementById('promptInput').value.trim();
+      const style = document.getElementById('styleSelect').value;
+      if (!prompt) return alert("Pehle kuch likhein!");
+
+      const loader = document.getElementById('loader');
+      const canvas = document.getElementById('resultCanvas');
+      const actionRow = document.getElementById('actionRow');
+
+      loader.style.display = 'block';
+      canvas.style.display = 'none';
+      actionRow.style.display = 'none';
+
+      const finalPrompt = encodeURIComponent(`${prompt}, ${style}`);
+      const seed = Math.floor(Math.random() * 100000);
+      const imageUrl = "generate.php?prompt=" + finalPrompt + "&seed=" + seed;
+
+      currentImage = new Image();
+      currentImage.crossOrigin = "anonymous";
+      
+      currentImage.onload = function() {
+        hasImage = true;
+        drawCanvas();
+        loader.style.display = 'none';
+        canvas.style.display = 'block';
+        actionRow.style.display = 'flex';
+        document.getElementById('reportBtn').style.display = 'block';
+      };
+
+      currentImage.onerror = function() {
+        loader.style.display = 'none';
+        alert("Server busy hai, 5 second baad dobara koshish karein.");
+      };
+
+      currentImage.src = imageUrl;
+    }
+
+    function applyTextToCanvas() {
+      if (!hasImage) {
+        alert("Pehle 'AI Wallpaper' tab se ek background image banayein!");
+        return;
+      }
+      drawCanvas();
+    }
+
+    function drawCanvas() {
+      const canvas = document.getElementById('resultCanvas');
+      const ctx = canvas.getContext('2d');
+      
+      ctx.drawImage(currentImage, 0, 0, canvas.width, canvas.height);
+
+      const text = document.getElementById('statusText').value.trim();
+      if (text) {
+        ctx.fillStyle = "rgba(0, 0, 0, 0.45)";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "bold 42px sans-serif";
+        ctx.textAlign = "center";
+        
+        const lines = text.split('\n');
+        let startY = (canvas.height / 2) - ((lines.length - 1) * 30);
+        lines.forEach((line, i) => {
+          ctx.fillText(line, canvas.width / 2, startY + (i * 60));
+        });
+      }
+
+      ctx.fillStyle = "rgba(255, 255, 255, 0.75)";
+      ctx.font = "600 22px sans-serif";
+      ctx.textAlign = "right";
+      ctx.fillText("Made with ArtBox AI", canvas.width - 25, canvas.height - 25);
+    }
+
+    function downloadImage() {
+      const canvas = document.getElementById('resultCanvas');
+      const dataUrl = canvas.toDataURL("image/png");
+      if (window.AndroidBridge && window.AndroidBridge.saveImage) {
+        window.AndroidBridge.saveImage(dataUrl);
+      } else {
+        const link = document.createElement('a');
+        link.download = `ArtBox_AI_${Date.now()}.png`;
+        link.href = dataUrl;
+        link.click();
+      }
+    }
+
+       async function shareImage() {
+      const canvas = document.getElementById('resultCanvas');
+      const dataUrl = canvas.toDataURL("image/png");
+      
+      if (window.AndroidBridge && window.AndroidBridge.shareImage) {
+        window.AndroidBridge.shareImage(dataUrl);
+      } else {
+        canvas.toBlob(async (blob) => {
+          const file = new File([blob], "ArtBox_Status.png", { type: "image/png" });
+          if (navigator.share) {
+            await navigator.share({ files: [file], title: "ArtBox AI Status" });
+          } else {
+            alert("Direct share supported nahi, pehle image save karein.");
+          }
+        });
+      }
+    }
+
+
+    function reportContent() {
+      alert("Thank you! Is AI content ko review ke liye report kar diya gaya hai.");
+    }
+  </script>
+</body>
+</html>

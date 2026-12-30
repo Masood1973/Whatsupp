@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "com.whatsupbox.leafchat",
+        "sha256_cert_fingerprints": ["C6:62:03:71:E2:C8:0E:6D:71:A9:69:E2:33:18:4F:0B:FB:13:67:31:08:E7:29:FD:D3:0D:CB:D8:13:20:23:CE"]
+      }
+    }]
