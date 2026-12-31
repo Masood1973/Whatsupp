@@ -289,7 +289,7 @@ if ($selected_comm_id > 0) {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>LeafChat - Communities</title>
+    <title>CalyxChat - Communities</title>
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
         body { background-color: #ffffff; color: #111b21; padding-bottom: 70px; }
@@ -418,7 +418,7 @@ if ($selected_comm_id > 0) {
                     <div class="tree-icon" style="background:#f0f2f5;"><?= htmlspecialchars($ag['icon']) ?></div>
                     <div>
                         <strong style="font-size:15.5px; display:block;"><?= htmlspecialchars($ag['name']) ?></strong>
-                        <span style="font-size:12px; color:#00a884; font-weight:600;">New</span>
+                        <span style="font-size:12px; color:#10B981; font-weight:600;">New</span>
                     </div>
                 </div>
                 <div style="display:flex; align-items:center; gap:8px;">
@@ -444,7 +444,7 @@ if ($selected_comm_id > 0) {
     $cg_msgs = $msg_st->fetchAll(PDO::FETCH_ASSOC);
     $can_post = ((int)$curr_cg['is_announcement'] === 0) || $is_comm_admin;
 ?>
-    <div style="display:flex; flex-direction:column; height:calc(100vh - 60px); background:#efeae2;">
+    <div style="display:flex; flex-direction:column; height:calc(100vh - 60px); background:#EDF7F1;">
         <div class="wa-header" style="background:#f0f2f5;">
             <div style="display:flex; align-items:center; gap:10px;">
                 <a href="communities.php?comm_id=<?= $selected_comm_id ?>" style="text-decoration:none; color:#111b21; font-size:20px; font-weight:bold;">←</a>
@@ -483,7 +483,7 @@ if ($selected_comm_id > 0) {
                 <input type="hidden" name="cg_id" value="<?= $active_cg_id ?>">
                 <input type="hidden" name="community_id" value="<?= $selected_comm_id ?>">
                 <input type="text" name="cg_message" placeholder="Type a message..." required style="flex:1; border:none; border-radius:20px; padding:10px 14px; outline:none; font-size:14px;">
-                <button type="submit" style="background:#00a884; color:#fff; border:none; border-radius:50%; width:40px; height:40px; font-size:16px; cursor:pointer;">➤</button>
+                <button type="submit" style="background:#10B981; color:#fff; border:none; border-radius:50%; width:40px; height:40px; font-size:16px; cursor:pointer;">➤</button>
             </form>
         <?php else: ?>
             <div style="background:#f0f2f5; padding:12px; text-align:center; font-size:12.5px; color:#667781;">

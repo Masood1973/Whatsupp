@@ -8,7 +8,7 @@ $my_full_name = $me_user['name'] ?? 'User';
     </div>
 
     <div class="search-wrap">
-        <div class="search-input-box" style="border: 1.5px solid #1daa61; background: #ffffff;">
+        <div class="search-input-box" style="border: 1.5px solid #10B981; background: #ffffff;">
             <span>🔍</span>
             <input type="text" id="settingSearch" onkeyup="filterSettings()" placeholder="Search">
         </div>
@@ -75,7 +75,7 @@ $my_full_name = $me_user['name'] ?? 'User';
             <div style="width: 36px; font-size: 19px;">🚪</div>
             <div>
                 <strong style="font-size: 15px; display: block;">Log out</strong>
-                <span style="font-size: 12.5px; color: #667781;">Sign out from LeafChat Web</span>
+                <span style="font-size: 12.5px; color: #667781;">Sign out from CalyxChat Web</span>
             </div>
         </a>
     </div>
@@ -87,7 +87,7 @@ $my_full_name = $me_user['name'] ?? 'User';
         <div class="promo-card">
             <div style="font-size: 48px;">💻📱</div>
             <h3>Voice and video calling is now available</h3>
-            <p>Now you can make and join calls on LeafChat Web.</p>
+            <p>Now you can make and join calls on CalyxChat Web.</p>
             <a href="desktop.php?tab=calls" class="btn-calls">Go to Calls</a>
         </div>
         <div class="quick-grid">

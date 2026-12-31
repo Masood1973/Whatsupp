@@ -1,8 +1,8 @@
 {
   "id": "/index.php",
-  "name": "LeafChat",
-  "short_name": "LeafChat",
-  "description": "Fast, reliable text, audio, and video communication app.",
+  "name": "CalyxChat",
+  "short_name": "CalyxChat",
+  "description": "CalyxChat - Connect Naturally. Private voice, HD video, and encrypted messaging.",
   "lang": "en",
   "dir": "ltr",
   "scope": "/",
@@ -10,8 +10,8 @@
   "display": "standalone",
   "display_override": ["window-controls-overlay", "tabbed", "standalone", "minimal-ui"],
   "orientation": "portrait",
-  "background_color": "#ffffff",
-  "theme_color": "#075E54",
+  "background_color": "#071511",
+  "theme_color": "#0B3D2E",
   "categories": ["social", "communication"],
   "prefer_related_applications": false,
   "related_applications": [
@@ -50,9 +50,9 @@
   },
   "widgets": [
     {
-      "name": "LeafChat Quick Chats",
-      "short_name": "LeafChat",
-      "description": "Quick access to recent LeafChat messages",
+      "name": "CalyxChat Quick Chats",
+      "short_name": "CalyxChat",
+      "description": "Quick access to recent CalyxChat messages",
       "tag": "leafchat-widget",
       "ms_ac_template": "/index.php",
       "data": "/index.php",
@@ -61,7 +61,7 @@
         {
           "src": "/icon-512.png",
           "sizes": "512x512",
-          "label": "LeafChat Widget"
+          "label": "CalyxChat Widget"
         }
       ],
       "icons": [
@@ -123,14 +123,14 @@
       "sizes": "512x512",
       "type": "image/png",
       "form_factor": "narrow",
-      "label": "LeafChat Mobile"
+      "label": "CalyxChat Mobile"
     },
     {
       "src": "/icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "form_factor": "wide",
-      "label": "LeafChat Desktop"
+      "label": "CalyxChat Desktop"
     }
   ]
 }

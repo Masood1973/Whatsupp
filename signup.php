@@ -48,8 +48,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['send_otp'])) {
                 'password' => password_hash($pass, PASSWORD_DEFAULT)
             ];
 
-            $subject = "Your LeafChat Verification Code: $otp";
-            $message = "Hello $name,\n\nYour 6-digit LeafChat verification OTP is: $otp\n\nDo not share this code with anyone.";
+            $subject = "Your CalyxChat Verification Code: $otp";
+            $message = "Hello $name,\n\nYour 6-digit CalyxChat verification OTP is: $otp\n\nDo not share this code with anyone.";
             $headers = "From: no-reply@" . ($_SERVER['HTTP_HOST'] ?? 'leafchat.com');
             @mail($email, $subject, $message, $headers);
 
@@ -88,9 +88,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['verify_otp'])) {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sign Up - LeafChat</title>
+    <title>Sign Up - CalyxChat</title>
     <link rel="icon" type="image/png" href="leafchat_logo.png?v=3">
-    <meta name="theme-color" content="#059669">
+    <meta name="theme-color" content="#0B3D2E">
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
         body {
@@ -132,8 +132,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['verify_otp'])) {
 <body>
     <div class="auth-card">
         <div class="brand">
-            <img src="leafchat_logo.png?v=3" alt="LeafChat" class="brand-logo">
-            <h2><?= $step === 1 ? 'Create LeafChat Account' : 'Verify OTP' ?></h2>
+            <img src="leafchat_logo.png?v=3" alt="CalyxChat" class="brand-logo">
+            <h2><?= $step === 1 ? 'Create CalyxChat Account' : 'Verify OTP' ?></h2>
             <p><?= $step === 1 ? 'Fast, reliable text, audio, and video communication' : 'Enter the 6-digit code sent to your email' ?></p>
         </div>
 

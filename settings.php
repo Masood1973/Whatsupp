@@ -77,7 +77,7 @@ if (!$me) {
     exit();
 }
 
-$display_name = $me['name'] ?? 'LeafChat User';
+$display_name = $me['name'] ?? 'CalyxChat User';
 $handle = !empty($me['username']) ? '@' . $me['username'] : '@' . strtolower(preg_replace('/\s+/', '', $display_name)) . $current_user_id;
 $status_note = !empty($me['status_note']) ? $me['status_note'] : 'Song on repeat? 🎵';
 ?>
@@ -86,7 +86,7 @@ $status_note = !empty($me['status_note']) ? $me['status_note'] : 'Song on repeat
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Settings - LeafChat</title>
+    <title>Settings - CalyxChat</title>
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
         html, body { background: #ffffff; color: #111b21; padding-bottom: 40px; }
@@ -126,7 +126,7 @@ $status_note = !empty($me['status_note']) ? $me['status_note'] : 'Song on repeat
         .lc-st-modal { display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.65); z-index: 999999; align-items: center; justify-content: center; padding: 16px; }
         .lc-st-card { background: #ffffff; color: #111b21; border-radius: 22px; width: 100%; max-width: 375px; padding: 22px; box-shadow: 0 18px 45px rgba(0,0,0,0.25); max-height: 88vh; overflow-y: auto; }
         .lc-st-inp { width: 100%; padding: 11px 14px; border: 1px solid #cbd5e1; border-radius: 12px; font-size: 14.5px; margin-bottom: 10px; outline: none; }
-        .lc-st-btn { width: 100%; padding: 12px; border: none; border-radius: 22px; background: #00a884; color: #ffffff; font-size: 14.5px; font-weight: 700; cursor: pointer; }
+        .lc-st-btn { width: 100%; padding: 12px; border: none; border-radius: 22px; background: #10B981; color: #ffffff; font-size: 14.5px; font-weight: 700; cursor: pointer; }
     </style>
 
 
@@ -148,7 +148,7 @@ $status_note = !empty($me['status_note']) ? $me['status_note'] : 'Song on repeat
             <input type="hidden" name="avatar_base64" id="avatarBase64Inp" value="">
 
             <div style="text-align:center; background:#f8fafc; padding:18px; border-radius:20px; border:1px solid #e2e8f0; margin-bottom:16px;">
-                <img id="editAvatarPreview" src="<?= (!empty($me['profile_pic']) && file_exists($me['profile_pic'])) ? htmlspecialchars($me['profile_pic']) : '' ?>" style="width:92px; height:92px; border-radius:50%; object-fit:cover; background:#e2e8f0; margin:0 auto 12px; border:3px solid #00a884; display:<?= (!empty($me['profile_pic']) && file_exists($me['profile_pic'])) ? 'block' : 'none' ?>;">
+                <img id="editAvatarPreview" src="<?= (!empty($me['profile_pic']) && file_exists($me['profile_pic'])) ? htmlspecialchars($me['profile_pic']) : '' ?>" style="width:92px; height:92px; border-radius:50%; object-fit:cover; background:#e2e8f0; margin:0 auto 12px; border:3px solid #10B981; display:<?= (!empty($me['profile_pic']) && file_exists($me['profile_pic'])) ? 'block' : 'none' ?>;">
                 <div style="font-size:13px; font-weight:700; color:#334155; margin-bottom:8px;">📷 Choose New Profile Photo</div>
                 <input type="file" name="profile_pic" accept="image/*" onchange="compressAndPreviewAvatar(this)" style="width:100%; padding:10px; background:#ffffff; border:1px solid #cbd5e1; border-radius:12px; font-size:14px;">
                 <button type="button" onclick="removeProfilePicture()" style="background:#ffebee; color:#d32f2f; border:1px solid #ffcdd2; padding:8px 14px; border-radius:8px; font-size:13px; font-weight:600; cursor:pointer; margin-top:8px;">
@@ -366,7 +366,7 @@ $status_note = !empty($me['status_note']) ? $me['status_note'] : 'Song on repeat
             <div class="st-row-ico">👥</div>
             <div class="st-row-text">
                 <div class="st-row-title">Invite a friend</div>
-                <div class="st-row-sub">Share LeafChat with friends</div>
+                <div class="st-row-sub">Share CalyxChat with friends</div>
             </div>
         </div>
 
@@ -380,9 +380,9 @@ $status_note = !empty($me['status_note']) ? $me['status_note'] : 'Song on repeat
     </div>
 
     <div class="eco-section">
-        <div class="eco-label">More in LeafChat</div>
+        <div class="eco-label">More in CalyxChat</div>
         <div class="eco-grid">
-            <a href="leafchat_ai.php" class="eco-btn"><div class="eco-circle">✨</div><span>LeafChat AI</span></a>
+            <a href="leafchat_ai.php" class="eco-btn"><div class="eco-circle">✨</div><span>CalyxChat AI</span></a>
             <a href="updates.php" class="eco-btn"><div class="eco-circle">⭕</div><span>Updates</span></a>
             <a href="communities.php" class="eco-btn"><div class="eco-circle">👥</div><span>Communities</span></a>
             <a href="calls.php" class="eco-btn"><div class="eco-circle">📞</div><span>Calls</span></a>
@@ -391,7 +391,7 @@ $status_note = !empty($me['status_note']) ? $me['status_note'] : 'Song on repeat
 
     <div id="qrModal" class="lc-st-modal" onclick="if(event.target===this) this.style.display='none'">
         <div class="lc-st-card" style="text-align:center;">
-            <strong style="font-size:17px; display:block; margin-bottom:8px;">My LeafChat QR Code</strong>
+            <strong style="font-size:17px; display:block; margin-bottom:8px;">My CalyxChat QR Code</strong>
             <p style="font-size:13px; color:#059669; font-weight:600; margin-bottom:14px;"><?= htmlspecialchars($handle) ?></p>
             <button type="button" onclick="inviteLeafChatFriend()" class="lc-st-btn">📤 Share Invite Link</button>
         </div>
@@ -408,8 +408,8 @@ $status_note = !empty($me['status_note']) ? $me['status_note'] : 'Song on repeat
     <div id="notifModal" class="lc-st-modal" onclick="if(event.target===this) this.style.display='none'"><div class="lc-st-card"><strong>🔔 Notifications</strong><p style="font-size:13.5px; color:#475569; margin:12px 0;">In-app message and incoming call ringtones are active.</p><button type="button" onclick="closeStModal('notifModal')" class="lc-st-btn">Done</button></div></div>
     <div id="storageModal" class="lc-st-modal" onclick="if(event.target===this) this.style.display='none'"><div class="lc-st-card"><strong>🔄 Storage and Data</strong><p style="font-size:13.5px; color:#475569; margin:12px 0;">Photos, voice notes, and documents auto-load over Wi-Fi and Mobile Data.</p><button type="button" onclick="closeStModal('storageModal')" class="lc-st-btn">Done</button></div></div>
     <div id="accessModal" class="lc-st-modal" onclick="if(event.target===this) this.style.display='none'"><div class="lc-st-card"><strong>♿ Accessibility</strong><p style="font-size:13.5px; color:#475569; margin:12px 0;">High-contrast readable cards and scalable system fonts are enabled.</p><button type="button" onclick="closeStModal('accessModal')" class="lc-st-btn">Done</button></div></div>
-    <div id="helpModal" class="lc-st-modal" onclick="if(event.target===this) this.style.display='none'"><div class="lc-st-card"><strong>❓ LeafChat Help</strong><p style="font-size:13.5px; color:#475569; margin:12px 0;">Need assistance? Use LeafChat AI or Send Feedback anytime.</p><button type="button" onclick="closeStModal('helpModal')" class="lc-st-btn">Close</button></div></div>
-    <div id="betaModal" class="lc-st-modal" onclick="if(event.target===this) this.style.display='none'"><div class="lc-st-card"><strong>🧪 LeafChat Beta Program</strong><p style="font-size:13.5px; color:#475569; margin:12px 0;">You already have early access to LeafChat AI, Fingerprint Lock, and Custom Themes!</p><button type="button" onclick="closeStModal('betaModal')" class="lc-st-btn">Awesome!</button></div></div>
+    <div id="helpModal" class="lc-st-modal" onclick="if(event.target===this) this.style.display='none'"><div class="lc-st-card"><strong>❓ CalyxChat Help</strong><p style="font-size:13.5px; color:#475569; margin:12px 0;">Need assistance? Use CalyxChat AI or Send Feedback anytime.</p><button type="button" onclick="closeStModal('helpModal')" class="lc-st-btn">Close</button></div></div>
+    <div id="betaModal" class="lc-st-modal" onclick="if(event.target===this) this.style.display='none'"><div class="lc-st-card"><strong>🧪 CalyxChat Beta Program</strong><p style="font-size:13.5px; color:#475569; margin:12px 0;">You already have early access to CalyxChat AI, Fingerprint Lock, and Custom Themes!</p><button type="button" onclick="closeStModal('betaModal')" class="lc-st-btn">Awesome!</button></div></div>
 
     <div id="feedbackModal" class="lc-st-modal" onclick="if(event.target===this) this.style.display='none'">
         <div class="lc-st-card">
@@ -438,7 +438,7 @@ $status_note = !empty($me['status_note']) ? $me['status_note'] : 'Song on repeat
         }
         function inviteLeafChatFriend() {
             var url = window.location.origin + '/login.php';
-            if (navigator.share) navigator.share({ title: 'Join me on LeafChat', url: url }).catch(function() {});
+            if (navigator.share) navigator.share({ title: 'Join me on CalyxChat', url: url }).catch(function() {});
             else alert('Invite link: ' + url);
         }
     </script>
@@ -489,7 +489,7 @@ $status_note = !empty($me['status_note']) ? $me['status_note'] : 'Song on repeat
                             </div>
                         </div>
                         ${isActive
-                            ? '<span style="background:#1daa61; color:#fff; width:22px; height:22px; border-radius:50%; display:inline-flex; align-items:center; justify-content:center; font-size:12px; font-weight:bold;">✓</span>'
+                            ? '<span style="background:#10B981; color:#fff; width:22px; height:22px; border-radius:50%; display:inline-flex; align-items:center; justify-content:center; font-size:12px; font-weight:bold;">✓</span>'
                             : '<span style="color:#008069; font-size:12px; font-weight:700;">Switch →</span>'
                         }
                     </div>
@@ -498,7 +498,7 @@ $status_note = !empty($me['status_note']) ? $me['status_note'] : 'Song on repeat
 
             if (accounts.length < MAX_ACCOUNTS) {
                 html += `
-                    <a href="login.php?add_account=1" style="display:flex; align-items:center; justify-content:center; gap:8px; margin-top:6px; padding:11px; border-radius:20px; background:#00a884; color:#ffffff; text-decoration:none; font-weight:700; font-size:14px;">
+                    <a href="login.php?add_account=1" style="display:flex; align-items:center; justify-content:center; gap:8px; margin-top:6px; padding:11px; border-radius:20px; background:#10B981; color:#ffffff; text-decoration:none; font-weight:700; font-size:14px;">
                         <span>👤+</span>
                         <span>Add Account (${accounts.length}/${MAX_ACCOUNTS})</span>
                     </a>

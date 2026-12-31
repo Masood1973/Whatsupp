@@ -159,7 +159,7 @@ $missed_calls = isset($missed_calls_count) ? (int)$missed_calls_count : 0;
         position: absolute;
         top: 0px;
         right: 10px;
-        background-color: #25d366;
+        background-color: #10B981;
         color: #ffffff !important;
         font-size: 10px;
         font-weight: bold;
@@ -175,7 +175,7 @@ $missed_calls = isset($missed_calls_count) ? (int)$missed_calls_count : 0;
         right: 14px;
         width: 8px;
         height: 8px;
-        background-color: #25d366;
+        background-color: #10B981;
         border-radius: 50%;
     }
 
@@ -388,7 +388,7 @@ function uploadLcCleanGallery(input) {
             canvas.width = img.width * scale;
             canvas.height = img.height * scale;
             canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
-            setLcCleanTheme(canvas.toDataURL('image/jpeg', 0.85), '#075E54', '#d9fdd3', '#ffffff', '#111b21');
+            setLcCleanTheme(canvas.toDataURL('image/jpeg', 0.85), '#0B3D2E', '#d9fdd3', '#ffffff', '#111b21');
         };
         img.src = e.target.result;
     };
@@ -489,7 +489,7 @@ applyLcCleanRender();
             });
 
             if (pushState) window.history.pushState({ url: targetUrl }, '', targetUrl);
-            document.title = doc.title || 'LeafChat';
+            document.title = doc.title || 'CalyxChat';
             document.body.innerHTML = doc.body.innerHTML;
             window.scrollTo(0, 0);
 

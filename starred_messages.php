@@ -26,7 +26,7 @@ try {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Starred Messages - LeafChat</title>
+    <title>Starred Messages - CalyxChat</title>
     <style>
         body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; margin: 0; background: #f0f2f5; color: #111b21; }
         .header { background: #ffffff; padding: 15px 16px; display: flex; align-items: center; gap: 15px; border-bottom: 1px solid #e9edef; position: sticky; top: 0; }

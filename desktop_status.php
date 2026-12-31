@@ -31,7 +31,7 @@ try {
             <?php else: ?>
                 <div class="avatar" style="margin-right: 0;"><?= $my_initial ?></div>
             <?php endif; ?>
-            <span style="position: absolute; bottom: 0; right: 0; width: 18px; height: 18px; border-radius: 50%; background: #1daa61; color: #fff; font-size: 13px; font-weight: bold; display: flex; align-items: center; justify-content: center; border: 2px solid #fff;">+</span>
+            <span style="position: absolute; bottom: 0; right: 0; width: 18px; height: 18px; border-radius: 50%; background: #10B981; color: #fff; font-size: 13px; font-weight: bold; display: flex; align-items: center; justify-content: center; border: 2px solid #fff;">+</span>
         </div>
         <div>
             <strong style="font-size: 15.5px; display: block;">My status</strong>
@@ -47,7 +47,7 @@ try {
         <?php if (count($status_list) > 0): ?>
             <?php foreach ($status_list as $st): ?>
                 <a href="updates.php?view_id=<?= $st['id'] ?>" target="rightFrame" onclick="showStage()" class="contact-item" style="border-bottom: none;">
-                    <div style="padding: 2px; border: 2px solid #25d366; border-radius: 50%; margin-right: 14px;">
+                    <div style="padding: 2px; border: 2px solid #10B981; border-radius: 50%; margin-right: 14px;">
                         <?php if (!empty($st['user_pic']) && file_exists($st['user_pic'])): ?>
                             <img src="<?= htmlspecialchars($st['user_pic']) ?>" class="avatar" style="width: 44px; height: 44px; margin-right: 0;" alt="DP">
                         <?php else: ?>

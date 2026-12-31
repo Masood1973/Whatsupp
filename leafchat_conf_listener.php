@@ -2,10 +2,10 @@
 
 if (session_status() === PHP_SESSION_NONE) { session_start(); }
 if (!isset($pdo) && file_exists('db.php')) { require_once 'db.php'; }
-// LeafChat Incoming Joint/Conference Call Listener & Ringtone Popup
+// CalyxChat Incoming Joint/Conference Call Listener & Ringtone Popup
 
 if (isset($_GET['check_conf_invite']) && isset($_SESSION['user_id']) && isset($pdo)) { }
-// LeafChat Incoming Joint/Conference Call Listener & Ringtone Popup
+// CalyxChat Incoming Joint/Conference Call Listener & Ringtone Popup
 if (isset($_GET['check_conf_invite']) && isset($_SESSION['user_id']) && isset($pdo)) {
     header('Content-Type: application/json');
     $uid = (int)$_SESSION['user_id'];
@@ -37,17 +37,17 @@ if (isset($_GET['respond_conf_invite']) && isset($_SESSION['user_id']) && isset(
 ?>
 
 <!-- Incoming Joint Call Full-Screen Popup -->
-<div id="lcConfIncomingModal" style="display:none; position:fixed; inset:0; background:linear-gradient(160deg,#0b141a,#004d40); color:#fff; z-index:2147483647; flex-direction:column; align-items:center; justify-content:space-between; padding:55px 20px;">
+<div id="lcConfIncomingModal" style="display:none; position:fixed; inset:0; background:linear-gradient(160deg,#071511,#004d40); color:#fff; z-index:2147483647; flex-direction:column; align-items:center; justify-content:space-between; padding:55px 20px;">
     <div style="text-align:center;">
-        <div style="font-size:13px; color:#25d366; font-weight:700; margin-bottom:14px;">👥 INCOMING JOINT CALL</div>
-        <div id="lcConfCallerAvatar" style="width:96px; height:96px; border-radius:50%; background:#00a884; margin:0 auto 14px; display:flex; align-items:center; justify-content:center; font-size:38px; font-weight:700;">👥</div>
+        <div style="font-size:13px; color:#10B981; font-weight:700; margin-bottom:14px;">👥 INCOMING JOINT CALL</div>
+        <div id="lcConfCallerAvatar" style="width:96px; height:96px; border-radius:50%; background:#10B981; margin:0 auto 14px; display:flex; align-items:center; justify-content:center; font-size:38px; font-weight:700;">👥</div>
         <div id="lcConfCallerName" style="font-size:24px; font-weight:700;">Contact</div>
         <div id="lcConfCallSub" style="font-size:15px; color:#d9fdd3; margin-top:6px;">Ringing...</div>
     </div>
 
     <div style="display:flex; gap:48px; align-items:center; margin-bottom:24px;">
         <button type="button" onclick="replyConfInvite('decline')" style="width:66px; height:66px; border-radius:50%; background:#ea4335; color:#fff; border:none; font-size:26px; cursor:pointer; box-shadow:0 6px 20px rgba(234,67,53,0.45);">📵</button>
-        <button type="button" onclick="replyConfInvite('accept')" style="width:66px; height:66px; border-radius:50%; background:#25d366; color:#fff; border:none; font-size:26px; cursor:pointer; box-shadow:0 6px 20px rgba(37,211,102,0.45);">📞</button>
+        <button type="button" onclick="replyConfInvite('accept')" style="width:66px; height:66px; border-radius:50%; background:#10B981; color:#fff; border:none; font-size:26px; cursor:pointer; box-shadow:0 6px 20px rgba(37,211,102,0.45);">📞</button>
     </div>
 </div>
 
@@ -96,7 +96,7 @@ if (isset($_GET['respond_conf_invite']) && isset($_SESSION['user_id']) && isset(
             .then(data => {
                 if (data.invite && (!activeInvite || activeInvite.id !== data.invite.id)) {
                     activeInvite = data.invite;
-                    document.getElementById('lcConfCallerName').innerText = data.invite.inviter_name || 'LeafChat User';
+                    document.getElementById('lcConfCallerName').innerText = data.invite.inviter_name || 'CalyxChat User';
                     document.getElementById('lcConfCallerAvatar').innerText = (data.invite.inviter_name || 'U').charAt(0).toUpperCase();
                     document.getElementById('lcConfCallSub').innerText = 'Joint ' + (data.invite.call_type === 'video' ? 'Video' : 'Voice') + ' Call...';
                     document.getElementById('lcConfIncomingModal').style.display = 'flex';

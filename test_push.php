@@ -10,7 +10,7 @@ $token = $stmt->fetchColumn();
 echo "Token length: " . strlen((string)$token) . "<br><br>";
 
 // send_call_push.php mein curl_exec ka response dekhne ke liye:
-$res = sendIncomingCallPush($pdo, $uid, "LeafChat Test", 999, "voice", 2);
+$res = sendIncomingCallPush($pdo, $uid, "CalyxChat Test", 999, "voice", 2);
 echo "Firebase Result: ";
 var_dump($res);
 ?>

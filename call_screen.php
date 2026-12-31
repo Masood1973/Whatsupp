@@ -39,14 +39,14 @@ if (isset($_GET['end_call']) && isset($_GET['call_id']) && (int)$_GET['call_id']
         if ($finalStatus === 'missed') {
             $uStmt = $pdo->prepare("SELECT name FROM users WHERE id = ?");
             $uStmt->execute([(int)$callRow['caller_id']]);
-            $callerName = $uStmt->fetchColumn() ?: 'LeafChat User';
+            $callerName = $uStmt->fetchColumn() ?: 'CalyxChat User';
             if (function_exists('sendMissedCallPush')) {
                 sendMissedCallPush($pdo, (int)$callRow['receiver_id'], $callerName, $callRow['call_type']);
             }
         } elseif ($finalStatus === 'rejected') {
             $uStmt = $pdo->prepare("SELECT name FROM users WHERE id = ?");
             $uStmt->execute([(int)$callRow['receiver_id']]);
-            $receiverName = $uStmt->fetchColumn() ?: 'LeafChat User';
+            $receiverName = $uStmt->fetchColumn() ?: 'CalyxChat User';
             if (function_exists('sendRejectedCallPush')) {
                 sendRejectedCallPush($pdo, (int)$callRow['caller_id'], $receiverName, $callRow['call_type']);
             }
@@ -136,7 +136,7 @@ if (!$is_answer && $call_id <= 0) {
     $new_id = $pdo->lastInsertId();
     $me_stmt = $pdo->prepare("SELECT name FROM users WHERE id = ?");
     $me_stmt->execute([$current_user_id]);
-    $myName = $me_stmt->fetchColumn() ?: 'LeafChat User';
+    $myName = $me_stmt->fetchColumn() ?: 'CalyxChat User';
     sendIncomingCallPush($pdo, $chat_with_id, $myName, $new_id, $call_type, $current_user_id);
 
     header("Location: call_screen.php?user_id=" . $chat_with_id . "&type=" . $call_type . "&call_id=" . $new_id);
@@ -160,7 +160,7 @@ $pPic = $partner['profile_pic'] ?? '';
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
         body {
-            background: <?php echo $call_type === 'video' ? '#000000' : 'linear-gradient(160deg, #0b141a 0%, #004d40 100%)'; ?>;
+            background: <?php echo $call_type === 'video' ? '#000000' : 'linear-gradient(160deg, #071511 0%, #004d40 100%)'; ?>;
             color: #ffffff; height: 100vh; height: 100dvh; display: flex; flex-direction: column;
             justify-content: space-between; align-items: center; padding: 30px 20px;
             overflow: hidden; position: relative;
@@ -206,12 +206,12 @@ $pPic = $partner['profile_pic'] ?? '';
         }
         .top-info { text-align: center; margin-top: 16px; }
         .avatar {
-            width: 110px; height: 110px; border-radius: 50%; background: #00a884; color: #fff;
+            width: 110px; height: 110px; border-radius: 50%; background: #10B981; color: #fff;
             display: flex; align-items: center; justify-content: center; font-size: 40px;
             font-weight: bold; margin: 0 auto 14px; border: 3px solid rgba(255,255,255,0.3); object-fit: cover;
         }
         .caller-name { font-size: 24px; font-weight: 600; margin-bottom: 6px; text-shadow: 0 1px 4px rgba(0,0,0,0.85); }
-        .call-status { font-size: 16px; color: #25d366; font-weight: 600; text-shadow: 0 1px 4px rgba(0,0,0,0.85); }
+        .call-status { font-size: 16px; color: #10B981; font-weight: 600; text-shadow: 0 1px 4px rgba(0,0,0,0.85); }
         .audio-mode-pill {
             display: inline-block; margin-top: 8px; padding: 4px 12px; border-radius: 14px;
             background: rgba(255,255,255,0.14); font-size: 12px; color: #d9fdd3;

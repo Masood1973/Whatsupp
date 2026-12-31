@@ -66,7 +66,7 @@ $selected_group = isset($_GET['group_id']) ? (int)$_GET['group_id'] : null;
 <!DOCTYPE html>
 <html>
 <head>
-    <title>LeafChat Groups</title>
+    <title>CalyxChat Groups</title>
     <style>
         body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; display: flex; height: 100vh; background: #dadbd3; }
         .sidebar { width: 32%; background: #fff; border-right: 1px solid #ddd; display: flex; flex-direction: column; overflow-y: auto; }
@@ -75,7 +75,7 @@ $selected_group = isset($_GET['group_id']) ? (int)$_GET['group_id'] : null;
         .back-btn svg { width: 24px !important; height: 24px !important; fill: none !important; stroke: #ffffff !important; stroke-width: 2.2px !important; stroke-linecap: round !important; stroke-linejoin: round !important; display: block; }
         .create-box { padding: 15px; background: #f9f9f9; border-bottom: 1px solid #ddd; }
         .create-box input[type="text"] { width: 100%; padding: 8px; margin-bottom: 8px; box-sizing: border-box; }
-        .create-box button { width: 100%; padding: 8px; background: var(--lc-accent, #25D366) !important; color: white; border: none; border-radius: 4px; cursor: pointer; font-weight: bold; }
+        .create-box button { width: 100%; padding: 8px; background: var(--lc-accent, #10B981) !important; color: white; border: none; border-radius: 4px; cursor: pointer; font-weight: bold; }
         .group-item { padding: 15px; border-bottom: 1px solid #f0f0f0; text-decoration: none; color: #000; display: block; }
         .group-item:hover { background: #f5f5f5; }
         .chat-area { width: 68%; display: flex; flex-direction: column; background: #e5ddd5; }
@@ -83,10 +83,10 @@ $selected_group = isset($_GET['group_id']) ? (int)$_GET['group_id'] : null;
         .msg { padding: 10px 15px; border-radius: 8px; margin-bottom: 10px; max-width: 60%; clear: both; }
         .sent { background: #dcf8c6; float: right; }
         .received { background: #fff; float: left; }
-        .sender-name { font-size: 11px; font-weight: bold; color: var(--lc-accent, #075E54); display: block; margin-bottom: 3px; }
+        .sender-name { font-size: 11px; font-weight: bold; color: var(--lc-accent, #0B3D2E); display: block; margin-bottom: 3px; }
         .input-box { display: flex; padding: 10px; background: #f0f0f0; }
         .input-box input { flex: 1; padding: 10px; border: none; border-radius: 20px; outline: none; }
-        .input-box button { background: var(--lc-accent, #075E54) !important; color: white; border: none; padding: 10px 20px; margin-left: 10px; border-radius: 20px; cursor: pointer; }
+        .input-box button { background: var(--lc-accent, #0B3D2E) !important; color: white; border: none; padding: 10px 20px; margin-left: 10px; border-radius: 20px; cursor: pointer; }
     </style>
 
 </head>
@@ -96,7 +96,7 @@ $selected_group = isset($_GET['group_id']) ? (int)$_GET['group_id'] : null;
     <a href="index.php" class="back-btn">
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
     </a>
-    <strong style="font-size: 20px; font-weight: 600;">LeafChat Groups</strong>
+    <strong style="font-size: 20px; font-weight: 600;">CalyxChat Groups</strong>
 </div>
 
 

@@ -13,7 +13,7 @@
     .lc-switch input { opacity:0; width:0; height:0; }
     .lc-slider { position:absolute; cursor:pointer; inset:0; background:#cbd5e1; border-radius:26px; transition:.25s; }
     .lc-slider:before { position:absolute; content:""; height:20px; width:20px; left:3px; bottom:3px; background:#ffffff; border-radius:50%; transition:.25s; box-shadow:0 1px 3px rgba(0,0,0,0.3); }
-    .lc-switch input:checked + .lc-slider { background: var(--lc-accent, #00a884); }
+    .lc-switch input:checked + .lc-slider { background: var(--lc-accent, #10B981); }
     .lc-switch input:checked + .lc-slider:before { transform:translateX(20px); }
     .lc-choice-modal { display:none; position:fixed; inset:0; background:rgba(0,0,0,0.55); z-index:2147483647; align-items:center; justify-content:center; padding:20px; }
     .lc-choice-box { background:#ffffff; color:#111b21; border-radius:20px; width:100%; max-width:320px; padding:20px; box-shadow:0 15px 40px rgba(0,0,0,0.3); }
@@ -119,7 +119,7 @@
         <label class="lc-switch"><input type="checkbox" id="chk_status_reaction" checked onchange="saveLcNotifToggle('status_reaction', this.checked)"><span class="lc-slider"></span></label>
     </div>
     <div class="lc-notif-row">
-        <div><div class="lc-notif-main">App icon badge</div><div class="lc-notif-sub">Clears when you open LeafChat</div></div>
+        <div><div class="lc-notif-main">App icon badge</div><div class="lc-notif-sub">Clears when you open CalyxChat</div></div>
         <label class="lc-switch"><input type="checkbox" id="chk_app_badge" checked onchange="saveLcNotifToggle('app_badge', this.checked)"><span class="lc-slider"></span></label>
     </div>
 </div>
@@ -134,7 +134,7 @@
         </div>
     </div>
 </div>
-<!-- LeafChat Ringtone & Message Tone Picker Modal -->
+<!-- CalyxChat Ringtone & Message Tone Picker Modal -->
 <div id="tonePickerModal" onclick="if(event.target===this) this.style.display='none'"
      style="display:none; position:fixed; inset:0; background:rgba(15,23,42,0.68); backdrop-filter:blur(6px); z-index:2147483647; align-items:center; justify-content:center; padding:16px;">
     <div style="background:#ffffff; color:#111b21; border-radius:24px; width:100%; max-width:375px; padding:20px; box-shadow:0 20px 50px rgba(0,0,0,0.35);">
@@ -149,12 +149,12 @@
         </button>
 
         <div id="lcMsgToneBox">
-            <label id="lcMsgToneLabel" style="display:block; font-size:12.5px; font-weight:700; color:#075E54; margin-bottom:5px;">💬 Notification Tone:</label>
+            <label id="lcMsgToneLabel" style="display:block; font-size:12.5px; font-weight:700; color:#0B3D2E; margin-bottom:5px;">💬 Notification Tone:</label>
             <div style="display:flex; gap:8px; margin-bottom:14px;">
                 <select id="lcMsgToneSel" onchange="onLcCategoryToneChange(this.value)" style="flex:1; padding:10px; border-radius:12px; border:1px solid #cbd5e1; font-size:13.5px; background:#ffffff; color:#111b21;">
                     <option value="bubble">Pop Bubble (Default)</option>
                     <option value="chime">Double Chime</option>
-                    <option value="whistle">LeafChat Whistle</option>
+                    <option value="whistle">CalyxChat Whistle</option>
                     <option value="glass">Crystal Glass</option>
                     <option value="wood">Soft Marimba Tap</option>
                     <option value="droplet">Water Droplet</option>
@@ -164,17 +164,17 @@
                     <option value="trill">Quick Trill</option>
                     <option value="none">🔇 Silent</option>
                 </select>
-                <button type="button" onclick="var v=document.getElementById('lcMsgToneSel').value; if(v!=='none') playLcMessageTone(v);" style="padding:0 14px; border-radius:12px; border:none; background:#00a884; color:#fff; font-weight:700; cursor:pointer;">▶ Test</button>
+                <button type="button" onclick="var v=document.getElementById('lcMsgToneSel').value; if(v!=='none') playLcMessageTone(v);" style="padding:0 14px; border-radius:12px; border:none; background:#10B981; color:#fff; font-weight:700; cursor:pointer;">▶ Test</button>
             </div>
         </div>
 
         <div id="lcCallToneBox">
-            <label style="display:block; font-size:12.5px; font-weight:700; color:#075E54; margin-bottom:5px;">📞 Incoming Call Ringtone:</label>
+            <label style="display:block; font-size:12.5px; font-weight:700; color:#0B3D2E; margin-bottom:5px;">📞 Incoming Call Ringtone:</label>
             <div style="display:flex; gap:8px; margin-bottom:18px;">
                 <select id="lcCallToneSel" onchange="localStorage.setItem('lc_ringtone', this.value); localStorage.setItem('lc_call_tone', this.value); syncLcNotifLabels(); playLcCallRingtone(true);" style="flex:1; padding:10px; border-radius:12px; border:1px solid #cbd5e1; font-size:13.5px; background:#ffffff; color:#111b21;">
                     <option value="mobile_default">📱 Mobile Default Ringtone</option>
                     <option value="marimba">Marimba Breeze (Modern)</option>
-                    <option value="crystal">LeafChat Crystal</option>
+                    <option value="crystal">CalyxChat Crystal</option>
                     <option value="horizon">Over the Horizon (Soft)</option>
                     <option value="galaxy">Galaxy Pulse</option>
                     <option value="harp">Morning Harp</option>
@@ -185,12 +185,12 @@
                     <option value="digital_bell">Digital Office Bell</option>
                     <option value="classic">Classic Double Ring</option>
                 </select>
-                <button type="button" onclick="playLcCallRingtone(true);" style="padding:0 14px; border-radius:12px; border:none; background:#00a884; color:#fff; font-weight:700; cursor:pointer;">▶ Test</button>
+                <button type="button" onclick="playLcCallRingtone(true);" style="padding:0 14px; border-radius:12px; border:none; background:#10B981; color:#fff; font-weight:700; cursor:pointer;">▶ Test</button>
             </div>
         </div>
 
         <button type="button" onclick="document.getElementById('tonePickerModal').style.display='none'; syncLcNotifLabels();"
-                style="width:100%; padding:11px; border-radius:14px; border:none; background:#075E54; color:#ffffff; font-weight:700; font-size:14px; cursor:pointer;">
+                style="width:100%; padding:11px; border-radius:14px; border:none; background:#0B3D2E; color:#ffffff; font-weight:700; font-size:14px; cursor:pointer;">
             Save Settings ✓
         </button>
     </div>
@@ -224,7 +224,7 @@ function openLcRadioModal(key, title, options) {
     options.forEach(opt => {
         const row = document.createElement('label');
         row.className = 'lc-choice-opt';
-        row.innerHTML = `<input type="radio" name="lcRadioChoice" value="${opt}" ${currentVal === opt ? 'checked' : ''} style="accent-color:#00a884; width:18px; height:18px;"> <span>${opt}</span>`;
+        row.innerHTML = `<input type="radio" name="lcRadioChoice" value="${opt}" ${currentVal === opt ? 'checked' : ''} style="accent-color:#10B981; width:18px; height:18px;"> <span>${opt}</span>`;
         row.onclick = function() {
             localStorage.setItem('lc_notif_' + key, opt);
             if (key.includes('vibrate')) triggerLcCustomVibrate(key);
@@ -468,7 +468,7 @@ async function showSystemWakeNotification(title, body, url, isCall) {
                         lcLastCallId = data.call_id;
                         showSystemWakeNotification(
                             '📞 Incoming ' + (data.call_type || 'Voice') + ' Call',
-                            (data.caller_name || 'Someone') + ' is calling you on LeafChat',
+                            (data.caller_name || 'Someone') + ' is calling you on CalyxChat',
                             'call_screen.php?user_id=' + data.caller_id + '&type=' + data.call_type + '&call_id=' + data.call_id + '&answer=1',
                             true
                         );
@@ -487,7 +487,7 @@ async function showSystemWakeNotification(title, body, url, isCall) {
                     playLcMessageTone();
                     if (localStorage.getItem('lc_notif_msg_priority') !== '0') {
                         showSystemWakeNotification(
-                            '💬 New LeafChat Message',
+                            '💬 New CalyxChat Message',
                             d.last_sender ? ('New message from ' + d.last_sender) : ('You have ' + count + ' unread message(s)'),
                             d.last_sender_id ? ('chat.php?chat_with=' + d.last_sender_id) : 'index.php',
                             false

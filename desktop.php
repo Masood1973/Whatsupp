@@ -59,7 +59,7 @@ if (/Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(naviga
 
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>LeafChat Web</title>
+    <title>CalyxChat Web</title>
     <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
     <meta name="theme-color" content="<?= $php_accent ?>">
         <style>
@@ -110,7 +110,7 @@ if (/Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(naviga
         .contact-item.active { background: #f0f2f5; }
         .avatar-wrap { position: relative; margin-right: 14px; flex-shrink: 0; }
         .avatar { width: 48px; height: 48px; border-radius: 50%; background: #dfe5e7; color: #54656f; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 18px; object-fit: cover; }
-        .online-dot { position: absolute; bottom: 1px; right: 1px; width: 12px; height: 12px; background: #25d366; border: 2px solid #ffffff; border-radius: 50%; }
+        .online-dot { position: absolute; bottom: 1px; right: 1px; width: 12px; height: 12px; background: #10B981; border: 2px solid #ffffff; border-radius: 50%; }
         .badge { background: var(--lc-accent); color: #fff; font-size: 11px; font-weight: 700; min-width: 20px; height: 20px; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center; padding: 0 6px; margin-left: 6px; }
         .header-tools { display: flex; align-items: center; gap: 6px; position: relative; }
         .icon-action {
@@ -185,7 +185,7 @@ if (/Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(naviga
                 <?php if ($pending_grp_invites > 0): ?><span class="rail-badge"><?= $pending_grp_invites ?></span><?php endif; ?>
             </a>
             <a href="desktop.php?tab=starred" class="rail-btn <?= $active_tab === 'starred' ? 'active' : '' ?>" title="Starred">⭐</a>
-            <a href="leafchat_ai.php" target="rightFrame" onclick="showStage(this)" class="rail-btn" title="LeafChat AI">✨</a>
+            <a href="leafchat_ai.php" target="rightFrame" onclick="showStage(this)" class="rail-btn" title="CalyxChat AI">✨</a>
 
             <div class="rail-bottom">
                 <a href="desktop.php?tab=settings" class="rail-btn <?= $active_tab === 'settings' ? 'active' : '' ?>" title="Settings">⚙️</a>
@@ -208,8 +208,8 @@ if (/Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(naviga
             <div class="chats-sidebar">
                 <div class="sidebar-header">
                     <div class="brand-wrap">
-                        <img src="leafchat_logo.png" alt="LeafChat" style="width:28px; height:28px; border-radius:7px; object-fit:contain;">
-                        <div class="brand-title">LeafChat</div>
+                        <img src="leafchat_logo.png" alt="CalyxChat" style="width:28px; height:28px; border-radius:7px; object-fit:contain;">
+                        <div class="brand-title">CalyxChat</div>
                     </div>
                     <div class="header-tools">
                         <a href="new_chat.php" target="rightFrame" onclick="showStage()" class="icon-action" title="New chat">📝</a>
@@ -270,8 +270,8 @@ if (/Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(naviga
             <div class="main-stage">
                 <div class="welcome-wrap" id="welcomeBox" style="display: <?= $active_chat_id > 0 ? 'none' : 'flex' ?>;">
                     <div class="promo-card">
-                        <img src="leafchat_logo.png" alt="LeafChat" style="width:64px; height:64px; margin:0 auto; display:block; border-radius:16px; box-shadow:0 4px 12px rgba(0,0,0,0.1);">
-                        <h3 style="margin:16px 0 8px;">Welcome to LeafChat Web</h3>
+                        <img src="leafchat_logo.png" alt="CalyxChat" style="width:64px; height:64px; margin:0 auto; display:block; border-radius:16px; box-shadow:0 4px 12px rgba(0,0,0,0.1);">
+                        <h3 style="margin:16px 0 8px;">Welcome to CalyxChat Web</h3>
                         <p style="font-size:13.5px; color:#667781; line-height:1.45;">Select any chat, group, or settings option from the left sidebar to message seamlessly on your desktop.</p>
                         <a href="desktop.php?tab=calls" class="btn-calls">Go to Calls</a>
                     </div>

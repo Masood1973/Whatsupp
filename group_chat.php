@@ -448,7 +448,7 @@ $open_invite = isset($_GET['open_invite']);
     <title><?= htmlspecialchars($group['group_name']) ?></title>
  <style>
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-        body { background-color: #efeae2; display: flex; flex-direction: column; height: 100vh; height: 100dvh; overflow: hidden; }
+        body { background-color: #EDF7F1; display: flex; flex-direction: column; height: 100vh; height: 100dvh; overflow: hidden; }
         .chat-header {
             background-color: var(--lc-accent, #008069) !important;
             background: var(--lc-accent, #008069) !important;
@@ -461,12 +461,12 @@ $open_invite = isset($_GET['open_invite']);
         .chat-header .back-btn, .chat-header .group-name, .chat-header a, .chat-header button { color: #ffffff !important; }
         .chat-header .back-btn { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; text-decoration: none; flex-shrink: 0; }
         .chat-header .back-btn svg { width: 24px !important; height: 24px !important; fill: none !important; stroke: #ffffff !important; stroke-width: 2.2px !important; stroke-linecap: round !important; stroke-linejoin: round !important; }
-        .avatar { width: 40px; height: 40px; border-radius: 50%; background: #00a884; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0; }
+        .avatar { width: 40px; height: 40px; border-radius: 50%; background: #10B981; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0; }
         .header-right { display: flex; align-items: center; gap: 6px; }
         .call-icon-btn { width: 38px; height: 38px; border-radius: 50%; text-decoration: none; font-size: 19px; color: #111b21; display: flex; align-items: center; justify-content: center; border: none; background: transparent; cursor: pointer; }
         .call-icon-btn:hover { background: rgba(255,255,255,0.12); }
         .active-call-banner { background: #d9fdd3; color: #008069; padding: 10px 16px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #b8f2b0; text-decoration: none; font-size: 13.5px; font-weight: 600; }
-        .join-call-pill { background: #1daa61; color: #ffffff; padding: 5px 14px; border-radius: 16px; font-size: 12.5px; font-weight: 700; }
+        .join-call-pill { background: #10B981; color: #ffffff; padding: 5px 14px; border-radius: 16px; font-size: 12.5px; font-weight: 700; }
         .menu-wrap { position: relative; }
         .dots-btn { width: 38px; height: 38px; border-radius: 50%; border: none; background: transparent; font-size: 22px; color: #ffffff; cursor: pointer; display: flex; align-items: center; justify-content: center; }
         .dots-btn:hover { background: rgba(255,255,255,0.12); }
@@ -486,9 +486,9 @@ $open_invite = isset($_GET['open_invite']);
         .chat-footer { position: fixed; bottom: 0; left: 0; right: 0; background-color: #f0f2f5; padding: 8px 10px; display: flex; align-items: center; gap: 7px; z-index: 90; box-shadow: 0 -1px 4px rgba(0,0,0,0.08); }
         .media-btn { font-size: 21px; cursor: pointer; color: #54656f; display: flex; align-items: center; background: none; border: none; }
         .vo-toggle-btn { width: 32px; height: 32px; border-radius: 50%; border: 1.8px dashed #667781; background: transparent; color: #667781; font-size: 13px; font-weight: 800; display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; }
-        .vo-toggle-btn.active { background: #00a884; border: 1.8px solid #00a884; color: #ffffff; }
+        .vo-toggle-btn.active { background: #10B981; border: 1.8px solid #10B981; color: #ffffff; }
         .chat-footer input[type="text"] { flex: 1; padding: 11px 14px; border: none; border-radius: 24px; outline: none; font-size: 15px; background: #ffffff; min-width: 0; }
-        .send-btn, .mic-btn { width: 42px; height: 42px; border-radius: 50%; background: var(--lc-accent, #00a884); color: #fff; border: none; font-size: 18px; cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+        .send-btn, .mic-btn { width: 42px; height: 42px; border-radius: 50%; background: var(--lc-accent, #10B981); color: #fff; border: none; font-size: 18px; cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
         .mic-btn.recording { background: #d93025; }
 
         .touch-sheet-btn { width: 100%; padding: 13px 16px; border: none; background: transparent; color: #111b21; font-size: 15.5px; font-weight: 600; text-align: left; display: flex; align-items: center; gap: 14px; cursor: pointer; border-bottom: 1px solid #f0f2f5; }
@@ -499,7 +499,7 @@ $open_invite = isset($_GET['open_invite']);
         .modal-input { width: 100%; padding: 10px; border: 1px solid #d1d7db; border-radius: 8px; font-size: 15px; margin: 12px 0 16px; }
         .modal-btns { display: flex; justify-content: flex-end; gap: 10px; margin-top: 15px; }
         .btn-cancel { background: #e9edef; color: #111b21; border: none; padding: 8px 14px; border-radius: 6px; font-size: 13px; font-weight: 600; cursor: pointer; }
-        .btn-save { background: #00a884; color: #fff; border: none; padding: 8px 16px; border-radius: 6px; font-size: 13px; font-weight: bold; cursor: pointer; }
+        .btn-save { background: #10B981; color: #fff; border: none; padding: 8px 16px; border-radius: 6px; font-size: 13px; font-weight: bold; cursor: pointer; }
         .member-row { display: flex; align-items: center; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #f0f2f5; font-size: 14px; }
         .section-sub { font-size: 12px; font-weight: 700; color: #667781; margin: 14px 0 6px; text-transform: uppercase; }
 
@@ -666,7 +666,7 @@ document.addEventListener('DOMContentLoaded', function() {
                     <?php foreach ($uninvited_users as $u): ?>
                         <label class="member-row" style="cursor: pointer;">
                             <span><?= htmlspecialchars($u['name']) ?></span>
-                            <input type="checkbox" name="new_members[]" value="<?= $u['id'] ?>" style="width:17px; height:17px; accent-color:#00a884;">
+                            <input type="checkbox" name="new_members[]" value="<?= $u['id'] ?>" style="width:17px; height:17px; accent-color:#10B981;">
                         </label>
                     <?php endforeach; ?>
                 <?php else: ?>
@@ -781,7 +781,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 <?php foreach ($fwd_contacts as $fc): ?>
                     <label style="display:flex; align-items:center; justify-content:space-between; padding:9px 4px; border-bottom:1px solid #f0f2f5; cursor:pointer;">
                         <span style="font-size:14.5px; font-weight:600;">👤 <?= htmlspecialchars($fc['name']) ?></span>
-                        <input type="checkbox" class="fwd-user-cb" value="<?= (int)$fc['id'] ?>" style="width:18px; height:18px; accent-color:#00a884;">
+                        <input type="checkbox" class="fwd-user-cb" value="<?= (int)$fc['id'] ?>" style="width:18px; height:18px; accent-color:#10B981;">
                     </label>
                 <?php endforeach; ?>
 
@@ -790,12 +790,12 @@ document.addEventListener('DOMContentLoaded', function() {
                     <?php foreach ($fwd_groups as $fg): ?>
                         <label style="display:flex; align-items:center; justify-content:space-between; padding:9px 4px; border-bottom:1px solid #f0f2f5; cursor:pointer;">
                             <span style="font-size:14.5px; font-weight:600;">👥 <?= htmlspecialchars($fg['group_name']) ?></span>
-                            <input type="checkbox" class="fwd-group-cb" value="<?= (int)$fg['id'] ?>" style="width:18px; height:18px; accent-color:#00a884;">
+                            <input type="checkbox" class="fwd-group-cb" value="<?= (int)$fg['id'] ?>" style="width:18px; height:18px; accent-color:#10B981;">
                         </label>
                     <?php endforeach; ?>
                 <?php endif; ?>
             </div>
-            <button type="button" onclick="submitForwardMsg()" style="padding:12px; border-radius:22px; border:none; background:#00a884; color:#ffffff; font-weight:700; font-size:14.5px; cursor:pointer;">Forward Now ➤</button>
+            <button type="button" onclick="submitForwardMsg()" style="padding:12px; border-radius:22px; border:none; background:#10B981; color:#ffffff; font-weight:700; font-size:14.5px; cursor:pointer;">Forward Now ➤</button>
         </div>
     </div>
     <script>

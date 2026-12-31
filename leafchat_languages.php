@@ -7,7 +7,7 @@ html[dir="rtl"] #dropdownMenu {
 }
 </style>
 
-<!-- LeafChat 64 Languages Smart Auto-Translator -->
+<!-- CalyxChat 64 Languages Smart Auto-Translator -->
 <div id="lcLangModal" onclick="if(event.target===this) this.style.display='none'" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.55); z-index:999999; align-items:center; justify-content:center; padding:16px;">
     <div style="background:#ffffff; color:#111b21; width:100%; max-width:400px; border-radius:20px; padding:18px; box-shadow:0 12px 32px rgba(0,0,0,0.28); max-height:85vh; display:flex; flex-direction:column;">
         <div style="display:flex; justify-content:space-between; align-items:center; padding-bottom:10px; border-bottom:1px solid #f0f2f5;">
@@ -105,7 +105,7 @@ function renderLcLanguages(list) {
                 <div style="font-size:14.5px; font-weight:${activeCode === l.code ? '700' : '600'}; color:#111b21;">${l.name}</div>
                 <div style="font-size:12px; color:#64748b;">${l.native}</div>
             </div>
-            <span style="color:#00a884; font-weight:bold;">${activeCode === l.code ? '✓' : ''}</span>
+            <span style="color:#10B981; font-weight:bold;">${activeCode === l.code ? '✓' : ''}</span>
         </div>
     `).join('');
 }

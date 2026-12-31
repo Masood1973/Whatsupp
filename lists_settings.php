@@ -62,7 +62,7 @@ try {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Lists - LeafChat</title>
+    <title>Lists - CalyxChat</title>
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
         body { background: #f6f7f8; color: #111b21; padding-bottom: 40px; }
@@ -88,7 +88,7 @@ try {
         .lc-modal { display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.65); z-index: 99999; align-items: center; justify-content: center; padding: 16px; }
         .lc-card { background: #ffffff; color: #111b21; border-radius: 22px; width: 100%; max-width: 375px; padding: 22px; box-shadow: 0 18px 45px rgba(0,0,0,0.25); }
         .lc-inp { width: 100%; padding: 11px 14px; border: 1px solid #cbd5e1; border-radius: 12px; font-size: 14.5px; margin-bottom: 12px; outline: none; }
-        .lc-btn { width: 100%; padding: 12px; border: none; border-radius: 22px; background: #00a884; color: #ffffff; font-size: 14.5px; font-weight: 700; cursor: pointer; }
+        .lc-btn { width: 100%; padding: 12px; border: none; border-radius: 22px; background: #10B981; color: #ffffff; font-size: 14.5px; font-weight: 700; cursor: pointer; }
     </style>
 </head>
 <body>
@@ -177,7 +177,7 @@ try {
                 <?php if (!empty($all_my_contacts)): ?>
                     <?php foreach ($all_my_contacts as $mc): ?>
                         <label style="display:flex; align-items:center; gap:10px; padding:7px 6px; font-size:14px; cursor:pointer;">
-                            <input type="checkbox" name="list_members[]" value="<?= (int)$mc['contact_user_id'] ?>" style="width:17px; height:17px; accent-color:#00a884;">
+                            <input type="checkbox" name="list_members[]" value="<?= (int)$mc['contact_user_id'] ?>" style="width:17px; height:17px; accent-color:#10B981;">
                             <span><?= htmlspecialchars($mc['custom_name']) ?></span>
                         </label>
                     <?php endforeach; ?>

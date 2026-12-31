@@ -56,7 +56,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['save_account_sub'])) 
 $stmt = $pdo->prepare("SELECT * FROM users WHERE id = ?");
 $stmt->execute([$current_user_id]);
 $me = $stmt->fetch(PDO::FETCH_ASSOC);
-$display_name = $me['name'] ?? 'LeafChat User';
+$display_name = $me['name'] ?? 'CalyxChat User';
 $handle = !empty($me['username']) ? '@' . $me['username'] : '@' . strtolower(preg_replace('/\s+/', '', $display_name)) . $current_user_id;
 ?>
 <!DOCTYPE html>
@@ -64,7 +64,7 @@ $handle = !empty($me['username']) ? '@' . $me['username'] : '@' . strtolower(pre
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Account - LeafChat</title>
+    <title>Account - CalyxChat</title>
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
         body { background: #f6f7f8; color: #111b21; padding-bottom: 40px; }
@@ -93,7 +93,7 @@ $handle = !empty($me['username']) ? '@' . $me['username'] : '@' . strtolower(pre
         .lc-modal { display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.65); z-index: 99999; align-items: center; justify-content: center; padding: 16px; }
         .lc-card { background: #ffffff; color: #111b21; border-radius: 22px; width: 100%; max-width: 375px; padding: 22px; box-shadow: 0 18px 45px rgba(0,0,0,0.25); }
         .lc-inp { width: 100%; padding: 11px 14px; border: 1px solid #cbd5e1; border-radius: 12px; font-size: 14.5px; margin-bottom: 12px; outline: none; }
-        .lc-btn { width: 100%; padding: 12px; border: none; border-radius: 22px; background: #00a884; color: #ffffff; font-size: 14.5px; font-weight: 700; cursor: pointer; }
+        .lc-btn { width: 100%; padding: 12px; border: none; border-radius: 22px; background: #10B981; color: #ffffff; font-size: 14.5px; font-weight: 700; cursor: pointer; }
     </style>
 </head>
 <body>
@@ -148,7 +148,7 @@ $handle = !empty($me['username']) ? '@' . $me['username'] : '@' . strtolower(pre
                         </div>
                         <div style="display:flex; align-items:center; gap:8px;">
                             ${isActive
-                                ? '<span style="background:#1daa61; color:#fff; width:24px; height:24px; border-radius:50%; display:inline-flex; align-items:center; justify-content:center; font-size:13px; font-weight:bold;">✓</span>'
+                                ? '<span style="background:#10B981; color:#fff; width:24px; height:24px; border-radius:50%; display:inline-flex; align-items:center; justify-content:center; font-size:13px; font-weight:bold;">✓</span>'
                                 : `<button type="button" onclick="event.stopPropagation(); removeSavedAccount(${acc.id});" style="background:#fee2e2; color:#dc2626; border:none; padding:4px 9px; border-radius:10px; font-size:11.5px; font-weight:600; cursor:pointer;">Remove</button>`
                             }
                         </div>
@@ -246,7 +246,7 @@ $handle = !empty($me['username']) ? '@' . $me['username'] : '@' . strtolower(pre
     </div>
 
     <div class="acc-group" style="margin-top:18px;">
-        <a href="logout.php" onclick="return confirm('Log out of LeafChat?')" class="acc-row" style="color:#dc2626; font-weight:600;">
+        <a href="logout.php" onclick="return confirm('Log out of CalyxChat?')" class="acc-row" style="color:#dc2626; font-weight:600;">
             <span class="acc-ico" style="color:#dc2626;">🚪</span>
             <span>Log out</span>
         </a>
@@ -286,7 +286,7 @@ $handle = !empty($me['username']) ? '@' . $me['username'] : '@' . strtolower(pre
             <p style="font-size:13px; color:#475569; margin-bottom:14px;">Get notified when your security code or login device changes.</p>
             <input type="hidden" name="save_account_sub" value="sec_notif">
             <label style="display:flex; align-items:center; gap:10px; font-size:14.5px; font-weight:600; margin-bottom:16px;">
-                <input type="checkbox" name="sec_notif_on" <?= !empty($me['security_notif']) ? 'checked' : '' ?> style="width:18px; height:18px; accent-color:#00a884;">
+                <input type="checkbox" name="sec_notif_on" <?= !empty($me['security_notif']) ? 'checked' : '' ?> style="width:18px; height:18px; accent-color:#10B981;">
                 Show security notifications
             </label>
             <button type="submit" class="lc-btn">Save</button>

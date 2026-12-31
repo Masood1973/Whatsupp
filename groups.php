@@ -119,7 +119,7 @@ try {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Groups - LeafChat</title>
+    <title>Groups - CalyxChat</title>
    <style>
         body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; margin: 0; background: #ffffff; color: #111b21; padding-bottom: 75px; }
         .header { background: var(--lc-accent, #008069) !important; color: #ffffff !important; padding: 14px 16px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid rgba(0,0,0,0.12); position: sticky; top: 0; z-index: 10; }
@@ -128,20 +128,20 @@ try {
         .back-btn svg { width: 24px !important; height: 24px !important; fill: none !important; stroke: #ffffff !important; stroke-width: 2.2px !important; stroke-linecap: round !important; stroke-linejoin: round !important; display: block; }
         .new-btn { background: #ffffff !important; color: var(--lc-accent, #008069) !important; text-decoration: none; padding: 6px 14px; border-radius: 20px; font-size: 13px; font-weight: bold; }
 
-        .header-badge { background: #25d366; color: #fff; font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 12px; }
+        .header-badge { background: #10B981; color: #fff; font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 12px; }
         .section-label { padding: 8px 16px; font-size: 12px; color: #667781; font-weight: 600; background: #f0f2f5; }
         .invite-banner { background: #f0fdf4; border-bottom: 1px solid #bbf7d0; padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 
         .group-row { display: flex; align-items: center; justify-content: space-between; padding: 14px 16px; border-bottom: 1px solid #f0f2f5; gap: 10px; }
         .group-row:hover { background: #f5f6f6; }
         .group-link { display: flex; align-items: center; gap: 14px; text-decoration: none; color: #111b21; flex: 1; }
-        .group-avatar { width: 46px; height: 46px; border-radius: 50%; background: var(--lc-accent, #00a884); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0; }
+        .group-avatar { width: 46px; height: 46px; border-radius: 50%; background: var(--lc-accent, #10B981); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0; }
 
         .group-actions { display: flex; gap: 6px; flex-wrap: wrap; }
         .btn-invite { background: #d9fdd3; color: #008069; text-decoration: none; padding: 6px 10px; border-radius: 6px; font-size: 12px; font-weight: 600; }
         .btn-edit { background: #e9edef; color: #111b21; border: none; padding: 6px 10px; border-radius: 6px; font-size: 12px; font-weight: 600; cursor: pointer; }
         .btn-delete { background: #fee2e2; color: #dc2626; text-decoration: none; padding: 6px 10px; border-radius: 6px; font-size: 12px; font-weight: 600; }
-        .btn-accept { background: var(--lc-accent, #00a884); color: #fff; text-decoration: none; padding: 7px 14px; border-radius: 20px; font-size: 12px; font-weight: 600; }
+        .btn-accept { background: var(--lc-accent, #10B981); color: #fff; text-decoration: none; padding: 7px 14px; border-radius: 20px; font-size: 12px; font-weight: 600; }
 
         .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); align-items: center; justify-content: center; z-index: 100; }
         .modal-box { background: #fff; padding: 20px; border-radius: 12px; width: 90%; max-width: 340px; }

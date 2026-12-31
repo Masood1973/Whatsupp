@@ -50,10 +50,10 @@
     <div class="lc-app-card">
         <div class="lc-app-row" onclick="document.getElementById('lcChatThemeScreen').style.display='flex';">
             <div style="display:flex; align-items:center; gap:14px;"><span style="font-size:20px;">💬</span><span style="font-size:16px; font-weight:500;">Default chat theme</span></div>
-            <div id="previewChatBgBox" style="width:24px; height:32px; border-radius:6px; background:#efeae2; border:1px solid #d1d7db;"></div>
+            <div id="previewChatBgBox" style="width:24px; height:32px; border-radius:6px; background:#EDF7F1; border:1px solid #d1d7db;"></div>
         </div>
     </div>
-    <div style="padding:8px 20px 2px; font-size:13px; font-weight:600; color:#54656f;">🍃 LeafChat Plus</div>
+    <div style="padding:8px 20px 2px; font-size:13px; font-weight:600; color:#54656f;">🍃 CalyxChat Plus</div>
     <div class="lc-app-card">
         <div class="lc-app-row" onclick="document.getElementById('lcAppIconScreen').style.display='flex';">
             <div style="display:flex; align-items:center; gap:14px;"><span style="font-size:20px;">⊞</span><span style="font-size:16px; font-weight:500;">App icon</span></div>
@@ -61,7 +61,7 @@
         </div>
         <div class="lc-app-row" onclick="document.getElementById('lcAppThemeScreen').style.display='flex';">
             <div style="display:flex; align-items:center; gap:14px;"><span style="font-size:20px;">🎨</span><span style="font-size:16px; font-weight:500;">App theme</span></div>
-            <div id="previewAccentDot" style="width:24px; height:24px; border-radius:50%; background:#00a884;"></div>
+            <div id="previewAccentDot" style="width:24px; height:24px; border-radius:50%; background:#10B981;"></div>
         </div>
     </div>
 </div>
@@ -76,15 +76,15 @@
 
     <div class="lc-circle-grid" id="lcAppIconGrid">
         <!-- 1. Classic White Ring -->
-        <div class="lc-icon-opt selected" data-bg="#ffffff" data-border="#25d366" data-filter="none" onclick="selectLcAppIcon(this)">
-            <div style="width:100%; height:100%; border-radius:50%; background:#ffffff; border:3px solid #25d366; padding:4px; display:flex; align-items:center; justify-content:center;">
+        <div class="lc-icon-opt selected" data-bg="#ffffff" data-border="#10B981" data-filter="none" onclick="selectLcAppIcon(this)">
+            <div style="width:100%; height:100%; border-radius:50%; background:#ffffff; border:3px solid #10B981; padding:4px; display:flex; align-items:center; justify-content:center;">
                 <img src="leafchat_logo.png" style="width:100%; height:100%; border-radius:50%; object-fit:cover;">
             </div>
         </div>
 
         <!-- 2. Solid WhatsApp/Leaf Green -->
-        <div class="lc-icon-opt" data-bg="#25d366" data-border="none" data-filter="none" onclick="selectLcAppIcon(this)">
-            <div style="width:100%; height:100%; border-radius:50%; background:#25d366; padding:6px; display:flex; align-items:center; justify-content:center;">
+        <div class="lc-icon-opt" data-bg="#10B981" data-border="none" data-filter="none" onclick="selectLcAppIcon(this)">
+            <div style="width:100%; height:100%; border-radius:50%; background:#10B981; padding:6px; display:flex; align-items:center; justify-content:center;">
                 <img src="leafchat_logo.png" style="width:100%; height:100%; border-radius:50%; object-fit:cover;">
             </div>
         </div>
@@ -97,8 +97,8 @@
         </div>
 
         <!-- 4. Emerald Gradient -->
-        <div class="lc-icon-opt" data-bg="linear-gradient(135deg,#008069,#00a884)" data-border="none" data-filter="none" onclick="selectLcAppIcon(this)">
-            <div style="width:100%; height:100%; border-radius:50%; background:linear-gradient(135deg,#008069,#00a884); padding:6px; display:flex; align-items:center; justify-content:center;">
+        <div class="lc-icon-opt" data-bg="linear-gradient(135deg,#008069,#10B981)" data-border="none" data-filter="none" onclick="selectLcAppIcon(this)">
+            <div style="width:100%; height:100%; border-radius:50%; background:linear-gradient(135deg,#008069,#10B981); padding:6px; display:flex; align-items:center; justify-content:center;">
                 <img src="leafchat_logo.png" style="width:100%; height:100%; border-radius:50%; object-fit:cover;">
             </div>
         </div>
@@ -217,7 +217,7 @@
 
     <div style="padding:12px 16px 4px; font-weight:600; font-size:15px;">Featured</div>
     <div class="lc-theme-strip">
-        <div class="lc-theme-card selected" style="background:#efeae2;" onclick="applyChatThemePreset('#efeae2', '#d9fdd3', this)"><div class="lc-mini-b1"></div><div class="lc-mini-b2" style="background:#d9fdd3;"></div></div>
+        <div class="lc-theme-card selected" style="background:#EDF7F1;" onclick="applyChatThemePreset('#EDF7F1', '#d9fdd3', this)"><div class="lc-mini-b1"></div><div class="lc-mini-b2" style="background:#d9fdd3;"></div></div>
         <div class="lc-theme-card" style="background:linear-gradient(135deg,#e0c3fc,#8ec5fc);" onclick="applyChatThemePreset('linear-gradient(135deg,#e0c3fc,#8ec5fc)', '#e1bee7', this)"><div class="lc-mini-b1"></div><div class="lc-mini-b2" style="background:#e1bee7;"></div></div>
         <div class="lc-theme-card" style="background:linear-gradient(135deg,#1e3c72,#2a5298);" onclick="applyChatThemePreset('linear-gradient(135deg,#1e3c72,#2a5298)', '#bbdefb', this)"><div class="lc-mini-b1"></div><div class="lc-mini-b2" style="background:#bbdefb;"></div></div>
         <div class="lc-theme-card" style="background:linear-gradient(135deg,#ff9a9e,#fecfef);" onclick="applyChatThemePreset('linear-gradient(135deg,#ff9a9e,#fecfef)', '#f8bbd0', this)"><div class="lc-mini-b1"></div><div class="lc-mini-b2" style="background:#f8bbd0;"></div></div>
@@ -266,14 +266,14 @@
             <span style="font-size:13px; margin-top:6px;">Gallery</span>
         </label>
         <input type="file" id="lcCustomWallInput" accept="image/*" style="display:none;" onchange="handleCustomWallpaper(this)">
-        <div onclick="localStorage.setItem('lc_chat_bg','#efeae2'); applyGlobalLeafChatTheme(); alert('Reset to default!');" style="display:flex; flex-direction:column; align-items:center; cursor:pointer;">
+        <div onclick="localStorage.setItem('lc_chat_bg','#EDF7F1'); applyGlobalLeafChatTheme(); alert('Reset to default!');" style="display:flex; flex-direction:column; align-items:center; cursor:pointer;">
             <div style="width:56px; height:56px; border-radius:50%; background:#f0f2f5; display:flex; align-items:center; justify-content:center; font-size:22px;">🔄</div>
             <span style="font-size:13px; margin-top:6px;">Reset</span>
         </div>
     </div>
     <div class="lc-circle-grid">
-        <div class="lc-color-dot" style="background:#efeae2;" onclick="localStorage.setItem('lc_chat_bg','#efeae2'); applyGlobalLeafChatTheme();"></div>
-        <div class="lc-color-dot" style="background:#0b141a;" onclick="localStorage.setItem('lc_chat_bg','#0b141a'); applyGlobalLeafChatTheme();"></div>
+        <div class="lc-color-dot" style="background:#EDF7F1;" onclick="localStorage.setItem('lc_chat_bg','#EDF7F1'); applyGlobalLeafChatTheme();"></div>
+        <div class="lc-color-dot" style="background:#071511;" onclick="localStorage.setItem('lc_chat_bg','#071511'); applyGlobalLeafChatTheme();"></div>
         <div class="lc-color-dot" style="background:#d8f3dc;" onclick="localStorage.setItem('lc_chat_bg','#d8f3dc'); applyGlobalLeafChatTheme();"></div>
         <div class="lc-color-dot" style="background:#e3f2fd;" onclick="localStorage.setItem('lc_chat_bg','#e3f2fd'); applyGlobalLeafChatTheme();"></div>
     </div>

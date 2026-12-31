@@ -76,7 +76,7 @@ function renderCallStatusIcon($is_outgoing, $is_missed, $is_rejected = false) {
             <path fill="#ea0038" stroke="none" d="M21 15.5c-2.5-1.8-5.6-2.8-9-2.8s-6.5 1-9 2.8c-.6.4-.8 1.2-.4 1.8l1.6 2.2c.4.6 1.2.8 1.8.4 1.2-.7 2.5-1.2 3.9-1.4.5-.1.9-.5.9-1v-1.8c.7-.1 1.5-.1 2.2 0v1.8c0 .5.4.9.9 1 1.4.2 2.7.7 3.9 1.4.6.4 1.4.2 1.8-.4l1.6-2.2c.4-.6.2-1.4-.4-1.8z"/>
         </svg>';
     }
-    $color = $is_outgoing ? '#027eb5' : '#00a884';
+    $color = $is_outgoing ? '#027eb5' : '#10B981';
     $arrow = $is_outgoing
         ? '<polyline points="15 3 21 3 21 9"/><line x1="14" y1="10" x2="21" y2="3"/>'
         : '<polyline points="21 9 15 9 15 3"/><line x1="21" y1="3" x2="15" y2="9"/>';
@@ -110,7 +110,7 @@ if ($info_user_id > 0) {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Calls - LeafChat</title>
+    <title>Calls - CalyxChat</title>
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
         body { background: #ffffff; color: #111b21; padding-bottom: 85px; }
@@ -141,12 +141,12 @@ if ($info_user_id > 0) {
 
         /* Call Info Profile View (Matches Screenshot) */
         .info-hero { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 12px 20px 22px; border-bottom: 1px solid #f0f2f5; }
-        .info-avatar-lg { width: 104px; height: 104px; border-radius: 50%; background: #00a884; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 40px; font-weight: 700; object-fit: cover; margin-bottom: 14px; }
+        .info-avatar-lg { width: 104px; height: 104px; border-radius: 50%; background: #10B981; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 40px; font-weight: 700; object-fit: cover; margin-bottom: 14px; }
         .info-name { font-size: 22px; font-weight: 600; color: #111b21; margin-bottom: 4px; }
         .info-sub { font-size: 14.5px; color: #667781; margin-bottom: 20px; }
         .info-actions { display: flex; justify-content: center; gap: 22px; width: 100%; }
 
-        .fab-call { position: fixed; bottom: 82px; right: 18px; width: 56px; height: 56px; border-radius: 16px; background: #1daa61; color: #ffffff; display: flex; align-items: center; justify-content: center; font-size: 24px; text-decoration: none; box-shadow: 0 4px 12px rgba(29, 170, 97, 0.35); z-index: 90; border: none; cursor: pointer; }
+        .fab-call { position: fixed; bottom: 82px; right: 18px; width: 56px; height: 56px; border-radius: 16px; background: #10B981; color: #ffffff; display: flex; align-items: center; justify-content: center; font-size: 24px; text-decoration: none; box-shadow: 0 4px 12px rgba(29, 170, 97, 0.35); z-index: 90; border: none; cursor: pointer; }
         .wa-modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.45); z-index: 9999; align-items: center; justify-content: center; padding: 16px; }
         .wa-modal.open { display: flex; }
         .wa-modal-card { background: #ffffff; border-radius: 18px; width: 100%; max-width: 360px; padding: 20px; max-height: 80vh; overflow-y: auto; }
@@ -397,7 +397,7 @@ if ($info_user_id > 0) {
                 <button type="button" class="dial-key" onclick="addDigit('0')">0</button>
                 <button type="button" class="dial-key" onclick="clearDigit()">⌫</button>
             </div>
-            <button type="button" onclick="document.getElementById('keypadModal').classList.remove('open'); document.getElementById('newCallModal').classList.add('open');" style="background:#1daa61; color:#fff; border:none; width:56px; height:56px; border-radius:50%; font-size:22px; cursor:pointer;">📞</button>
+            <button type="button" onclick="document.getElementById('keypadModal').classList.remove('open'); document.getElementById('newCallModal').classList.add('open');" style="background:#10B981; color:#fff; border:none; width:56px; height:56px; border-radius:50%; font-size:22px; cursor:pointer;">📞</button>
         </div>
     </div>
 

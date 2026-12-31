@@ -1,8 +1,8 @@
-<!-- LeafChat Polyphonic Ringtones & Message Tones Engine -->
+<!-- CalyxChat Polyphonic Ringtones & Message Tones Engine -->
 <div id="tonePickerModal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.55); z-index:999999; align-items:center; justify-content:center; padding:16px;">
     <div style="background:#ffffff; color:#111b21; width:100%; max-width:390px; border-radius:20px; padding:20px; box-shadow:0 12px 32px rgba(0,0,0,0.28); max-height:85vh; overflow-y:auto;">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; border-bottom:1px solid #f0f2f5; padding-bottom:10px;">
-            <strong style="font-size:18px;">🔔 LeafChat Sound Studio</strong>
+            <strong style="font-size:18px;">🔔 CalyxChat Sound Studio</strong>
             <button type="button" onclick="stopLcRingtone(); document.getElementById('tonePickerModal').style.display='none';" style="background:none; border:none; font-size:20px; cursor:pointer; color:#54656f;">✕</button>
         </div>
 
@@ -12,7 +12,7 @@
         <div style="font-size:13px; font-weight:700; color:#008069; margin-bottom:8px; text-transform:uppercase;">💬 Message Tones (10)</div>
         <div id="msgtoneList" style="display:flex; flex-direction:column; gap:8px; margin-bottom:16px;"></div>
 
-        <button type="button" onclick="stopLcRingtone(); document.getElementById('tonePickerModal').style.display='none';" style="width:100%; background:#00a884; color:#fff; border:none; padding:12px; border-radius:24px; font-weight:600; font-size:15px; cursor:pointer;">Save & Done</button>
+        <button type="button" onclick="stopLcRingtone(); document.getElementById('tonePickerModal').style.display='none';" style="width:100%; background:#10B981; color:#fff; border:none; padding:12px; border-radius:24px; font-weight:600; font-size:15px; cursor:pointer;">Save & Done</button>
     </div>
 </div>
 
@@ -20,7 +20,7 @@
 const LC_RINGTONES = [
     { id: 'mobile_default', name: '📱 Mobile Default Ringtone' },
     { id: 'marimba',        name: 'Marimba Breeze (Modern)' },
-    { id: 'crystal',        name: 'LeafChat Crystal' },
+    { id: 'crystal',        name: 'CalyxChat Crystal' },
     { id: 'horizon',        name: 'Over the Horizon (Soft)' },
     { id: 'galaxy',         name: 'Galaxy Pulse' },
     { id: 'harp',           name: 'Morning Harp' },
@@ -35,7 +35,7 @@ const LC_RINGTONES = [
 const LC_MSGTONES = [
     { id: 'bubble',     name: 'Pop Bubble' },
     { id: 'chime',      name: 'Double Chime' },
-    { id: 'whistle',    name: 'LeafChat Whistle' },
+    { id: 'whistle',    name: 'CalyxChat Whistle' },
     { id: 'glass',      name: 'Crystal Glass' },
     { id: 'wood',       name: 'Soft Marimba Tap' },
     { id: 'droplet',    name: 'Water Droplet' },
@@ -193,9 +193,9 @@ function renderTonePickerUI() {
     const mBox = document.getElementById('msgtoneList');
     if (!rBox || !mBox) return;
 
-    rBox.innerHTML = LC_RINGTONES.map(t => `<div onclick="localStorage.setItem('lc_ringtone','${t.id}'); playLcRingtone('${t.id}', true); renderTonePickerUI();" style="display:flex; justify-content:space-between; align-items:center; padding:10px 14px; border-radius:12px; cursor:pointer; background:${savedRing === t.id ? '#d8fdd2' : '#f5f6f6'}; font-weight:${savedRing === t.id ? '700' : '500'};"><span>${savedRing === t.id ? '✅ ' : '🎵 '}${t.name}</span><button type="button" style="background:#00a884; color:#fff; border:none; padding:4px 10px; border-radius:12px; font-size:12px; cursor:pointer;">▶ Test</button></div>`).join('');
+    rBox.innerHTML = LC_RINGTONES.map(t => `<div onclick="localStorage.setItem('lc_ringtone','${t.id}'); playLcRingtone('${t.id}', true); renderTonePickerUI();" style="display:flex; justify-content:space-between; align-items:center; padding:10px 14px; border-radius:12px; cursor:pointer; background:${savedRing === t.id ? '#d8fdd2' : '#f5f6f6'}; font-weight:${savedRing === t.id ? '700' : '500'};"><span>${savedRing === t.id ? '✅ ' : '🎵 '}${t.name}</span><button type="button" style="background:#10B981; color:#fff; border:none; padding:4px 10px; border-radius:12px; font-size:12px; cursor:pointer;">▶ Test</button></div>`).join('');
 
-    mBox.innerHTML = LC_MSGTONES.map(t => `<div onclick="localStorage.setItem('lc_msgtone','${t.id}'); playLcMessageTone('${t.id}'); renderTonePickerUI();" style="display:flex; justify-content:space-between; align-items:center; padding:10px 14px; border-radius:12px; cursor:pointer; background:${savedMsg === t.id ? '#d8fdd2' : '#f5f6f6'}; font-weight:${savedMsg === t.id ? '700' : '500'};"><span>${savedMsg === t.id ? '✅ ' : '🔔 '}${t.name}</span><button type="button" style="background:#00a884; color:#fff; border:none; padding:4px 10px; border-radius:12px; font-size:12px; cursor:pointer;">▶ Test</button></div>`).join('');
+    mBox.innerHTML = LC_MSGTONES.map(t => `<div onclick="localStorage.setItem('lc_msgtone','${t.id}'); playLcMessageTone('${t.id}'); renderTonePickerUI();" style="display:flex; justify-content:space-between; align-items:center; padding:10px 14px; border-radius:12px; cursor:pointer; background:${savedMsg === t.id ? '#d8fdd2' : '#f5f6f6'}; font-weight:${savedMsg === t.id ? '700' : '500'};"><span>${savedMsg === t.id ? '✅ ' : '🔔 '}${t.name}</span><button type="button" style="background:#10B981; color:#fff; border:none; padding:4px 10px; border-radius:12px; font-size:12px; cursor:pointer;">▶ Test</button></div>`).join('');
 }
 renderTonePickerUI();
 document.addEventListener('DOMContentLoaded', renderTonePickerUI);

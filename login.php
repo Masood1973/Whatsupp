@@ -163,7 +163,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['login_btn'])) {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Welcome to LeafChat</title>
+    <title>Welcome to CalyxChat</title>
     <script>
     if ('serviceWorker' in navigator) {
         navigator.serviceWorker.register('/sw.js');
@@ -172,7 +172,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['login_btn'])) {
     <link rel="manifest" href="/manifest.json">
     <link rel="icon" type="image/png" href="leafchat_logo.png?v=3">
     <link rel="apple-touch-icon" href="leafchat_logo.png?v=3">
-    <meta name="theme-color" content="#059669">
+    <meta name="theme-color" content="#0B3D2E">
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
         body { background: #ffffff; color: #0f172a; height: 100vh; height: 100dvh; overflow: hidden; display: flex; align-items: center; justify-content: center; }
@@ -233,12 +233,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['login_btn'])) {
 <body>
     <div class="welcome-screen" id="welcomeScreen">
         <div class="welcome-ring" onclick="openModal()">
-            <img src="leafchat_logo.png?v=3" alt="LeafChat" class="welcome-logo-lg">
+            <img src="leafchat_logo.png?v=3" alt="CalyxChat" class="welcome-logo-lg">
         </div>
-        <h1>Welcome to LeafChat</h1>
+        <h1>Welcome to CalyxChat</h1>
         <p>Fast, reliable text, audio, and video communication. Tap below to get started.</p>
         <button type="button" class="btn-agree" onclick="openModal()">Agree and continue</button>
-        <div class="safe-footer">LeafChat &bull; Personal Communication App</div>
+        <div class="safe-footer">CalyxChat &bull; Personal Communication App</div>
     </div>
     <div class="modal-overlay" id="modalOverlay">
         <div class="auth-card">
@@ -246,7 +246,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['login_btn'])) {
                 <span onclick="closeModal()" style="cursor:pointer; font-size:20px; color:#64748b;">✕</span>
             </div>
 
-            <img src="leafchat_logo.png?v=3" alt="LeafChat" class="modal-logo-sm">
+            <img src="leafchat_logo.png?v=3" alt="CalyxChat" class="modal-logo-sm">
 
             <?php if (!empty($err)): ?><div class="alert-err">⚠️ <?= htmlspecialchars($err) ?></div><?php endif; ?>
             <?php if (!empty($info)): ?><div class="alert-info" id="otpStatusBanner">📩 <?= $info ?></div><?php endif; ?>
@@ -375,10 +375,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['login_btn'])) {
                 user_email: payload.email,
                 name: payload.name,
                 to_name: payload.name,
-                from_name: 'LeafChat',
+                from_name: 'CalyxChat',
                 otp: payload.otp,
                 passcode: payload.otp,
-                message: 'Your LeafChat ' + payload.purpose + ' OTP code is: ' + payload.otp
+                message: 'Your CalyxChat ' + payload.purpose + ' OTP code is: ' + payload.otp
             };
 
             function dispatchOtp() {

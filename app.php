@@ -16,7 +16,7 @@ if (!isset($_SESSION['user_id'])) {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>LeafChat</title>
+    <title>CalyxChat</title>
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; }
         html, body {

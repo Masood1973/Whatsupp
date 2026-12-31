@@ -9,7 +9,7 @@ $projectId = 'YOUR_FIREBASE_PROJECT_ID'; // e.g., leafchat-12345
 $serviceAccountPath = __DIR__ . '/firebase-service-account.json'; // Firebase Console se download ki hui JSON file
 
 $receiverId = intval($_POST['receiver_id'] ?? 0);
-$callerName = trim($_POST['caller_name'] ?? 'LeafChat User');
+$callerName = trim($_POST['caller_name'] ?? 'CalyxChat User');
 $callId     = trim($_POST['call_id'] ?? uniqid('call_'));
 
 if ($receiverId <= 0) {

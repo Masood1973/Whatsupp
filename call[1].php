@@ -77,7 +77,7 @@ $missed_calls = isset($missed_calls_count) ? (int)$missed_calls_count : 1;
         font-weight: 500;
     }
 
-    /* Active Tab Styling (LeafChat Green Pill) */
+    /* Active Tab Styling (CalyxChat Green Pill) */
     .wa-nav-item.active {
         color: #008069;
     }
@@ -96,7 +96,7 @@ $missed_calls = isset($missed_calls_count) ? (int)$missed_calls_count : 1;
         position: absolute;
         top: 0px;
         right: 10px;
-        background-color: #25d366;
+        background-color: #10B981;
         color: #ffffff;
         font-size: 10px;
         font-weight: bold;
@@ -112,7 +112,7 @@ $missed_calls = isset($missed_calls_count) ? (int)$missed_calls_count : 1;
         right: 14px;
         width: 8px;
         height: 8px;
-        background-color: #25d366;
+        background-color: #10B981;
         border-radius: 50%;
     }
 

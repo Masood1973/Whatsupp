@@ -8,7 +8,7 @@ session_destroy();
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Logging Out - LeafChat</title>
+    <title>Logging Out - CalyxChat</title>
     <link rel="icon" type="image/png" href="leafchat_logo.png?v=3">
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
@@ -72,10 +72,10 @@ session_destroy();
 <body>
     <div class="logout-popup">
         <div class="logo-box">
-            <img src="leafchat_logo.png?v=3" alt="LeafChat">
+            <img src="leafchat_logo.png?v=3" alt="CalyxChat">
         </div>
         <h2>Logging out...</h2>
-        <p>See you soon on LeafChat</p>
+        <p>See you soon on CalyxChat</p>
     </div>
 
     <script>

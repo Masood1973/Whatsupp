@@ -134,6 +134,6 @@ function stopVoiceRec() {
     if (mediaRecorder && mediaRecorder.state !== 'inactive') {
         mediaRecorder.stop();
         clearInterval(recInterval);
-        document.getElementById('holdRecordBtn').style.background = '#00a884';
+        document.getElementById('holdRecordBtn').style.background = '#10B981';
     }
 }

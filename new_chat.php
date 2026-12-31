@@ -56,7 +56,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['save_contact'])) {
             $success_msg = "Contact '$custom_name' saved!";
             $mode = 'chat';
         } else {
-            $error_msg = "No LeafChat user found with '$search_val'.";
+            $error_msg = "No CalyxChat user found with '$search_val'.";
         }
     }
 }
@@ -127,19 +127,19 @@ $back_url = ($mode === 'group') ? 'groups.php' : (($mode === 'broadcast') ? 'new
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>New Chat - LeafChat</title>
+    <title>New Chat - CalyxChat</title>
     <style>
         body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; margin: 0; background: #ffffff; color: #111b21; }
         .header { background: #ffffff; color: #111b21; padding: 15px 16px; display: flex; align-items: center; gap: 15px; border-bottom: 1px solid #e9edef; position: sticky; top: 0; z-index: 10; }
         .back-btn { text-decoration: none; color: #111b21; font-size: 20px; font-weight: bold; }
         .action-row { display: flex; align-items: center; gap: 15px; padding: 14px 16px; text-decoration: none; color: #111b21; font-weight: 600; border-bottom: 1px solid #f0f2f5; cursor: pointer; }
         .action-row:hover { background: #f5f6f6; }
-        .circle-icon { width: 42px; height: 42px; border-radius: 50%; background: #00a884; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0; }
+        .circle-icon { width: 42px; height: 42px; border-radius: 50%; background: #10B981; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0; }
         .avatar { width: 40px; height: 40px; border-radius: 50%; background: #dfe5e7; color: #54656f; display: flex; align-items: center; justify-content: center; font-weight: bold; object-fit: cover; flex-shrink: 0; }
         .section-label { padding: 10px 16px; font-size: 12px; color: #667781; font-weight: 600; background: #f0f2f5; }
         .form-box { padding: 18px 16px; background: #f9f9f9; border-bottom: 1px solid #e9edef; }
         .input-field { width: 100%; padding: 12px; border: 1px solid #ccc; border-radius: 8px; margin-bottom: 12px; box-sizing: border-box; font-size: 15px; }
-        .btn-submit { width: 100%; padding: 12px; background: #00a884; color: #fff; border: none; border-radius: 24px; font-weight: bold; font-size: 15px; cursor: pointer; }
+        .btn-submit { width: 100%; padding: 12px; background: #10B981; color: #fff; border: none; border-radius: 24px; font-weight: bold; font-size: 15px; cursor: pointer; }
         .alert-success { background: #d9fdd3; color: #008069; padding: 12px 16px; font-size: 14px; font-weight: 600; }
         .alert-error { background: #fee2e2; color: #dc2626; padding: 12px 16px; font-size: 14px; font-weight: 600; }
         .chk-row { display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; border-bottom: 1px solid #f0f2f5; cursor: pointer; }
@@ -202,7 +202,7 @@ $back_url = ($mode === 'group') ? 'groups.php' : (($mode === 'broadcast') ? 'new
             </form>
         </div>
 
-        <div class="section-label">SAVED CONTACTS ON LeafChat</div>
+        <div class="section-label">SAVED CONTACTS ON CalyxChat</div>
         <?php if (count($users) > 0): ?>
             <?php foreach ($users as $u): ?>
                 <div class="contact-manage-row">
@@ -246,7 +246,7 @@ $back_url = ($mode === 'group') ? 'groups.php' : (($mode === 'broadcast') ? 'new
             <input type="text" name="group_name" class="input-field" placeholder="Enter Group Name..." required autofocus>
             <button type="submit" name="create_group" class="btn-submit">Create Group</button>
             <p style="font-size: 12px; color: #667781; text-align: center; margin-top: 12px;">
-                Your group will be visible in the LeafChat Community. You can invite members, rename, or delete it after creation.
+                Your group will be visible in the CalyxChat Community. You can invite members, rename, or delete it after creation.
             </p>
         </form>
 
@@ -263,7 +263,7 @@ $back_url = ($mode === 'group') ? 'groups.php' : (($mode === 'broadcast') ? 'new
                         <div class="avatar"><?= strtoupper(substr($u['name'], 0, 1)) ?></div>
                         <span><?= htmlspecialchars($u['name']) ?></span>
                     </div>
-                    <input type="checkbox" name="members[]" value="<?= $u['id'] ?>" style="width:18px; height:18px; accent-color:#00a884;">
+                    <input type="checkbox" name="members[]" value="<?= $u['id'] ?>" style="width:18px; height:18px; accent-color:#10B981;">
                 </label>
             <?php endforeach; ?>
         </form>

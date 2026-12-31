@@ -6,7 +6,7 @@ try {
         owner_id INT NOT NULL,
         peer_id INT NOT NULL,
         theme_key VARCHAR(40) DEFAULT 'default',
-        bg_value VARCHAR(255) DEFAULT '#efeae2',
+        bg_value VARCHAR(255) DEFAULT '#EDF7F1',
         bubble_out VARCHAR(60) DEFAULT '#d9fdd3',
         bubble_in VARCHAR(60) DEFAULT '#ffffff',
         text_out VARCHAR(30) DEFAULT '#111b21',
@@ -19,7 +19,7 @@ try {
 // Save Preset or Custom Photo Wallpaper for This Contact (or All Contacts)
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['save_chat_theme'])) {
     $t_key = trim($_POST['theme_key'] ?? 'default');
-    $bg_val = trim($_POST['bg_value'] ?? '#efeae2');
+    $bg_val = trim($_POST['bg_value'] ?? '#EDF7F1');
     $b_out = trim($_POST['bubble_out'] ?? '#d9fdd3');
     $b_in = trim($_POST['bubble_in'] ?? '#ffffff');
     $t_out = trim($_POST['text_out'] ?? '#111b21');
@@ -59,7 +59,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['save_chat_theme'])) {
 // Fetch Active Theme for This Contact (fallback to peer_id = 0 global chat theme)
 $active_ct = [
     'theme_key' => 'default',
-    'bg_value' => $my_wp ?? '#efeae2',
+    'bg_value' => $my_wp ?? '#EDF7F1',
     'bubble_out' => '#d9fdd3',
     'bubble_in' => '#ffffff',
     'text_out' => '#111b21',
@@ -83,7 +83,7 @@ $doodle_svg = "data:image/svg+xml,%3Csvg xmlns='http://w3.org' width='90' height
 <style id="perContactChatTheme">
     html, body, .messages-box {
         <?php if ($is_photo_wp): ?>
-            background-color: #0b141a !important;
+            background-color: #071511 !important;
         <?php else: ?>
             background-color: <?= htmlspecialchars($active_ct['bg_value']) ?> !important;
         <?php endif; ?>
@@ -147,12 +147,12 @@ $doodle_svg = "data:image/svg+xml,%3Csvg xmlns='http://w3.org' width='90' height
             <input type="hidden" name="text_in" id="ctTIn" value="<?= htmlspecialchars($active_ct['text_in']) ?>">
 
             <div class="ct-grid">
-                <div class="ct-swatch <?= $active_ct['theme_key']==='default'?'active':'' ?>" onclick="pickChatPreset('default','#efeae2','#d9fdd3','#ffffff','#111b21','#111b21')">
-                    <div class="ct-preview-box" style="background:#efeae2;"><div class="ct-pill-in" style="background:#ffffff;"></div><div class="ct-pill-out" style="background:#d9fdd3;"></div></div>
+                <div class="ct-swatch <?= $active_ct['theme_key']==='default'?'active':'' ?>" onclick="pickChatPreset('default','#EDF7F1','#d9fdd3','#ffffff','#111b21','#111b21')">
+                    <div class="ct-preview-box" style="background:#EDF7F1;"><div class="ct-pill-in" style="background:#ffffff;"></div><div class="ct-pill-out" style="background:#d9fdd3;"></div></div>
                     <strong style="font-size:12px;">Classic Doodle</strong>
                 </div>
-                <div class="ct-swatch <?= $active_ct['theme_key']==='dark_doodle'?'active':'' ?>" onclick="pickChatPreset('dark_doodle','#0b141a','#005c4b','#202c33','#ffffff','#ffffff')">
-                    <div class="ct-preview-box" style="background:#0b141a;"><div class="ct-pill-in" style="background:#202c33;"></div><div class="ct-pill-out" style="background:#005c4b;"></div></div>
+                <div class="ct-swatch <?= $active_ct['theme_key']==='dark_doodle'?'active':'' ?>" onclick="pickChatPreset('dark_doodle','#071511','#005c4b','#202c33','#ffffff','#ffffff')">
+                    <div class="ct-preview-box" style="background:#071511;"><div class="ct-pill-in" style="background:#202c33;"></div><div class="ct-pill-out" style="background:#005c4b;"></div></div>
                     <strong style="font-size:12px;">Dark Doodle</strong>
                 </div>
                 <div class="ct-swatch <?= $active_ct['theme_key']==='aurora'?'active':'' ?>" onclick="pickChatPreset('aurora','#041f24','#0d9488','#11323b','#ffffff','#ffffff')">
@@ -177,7 +177,7 @@ $doodle_svg = "data:image/svg+xml,%3Csvg xmlns='http://w3.org' width='90' height
                 </div>
                 <div class="ct-swatch <?= $active_ct['theme_key']==='mint'?'active':'' ?>" onclick="pickChatPreset('mint','#ecfdf5','#059669','#ffffff','#ffffff','#064e3b')">
                     <div class="ct-preview-box" style="background:#ecfdf5;"><div class="ct-pill-in" style="background:#ffffff;"></div><div class="ct-pill-out" style="background:#059669;"></div></div>
-                    <strong style="font-size:12px;">LeafChat Mint</strong>
+                    <strong style="font-size:12px;">CalyxChat Mint</strong>
                 </div>
             </div>
 

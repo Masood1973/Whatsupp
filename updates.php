@@ -207,7 +207,7 @@ function formatStatusTime($datetime) {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Updates - LeafChat</title>
+    <title>Updates - CalyxChat</title>
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
         body { background: #ffffff; color: #111b21; padding-bottom: 135px; }
@@ -233,10 +233,10 @@ function formatStatusTime($datetime) {
         .st-row:hover { background: #f5f6f6; }
         .st-left { display: flex; align-items: center; gap: 14px; flex: 1; min-width: 0; }
         .ring-wrap { position: relative; width: 54px; height: 54px; flex-shrink: 0; }
-        .ring { width: 54px; height: 54px; border-radius: 50%; border: 2.5px solid #25d366; padding: 2px; display: flex; align-items: center; justify-content: center; overflow: hidden; font-weight: 700; font-size: 20px; color: #fff; }
+        .ring { width: 54px; height: 54px; border-radius: 50%; border: 2.5px solid #10B981; padding: 2px; display: flex; align-items: center; justify-content: center; overflow: hidden; font-weight: 700; font-size: 20px; color: #fff; }
         .ring.no-ring { border: none; padding: 0; background: #dfe5e7; color: #54656f; }
         .ring img, .ring-inner { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
-        .plus-badge { position: absolute; bottom: -1px; right: -1px; width: 21px; height: 21px; border-radius: 50%; background: #1daa61; color: #fff; border: 2px solid #fff; font-size: 14px; font-weight: bold; display: flex; align-items: center; justify-content: center; }
+        .plus-badge { position: absolute; bottom: -1px; right: -1px; width: 21px; height: 21px; border-radius: 50%; background: #10B981; color: #fff; border: 2px solid #fff; font-size: 14px; font-weight: bold; display: flex; align-items: center; justify-content: center; }
         .my-st-card { background: rgba(255,255,255,0.92); border: 1px solid #e2e8f0; border-radius: 16px; margin: 6px 14px 10px; padding: 12px 14px; }
         .st-act-btns { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
         .btn-mini { border: none; padding: 6px 10px; border-radius: 10px; font-size: 12px; font-weight: 600; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 3px; }
@@ -247,13 +247,13 @@ function formatStatusTime($datetime) {
 
         .fab-stack { position: fixed; bottom: 80px; right: 18px; display: flex; flex-direction: column; align-items: center; gap: 12px; z-index: 90; }
         .fab-pencil { width: 44px; height: 44px; border-radius: 14px; background: #f0f2f5; color: #111b21; border: none; font-size: 19px; display: flex; align-items: center; justify-content: center; box-shadow: 0 3px 10px rgba(0,0,0,0.14); cursor: pointer; }
-        .fab-camera { width: 56px; height: 56px; border-radius: 16px; background: #1daa61; color: #ffffff; border: none; font-size: 23px; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 12px rgba(29, 170, 97, 0.35); cursor: pointer; }
+        .fab-camera { width: 56px; height: 56px; border-radius: 16px; background: #10B981; color: #ffffff; border: none; font-size: 23px; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 12px rgba(29, 170, 97, 0.35); cursor: pointer; }
 
         .modal-bg { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.62); backdrop-filter: blur(4px); z-index: 999; align-items: center; justify-content: center; padding: 16px; }
         .modal-bg.open { display: flex; }
         .modal-card { background: #fff; color: #111b21; width: 100%; max-width: 390px; border-radius: 20px; padding: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.25); max-height: 90vh; overflow-y: auto; }
         .modal-card textarea { width: 100%; padding: 12px; border: 1px solid #d1d7db; border-radius: 12px; font-size: 15px; resize: none; margin: 10px 0; outline: none; }
-        .btn-post { background: #1daa61; color: #fff; border: none; padding: 12px 20px; border-radius: 22px; font-weight: 700; cursor: pointer; width: 100%; font-size: 15px; }
+        .btn-post { background: #10B981; color: #fff; border: none; padding: 12px 20px; border-radius: 22px; font-weight: 700; cursor: pointer; width: 100%; font-size: 15px; }
 
         .cam-options-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
         .cam-opt-btn { border: 1px solid #cbd5e1; background: #f8fafc; color: #0f172a; padding: 9px 10px; border-radius: 12px; font-size: 13px; font-weight: 600; cursor: pointer; text-align: center; display: flex; align-items: center; justify-content: center; gap: 6px; }
@@ -458,7 +458,7 @@ function formatStatusTime($datetime) {
                 <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
                     <span style="font-size:12.5px; color:#475569; font-weight:600;">Text Background:</span>
                     <select name="bg_color" style="padding:7px 12px; border-radius:10px; border:1px solid #d1d7db; font-size:13px;">
-                        <option value="#008069">LeafChat Green</option>
+                        <option value="#008069">CalyxChat Green</option>
                         <option value="#8ea8f8">Pastel Blue</option>
                         <option value="#1e88e5">Royal Blue</option>
                         <option value="#8e24aa">Purple</option>
@@ -485,7 +485,7 @@ function formatStatusTime($datetime) {
                 <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
                     <span style="font-size:12.5px; color:#475569; font-weight:600;">Background Color:</span>
                     <select name="edit_bg_color" id="editBgColor" style="padding:7px 12px; border-radius:10px; border:1px solid #d1d7db; font-size:13px;">
-                        <option value="#008069">LeafChat Green</option>
+                        <option value="#008069">CalyxChat Green</option>
                         <option value="#8ea8f8">Pastel Blue</option>
                         <option value="#1e88e5">Royal Blue</option>
                         <option value="#8e24aa">Purple</option>
@@ -530,7 +530,7 @@ function formatStatusTime($datetime) {
 
         <div style="padding:12px 14px 24px; background:#111b21; display:flex; align-items:center; gap:10px;">
             <input type="text" id="previewCaptionInput" placeholder="Add a caption..." style="flex:1; padding:12px 16px; border-radius:24px; border:none; background:#2a3942; color:#ffffff; font-size:15px; outline:none;">
-            <button type="button" id="previewSendBtn" onclick="submitCapturedStatus()" style="width:50px; height:50px; border-radius:50%; background:#00a884; color:#ffffff; border:none; font-size:21px; cursor:pointer; flex-shrink:0;">➤</button>
+            <button type="button" id="previewSendBtn" onclick="submitCapturedStatus()" style="width:50px; height:50px; border-radius:50%; background:#10B981; color:#ffffff; border:none; font-size:21px; cursor:pointer; flex-shrink:0;">➤</button>
         </div>
     </div>
 
@@ -948,7 +948,7 @@ function toggleMyStatusActions(e) {
     <!-- Camera & Gallery Grid (Dono ek size ke boxes) -->
     <div style="display:grid; grid-template-columns:repeat(2, 1fr); gap:8px; padding:0 12px;">
         <div onclick="document.getElementById('addStatusHubModal').style.display='none'; openLiveCamera();" style="aspect-ratio:1/1; background:#e9edef; border-radius:12px; display:flex; flex-direction:column; align-items:center; justify-content:center; cursor:pointer; color:#54656f;">
-            <span style="font-size:32px; color:#00a884;">📷</span>
+            <span style="font-size:32px; color:#10B981;">📷</span>
             <span style="font-size:14px; font-weight:600; margin-top:6px;">Camera</span>
         </div>
                 <label for="hubGalleryInput" style="aspect-ratio:1/1; background:#f0f2f5; border-radius:12px; display:flex; flex-direction:column; align-items:center; justify-content:center; cursor:pointer; color:#54656f; text-align:center; padding:10px;">
@@ -974,7 +974,7 @@ function toggleMyStatusActions(e) {
 
     <div style="padding:16px; text-align:center; flex:1; overflow-y:auto;">
         <p style="color:#54656f; font-size:14px; margin-bottom:12px;">Select 2 to 6 photos to combine into a grid:</p>
-        <label for="collageFilesInput" style="display:inline-block; padding:10px 20px; background:#00a884; color:#fff; border-radius:22px; font-weight:600; cursor:pointer; margin-bottom:16px;">
+        <label for="collageFilesInput" style="display:inline-block; padding:10px 20px; background:#10B981; color:#fff; border-radius:22px; font-weight:600; cursor:pointer; margin-bottom:16px;">
             🖼️ Choose Photos
         </label>
         <input type="file" id="collageFilesInput" accept="image/*" multiple style="display:none;" onchange="
@@ -1016,7 +1016,7 @@ function toggleMyStatusActions(e) {
     <form action="updates.php" method="POST" style="padding:14px; background:#f0f2f5; display:flex; gap:10px; align-items:center;">
         <input type="hidden" name="live_camera_data" id="collageBase64Input">
         <input type="text" name="status_text" placeholder="Add a caption..." style="flex:1; padding:12px 15px; border-radius:25px; border:1px solid #ccc; outline:none;">
-        <button type="submit" name="post_status" id="submitCollageBtn" disabled style="width:48px; height:48px; border-radius:50%; border:none; background:#00a884; color:#fff; font-size:18px; cursor:pointer; opacity:0.5;">&#10148;</button>
+        <button type="submit" name="post_status" id="submitCollageBtn" disabled style="width:48px; height:48px; border-radius:50%; border:none; background:#10B981; color:#fff; font-size:18px; cursor:pointer; opacity:0.5;">&#10148;</button>
     </form>
 </div>
 <!-- ==================== VOICE RECORDER MODAL (WEBVIEW + NATIVE FALLBACK) ==================== -->
@@ -1058,7 +1058,7 @@ function toggleMyStatusActions(e) {
                 }).catch(function(err) {
                     lbl.innerText = 'Use Phone Mic button below 👇';
                 });
-            " style="padding:14px 24px; border-radius:30px; border:none; background:#00a884; color:#fff; font-size:16px; font-weight:600; cursor:pointer;">🎤 Start</button>
+            " style="padding:14px 24px; border-radius:30px; border:none; background:#10B981; color:#fff; font-size:16px; font-weight:600; cursor:pointer;">🎤 Start</button>
 
             <!-- 2. STOP BUTTON (Direct Processing - No waiting for onstop!) -->
             <button type="button" id="stopRecBtn" onclick="
@@ -1092,7 +1092,7 @@ function toggleMyStatusActions(e) {
             <form id="voiceUploadForm" action="updates.php" method="POST" style="display:none; margin:0;">
                 <input type="hidden" name="bg_color" id="voiceBgInput" value="#5c5356">
                 <input type="hidden" name="voice_base64_data" id="voiceBase64Input" value="">
-                <button type="submit" name="post_status" style="width:54px; height:54px; border-radius:50%; border:none; background:#25d366; color:#fff; font-size:22px; cursor:pointer;">&#10148;</button>
+                <button type="submit" name="post_status" style="width:54px; height:54px; border-radius:50%; border:none; background:#10B981; color:#fff; font-size:22px; cursor:pointer;">&#10148;</button>
             </form>
         </div>
 
@@ -1124,13 +1124,13 @@ function toggleMyStatusActions(e) {
 
     <div style="padding:12px 16px; background:#202c33; display:flex; gap:10px; align-items:center;">
         <input type="text" id="aiPromptBox" placeholder="Describe an image (e.g. Sunset over mountains)..." style="flex:1; padding:12px 16px; border-radius:24px; border:none; background:#2a3942; color:#fff; font-size:14.5px; outline:none;">
-        <button type="button" onclick="var p=document.getElementById('aiPromptBox').value.trim(); if(!p){alert('Please describe an image first!');return;} var h=document.getElementById('aiLoadingHint'); var im=document.getElementById('aiGeneratedImg'); h.style.display='block'; h.innerText='✨ Generating AI image... Wait 5s'; im.style.display='none'; var d='image.'+'pollinations'+'.ai/prompt/'; var u='https://'+d+encodeURIComponent(p)+'?width=720&height=1280&nologo=true&seed='+Math.floor(Math.random()*9999); im.onload=function(){h.style.display='none'; im.style.display='block'; document.getElementById('aiImageUrlInput').value=u; document.getElementById('aiCaptionInput').value='✨ '+p; document.getElementById('aiPostForm').style.display='flex';}; im.src=u;" style="padding:12px 18px; border-radius:24px; border:none; background:#00a884; color:#fff; font-weight:600; cursor:pointer;">Generate</button>
+        <button type="button" onclick="var p=document.getElementById('aiPromptBox').value.trim(); if(!p){alert('Please describe an image first!');return;} var h=document.getElementById('aiLoadingHint'); var im=document.getElementById('aiGeneratedImg'); h.style.display='block'; h.innerText='✨ Generating AI image... Wait 5s'; im.style.display='none'; var d='image.'+'pollinations'+'.ai/prompt/'; var u='https://'+d+encodeURIComponent(p)+'?width=720&height=1280&nologo=true&seed='+Math.floor(Math.random()*9999); im.onload=function(){h.style.display='none'; im.style.display='block'; document.getElementById('aiImageUrlInput').value=u; document.getElementById('aiCaptionInput').value='✨ '+p; document.getElementById('aiPostForm').style.display='flex';}; im.src=u;" style="padding:12px 18px; border-radius:24px; border:none; background:#10B981; color:#fff; font-weight:600; cursor:pointer;">Generate</button>
     </div>
 
     <form id="aiPostForm" action="updates.php" method="POST" style="display:none; padding:12px 16px; background:#111b21; border-top:1px solid #2a3942; gap:10px; align-items:center;">
         <input type="hidden" name="ai_image_url" id="aiImageUrlInput">
         <input type="text" name="status_text" id="aiCaptionInput" placeholder="Add a caption..." style="flex:1; padding:11px 16px; border-radius:24px; border:none; background:#2a3942; color:#fff; font-size:14.5px; outline:none;">
-        <button type="submit" name="post_status" style="width:48px; height:48px; border-radius:50%; border:none; background:#25d366; color:#fff; font-size:20px; cursor:pointer;">&#10148;</button>
+        <button type="submit" name="post_status" style="width:48px; height:48px; border-radius:50%; border:none; background:#10B981; color:#fff; font-size:20px; cursor:pointer;">&#10148;</button>
     </form>
 </div>
 
@@ -1174,10 +1174,10 @@ function toggleMyStatusActions(e) {
         // Agar server external API block kare to built-in songs dikhayein
         if (empty($songs_list)) {
             $songs_list = [
-                ['trackName' => 'Calm Lo-Fi Chill', 'artistName' => 'LeafChat Studio', 'artworkUrl100' => 'leafchat_logo.png', 'previewUrl' => 'https://soundhelix.com'],
-                ['trackName' => 'Romantic Acoustic', 'artistName' => 'LeafChat Originals', 'artworkUrl100' => 'leafchat_logo.png', 'previewUrl' => 'https://soundhelix.com'],
-                ['trackName' => 'Upbeat Celebration', 'artistName' => 'LeafChat Party', 'artworkUrl100' => 'leafchat_logo.png', 'previewUrl' => 'https://soundhelix.com'],
-                ['trackName' => 'Night Drive Vibe', 'artistName' => 'LeafChat Beats', 'artworkUrl100' => 'leafchat_logo.png', 'previewUrl' => 'https://soundhelix.com']
+                ['trackName' => 'Calm Lo-Fi Chill', 'artistName' => 'CalyxChat Studio', 'artworkUrl100' => 'leafchat_logo.png', 'previewUrl' => 'https://soundhelix.com'],
+                ['trackName' => 'Romantic Acoustic', 'artistName' => 'CalyxChat Originals', 'artworkUrl100' => 'leafchat_logo.png', 'previewUrl' => 'https://soundhelix.com'],
+                ['trackName' => 'Upbeat Celebration', 'artistName' => 'CalyxChat Party', 'artworkUrl100' => 'leafchat_logo.png', 'previewUrl' => 'https://soundhelix.com'],
+                ['trackName' => 'Night Drive Vibe', 'artistName' => 'CalyxChat Beats', 'artworkUrl100' => 'leafchat_logo.png', 'previewUrl' => 'https://soundhelix.com']
             ];
         }
         foreach ($songs_list as $song):
@@ -1227,7 +1227,7 @@ function toggleMyStatusActions(e) {
 
         <div style="display:flex; gap:10px; align-items:center;">
             <input type="text" name="status_text" placeholder="Add a caption with this song..." style="flex:1; padding:11px 16px; border-radius:24px; border:1px solid #ccc; outline:none; font-size:14.5px;">
-            <button type="submit" name="post_status" style="width:48px; height:48px; border-radius:50%; border:none; background:#00a884; color:#fff; font-size:19px; cursor:pointer;">&#10148;</button>
+            <button type="submit" name="post_status" style="width:48px; height:48px; border-radius:50%; border:none; background:#10B981; color:#fff; font-size:19px; cursor:pointer;">&#10148;</button>
         </div>
     </form>
 
@@ -1280,7 +1280,7 @@ function toggleMyStatusActions(e) {
                 }).catch(function(err) {
                     lbl.innerText = 'Use Phone Recorder below 👇';
                 });
-            " style="padding:14px 26px; border-radius:30px; border:none; background:#00a884; color:#fff; font-size:16px; font-weight:700; cursor:pointer;">🎤 START</button>
+            " style="padding:14px 26px; border-radius:30px; border:none; background:#10B981; color:#fff; font-size:16px; font-weight:700; cursor:pointer;">🎤 START</button>
             <!-- STOP BUTTON (100% Clean & Fast) -->
             <button type="button" id="nvStopBtn" onclick="
                 this.style.display = 'none';
@@ -1353,7 +1353,7 @@ function toggleMyStatusActions(e) {
             <form id="nvSendForm" action="updates.php" method="POST" style="display:none; margin:0;">
                 <input type="hidden" name="bg_color" value="#5c5356">
                 <input type="hidden" name="voice_base64_data" id="nvBase64" value="">
-                <button type="submit" name="post_status" style="width:54px; height:54px; border-radius:50%; border:none; background:#25d366; color:#fff; font-size:22px; cursor:pointer;">&#10148;</button>
+                <button type="submit" name="post_status" style="width:54px; height:54px; border-radius:50%; border:none; background:#10B981; color:#fff; font-size:22px; cursor:pointer;">&#10148;</button>
             </form>
         </div>
 

@@ -40,9 +40,9 @@ self.addEventListener('periodicsync', (event) => {
 
 self.addEventListener('push', (event) => {
     const data = event.data ? event.data.json() : {};
-    const title = data.title || 'LeafChat';
+    const title = data.title || 'CalyxChat';
     const options = {
-        body: data.body || 'You have a new message or call on LeafChat',
+        body: data.body || 'You have a new message or call on CalyxChat',
         icon: '/leafchat_logo.png',
         badge: '/leafchat_logo.png',
         vibrate:,

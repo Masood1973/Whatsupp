@@ -108,16 +108,16 @@ $all_contacts = $c_st->fetchAll(PDO::FETCH_ASSOC);
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>LeafChat Joint Call</title>
+    <title>CalyxChat Joint Call</title>
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-        body { background: #0b141a; color: #fff; height: 100vh; height: 100dvh; display: flex; flex-direction: column; justify-content: space-between; overflow: hidden; }
+        body { background: #071511; color: #fff; height: 100vh; height: 100dvh; display: flex; flex-direction: column; justify-content: space-between; overflow: hidden; }
         .cf-header { padding: 14px 18px; background: rgba(17,27,33,0.92); display: flex; align-items: center; justify-content: space-between; }
         .cf-grid { flex: 1; display: grid; gap: 8px; padding: 10px; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); align-content: center; overflow-y: auto; }
         .tile { position: relative; background: #1f2c34; border-radius: 16px; overflow: hidden; min-height: 205px; display: flex; flex-direction: column; align-items: center; justify-content: center; border: 1px solid rgba(255,255,255,0.12); }
         .tile video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
         .tile.self video { transform: scaleX(-1); }
-        .tile-av { width: 70px; height: 70px; border-radius: 50%; background: #00a884; display: flex; align-items: center; justify-content: center; font-size: 26px; font-weight: 700; }
+        .tile-av { width: 70px; height: 70px; border-radius: 50%; background: #10B981; display: flex; align-items: center; justify-content: center; font-size: 26px; font-weight: 700; }
         .tile-name { position: absolute; bottom: 10px; left: 10px; background: rgba(0,0,0,0.6); padding: 4px 10px; border-radius: 10px; font-size: 12px; font-weight: 600; z-index: 3; }
         .controls-bar { background: rgba(17,27,33,0.95); padding: 12px 22px; border-radius: 40px; display: flex; align-items: center; gap: 14px; margin: 0 auto 18px; }
         .ctrl-btn { width: 48px; height: 48px; border-radius: 50%; background: rgba(255,255,255,0.16); color: #fff; border: none; font-size: 18px; cursor: pointer; }
@@ -129,9 +129,9 @@ $all_contacts = $c_st->fetchAll(PDO::FETCH_ASSOC);
     <div class="cf-header">
         <div>
             <strong style="font-size:16px;">👥 Joint <?= ucfirst($call_type) ?> Call</strong>
-            <div style="font-size:12px; color:#25d366;" id="cfTimer">🔒 Encrypted · 00:00</div>
+            <div style="font-size:12px; color:#10B981;" id="cfTimer">🔒 Encrypted · 00:00</div>
         </div>
-        <button type="button" onclick="document.getElementById('addPersonModal').style.display='flex'" style="background:#00a884; color:#fff; border:none; padding:7px 14px; border-radius:18px; font-size:13px; font-weight:700; cursor:pointer;">➕ Add Contact</button>
+        <button type="button" onclick="document.getElementById('addPersonModal').style.display='flex'" style="background:#10B981; color:#fff; border:none; padding:7px 14px; border-radius:18px; font-size:13px; font-weight:700; cursor:pointer;">➕ Add Contact</button>
     </div>
 
     <div class="cf-grid" id="cfGrid">

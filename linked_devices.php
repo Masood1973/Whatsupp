@@ -59,18 +59,18 @@ try {
 <html>
 <head>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Linked Devices - LeafChat</title>
+    <title>Linked Devices - CalyxChat</title>
     <style>
         body { font-family: Arial, sans-serif; background: #e5ddd5; margin: 0; padding: 20px; }
         .container { max-width: 600px; margin: auto; background: white; padding: 25px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
-        h2 { color: #075E54; border-bottom: 2px solid #25D366; padding-bottom: 10px; }
-        .qr-box { text-align: center; padding: 20px; background: #f9f9f9; border: 1px dashed #075E54; border-radius: 8px; margin-bottom: 20px; }
+        h2 { color: #0B3D2E; border-bottom: 2px solid #10B981; padding-bottom: 10px; }
+        .qr-box { text-align: center; padding: 20px; background: #f9f9f9; border: 1px dashed #0B3D2E; border-radius: 8px; margin-bottom: 20px; }
         .qr-placeholder { width: 150px; height: 150px; margin: 10px auto; background: #222; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 12px; border-radius: 4px; }
         input[type="text"] { padding: 8px; width: 65%; border: 1px solid #ccc; border-radius: 4px; }
-        button { padding: 9px 15px; background: #25D366; color: white; border: none; border-radius: 4px; cursor: pointer; font-weight: bold; }
+        button { padding: 9px 15px; background: #10B981; color: white; border: none; border-radius: 4px; cursor: pointer; font-weight: bold; }
         .device-item { display: flex; justify-content: space-between; align-items: center; padding: 12px; border-bottom: 1px solid #eee; }
         .logout-btn { color: #d9534f; text-decoration: none; font-weight: bold; font-size: 14px; }
-        .back-link { display: inline-block; margin-bottom: 15px; color: #075E54; text-decoration: none; font-weight: bold; }
+        .back-link { display: inline-block; margin-bottom: 15px; color: #0B3D2E; text-decoration: none; font-weight: bold; }
     </style>
 </head>
 <body>
@@ -80,7 +80,7 @@ try {
         <?php if(isset($msg)) echo "<p style='color:green;'>$msg</p>"; ?>
 
         <div class="qr-box">
-            <p><strong>Link a Device (LeafChat Web / Desktop)</strong></p>
+            <p><strong>Link a Device (CalyxChat Web / Desktop)</strong></p>
             <div class="qr-placeholder">[ QR CODE SCANNER ]</div>
             <form method="POST">
                 <input type="text" name="device_name" placeholder="Device Name (e.g. Chrome Windows, MacBook)" required>

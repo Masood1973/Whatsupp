@@ -290,7 +290,7 @@ $pdo->prepare("INSERT INTO group_call_participants (gcall_id, user_id, last_seen
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
         body {
-            background: #0b141a; color: #ffffff; height: 100vh; height: 100dvh;
+            background: #071511; color: #ffffff; height: 100vh; height: 100dvh;
             display: flex; flex-direction: column; justify-content: space-between; overflow: hidden;
         }
         .gc-header {
@@ -312,7 +312,7 @@ $pdo->prepare("INSERT INTO group_call_participants (gcall_id, user_id, last_seen
         }
         .tile.self-tile video { transform: scaleX(-1); }
         .tile-avatar {
-            width: 72px; height: 72px; border-radius: 50%; background: #00a884; color: #fff;
+            width: 72px; height: 72px; border-radius: 50%; background: #10B981; color: #fff;
             display: flex; align-items: center; justify-content: center; font-size: 28px;
             font-weight: 700; z-index: 2;
         }
@@ -342,7 +342,7 @@ $pdo->prepare("INSERT INTO group_call_participants (gcall_id, user_id, last_seen
     <div class="gc-header">
         <div>
             <strong style="font-size: 16px; display: block;"><?= htmlspecialchars($group_name) ?></strong>
-            <span style="font-size: 12px; color: #25d366;" id="gcStatus">🔒 Group <?= ucfirst($call_type) ?> Call · 00:00</span>
+            <span style="font-size: 12px; color: #10B981;" id="gcStatus">🔒 Group <?= ucfirst($call_type) ?> Call · 00:00</span>
         </div>
         <span style="font-size: 12px; color: #8696a0;" id="partCount">1 in call</span>
     </div>

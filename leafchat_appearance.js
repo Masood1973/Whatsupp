@@ -81,10 +81,10 @@ function generateAiChatWallpaper() {
 
 function restoreLcSelectedCheckmarks() {
     var accent = (localStorage.getItem('lc_accent_color') || '#008069').toLowerCase();
-    var chatBg = localStorage.getItem('lc_chat_bg') || '#efeae2';
+    var chatBg = localStorage.getItem('lc_chat_bg') || '#EDF7F1';
     var bubble = (localStorage.getItem('lc_bubble_color') || '#d9fdd3').toLowerCase();
     var iconBg = localStorage.getItem('lc_icon_bg') || '#ffffff';
-    var iconBrd = localStorage.getItem('lc_icon_border') || '#25d366';
+    var iconBrd = localStorage.getItem('lc_icon_border') || '#10B981';
 
     var iconOpts = document.querySelectorAll('#lcAppIconGrid .lc-icon-opt');
     for (var i = 0; i < iconOpts.length; i++) {

@@ -59,7 +59,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['save_storage_key'])) 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Storage and data - LeafChat</title>
+    <title>Storage and data - CalyxChat</title>
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
         body { background: #f6f7f8; color: #111b21; padding-bottom: 40px; }
@@ -80,12 +80,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['save_storage_key'])) 
         .wa-switch input { opacity: 0; width: 0; height: 0; }
         .wa-slider { position: absolute; cursor: pointer; inset: 0; background-color: #94a3b8; transition: .25s; border-radius: 34px; }
         .wa-slider:before { position: absolute; content: "−"; font-size: 13px; font-weight: bold; color: #64748b; display: flex; align-items: center; justify-content: center; height: 22px; width: 22px; left: 3px; bottom: 3px; background-color: white; transition: .25s; border-radius: 50%; }
-        .wa-switch input:checked + .wa-slider { background-color: #1daa61; }
-        .wa-switch input:checked + .wa-slider:before { content: "✓"; color: #1daa61; transform: translateX(20px); }
+        .wa-switch input:checked + .wa-slider { background-color: #10B981; }
+        .wa-switch input:checked + .wa-slider:before { content: "✓"; color: #10B981; transform: translateX(20px); }
 
         .lc-modal { display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.65); z-index: 99999; align-items: center; justify-content: center; padding: 16px; }
         .lc-card { background: #ffffff; color: #111b21; border-radius: 22px; width: 100%; max-width: 375px; padding: 22px; box-shadow: 0 18px 45px rgba(0,0,0,0.25); }
-        .lc-btn { width: 100%; padding: 12px; border: none; border-radius: 22px; background: #00a884; color: #ffffff; font-size: 14.5px; font-weight: 700; cursor: pointer; }
+        .lc-btn { width: 100%; padding: 12px; border: none; border-radius: 22px; background: #10B981; color: #ffffff; font-size: 14.5px; font-weight: 700; cursor: pointer; }
     </style>
 </head>
 <body>
@@ -207,10 +207,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['save_storage_key'])) 
             <input type="hidden" name="save_storage_key" id="autoDownKeyInp">
             <input type="hidden" name="is_checkbox_group" value="1">
             <div style="display:flex; flex-direction:column; gap:10px; margin-bottom:16px;">
-                <label style="display:flex; align-items:center; gap:10px; font-size:15px; cursor:pointer;"><input type="checkbox" name="media_checks[]" value="Photos" id="chkPhotos" style="width:18px; height:18px; accent-color:#00a884;"> Photos</label>
-                <label style="display:flex; align-items:center; gap:10px; font-size:15px; cursor:pointer;"><input type="checkbox" name="media_checks[]" value="Audio" id="chkAudio" style="width:18px; height:18px; accent-color:#00a884;"> Audio</label>
-                <label style="display:flex; align-items:center; gap:10px; font-size:15px; cursor:pointer;"><input type="checkbox" name="media_checks[]" value="Videos" id="chkVideos" style="width:18px; height:18px; accent-color:#00a884;"> Videos</label>
-                <label style="display:flex; align-items:center; gap:10px; font-size:15px; cursor:pointer;"><input type="checkbox" name="media_checks[]" value="Documents" id="chkDocs" style="width:18px; height:18px; accent-color:#00a884;"> Documents</label>
+                <label style="display:flex; align-items:center; gap:10px; font-size:15px; cursor:pointer;"><input type="checkbox" name="media_checks[]" value="Photos" id="chkPhotos" style="width:18px; height:18px; accent-color:#10B981;"> Photos</label>
+                <label style="display:flex; align-items:center; gap:10px; font-size:15px; cursor:pointer;"><input type="checkbox" name="media_checks[]" value="Audio" id="chkAudio" style="width:18px; height:18px; accent-color:#10B981;"> Audio</label>
+                <label style="display:flex; align-items:center; gap:10px; font-size:15px; cursor:pointer;"><input type="checkbox" name="media_checks[]" value="Videos" id="chkVideos" style="width:18px; height:18px; accent-color:#10B981;"> Videos</label>
+                <label style="display:flex; align-items:center; gap:10px; font-size:15px; cursor:pointer;"><input type="checkbox" name="media_checks[]" value="Documents" id="chkDocs" style="width:18px; height:18px; accent-color:#10B981;"> Documents</label>
             </div>
             <button type="submit" class="lc-btn">OK</button>
         </form>

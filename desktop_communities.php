@@ -303,7 +303,7 @@ if ($selected_comm_id > 0) {
 
         <div class="contacts-list">
             <div class="contact-item" style="cursor: pointer;" onclick="document.getElementById('newCommModal').classList.add('open')">
-                <div class="comm-squircle" style="background: #00a884; color: #fff; margin-right: 14px;">👥+</div>
+                <div class="comm-squircle" style="background: #10B981; color: #fff; margin-right: 14px;">👥+</div>
                 <div>
                     <strong style="font-size: 15.5px; display: block;">New community</strong>
                     <span style="font-size: 12.5px; color: #667781;">Bring members together in topic-based groups</span>
@@ -397,7 +397,7 @@ if ($selected_comm_id > 0) {
                             <div class="avatar" style="background: #f0f2f5; font-size: 20px;"><?= htmlspecialchars($ag['icon']) ?></div>
                             <div>
                                 <strong style="font-size: 15px; display: block;"><?= htmlspecialchars($ag['name']) ?></strong>
-                                <span style="font-size: 12px; color: #00a884; font-weight: 600;">New</span>
+                                <span style="font-size: 12px; color: #10B981; font-weight: 600;">New</span>
                             </div>
                         </div>
                         <div style="display: flex; align-items: center; gap: 8px;">
@@ -446,7 +446,7 @@ if ($selected_comm_id > 0) {
         </div>
 
         <!-- Messages List -->
-        <div style="flex: 1; width: 100%; overflow-y: auto; padding: 18px; background: #efeae2; display: flex; flex-direction: column; gap: 10px;">
+        <div style="flex: 1; width: 100%; overflow-y: auto; padding: 18px; background: #EDF7F1; display: flex; flex-direction: column; gap: 10px;">
             <?php if (count($cg_messages) === 0): ?>
                 <div style="margin: auto; background: #ffffff; padding: 12px 18px; border-radius: 12px; font-size: 13px; color: #667781; text-align: center; max-width: 320px;">
                     <?= (int)$curr_cg['is_announcement'] === 1 ? '📢 Welcome to Announcements! Admins can broadcast updates here.' : '💬 Start the conversation in ' . htmlspecialchars($curr_cg['name']) ?>
@@ -470,7 +470,7 @@ if ($selected_comm_id > 0) {
                 <input type="hidden" name="community_id" value="<?= $selected_comm_id ?>">
                 <input type="hidden" name="cg_id" value="<?= $active_cg_id ?>">
                 <input type="text" name="cg_message" required placeholder="Type a message..." style="flex: 1; padding: 11px 16px; border: none; border-radius: 22px; outline: none; font-size: 14px;">
-                <button type="submit" name="send_cg_msg" style="background: #00a884; color: #fff; border: none; width: 42px; height: 42px; border-radius: 50%; font-size: 17px; cursor: pointer;">➤</button>
+                <button type="submit" name="send_cg_msg" style="background: #10B981; color: #fff; border: none; width: 42px; height: 42px; border-radius: 50%; font-size: 17px; cursor: pointer;">➤</button>
             </form>
         <?php else: ?>
             <div style="width: 100%; background: #f0f2f5; padding: 14px; text-align: center; font-size: 13px; color: #667781;">

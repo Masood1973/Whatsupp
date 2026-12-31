@@ -38,7 +38,7 @@ $active_filter = isset($_GET['filter']) ? $_GET['filter'] : 'all';
         background-color: #e9edef;
     }
 
-    /* Active Pill (LeafChat Light Green) */
+    /* Active Pill (CalyxChat Light Green) */
     .wa-pill.active {
         background-color: #d9fdd3;
         color: #008069;

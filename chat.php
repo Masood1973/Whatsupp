@@ -354,7 +354,7 @@ if (isset($_GET['ajax_load'])) {
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
         html, body {
-            background-color: #efeae2;
+            background-color: #EDF7F1;
             display: flex; flex-direction: column; height: 100vh; height: 100dvh;
             width: 100%; overflow: hidden; margin: 0; padding: 0;
         }
@@ -398,9 +398,9 @@ if (isset($_GET['ajax_load'])) {
             background: transparent; color: #667781; font-size: 13px; font-weight: 800;
             display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0;
         }
-        .vo-toggle-btn.active { background: #00a884; border: 1.8px solid #00a884; color: #ffffff; }
+        .vo-toggle-btn.active { background: #10B981; border: 1.8px solid #10B981; color: #ffffff; }
         .chat-footer input[type="text"] { flex: 1; padding: 11px 14px; border: none; border-radius: 24px; outline: none; font-size: 15px; background: #ffffff; min-width: 0; }
-        .send-btn, .mic-btn { width: 42px; height: 42px; border-radius: 50%; background-color: #00a884; color: #ffffff; border: none; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 18px; flex-shrink: 0; }
+        .send-btn, .mic-btn { width: 42px; height: 42px; border-radius: 50%; background-color: #10B981; color: #ffffff; border: none; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 18px; flex-shrink: 0; }
         .mic-btn.recording { background-color: #d93025; }
         .send-btn svg { width: 20px; height: 20px; fill: currentColor; }
 
@@ -554,7 +554,7 @@ if (isset($_GET['ajax_load'])) {
                 <?php foreach ($fwd_contacts as $fc): ?>
                     <label style="display:flex; align-items:center; justify-content:space-between; padding:9px 4px; border-bottom:1px solid #f0f2f5; cursor:pointer;">
                         <span style="font-size:14.5px; font-weight:600;">👤 <?= htmlspecialchars($fc['name']) ?></span>
-                        <input type="checkbox" class="fwd-user-cb" value="<?= (int)$fc['id'] ?>" style="width:18px; height:18px; accent-color:#00a884;">
+                        <input type="checkbox" class="fwd-user-cb" value="<?= (int)$fc['id'] ?>" style="width:18px; height:18px; accent-color:#10B981;">
                     </label>
                 <?php endforeach; ?>
 
@@ -563,12 +563,12 @@ if (isset($_GET['ajax_load'])) {
                     <?php foreach ($fwd_groups as $fg): ?>
                         <label style="display:flex; align-items:center; justify-content:space-between; padding:9px 4px; border-bottom:1px solid #f0f2f5; cursor:pointer;">
                             <span style="font-size:14.5px; font-weight:600;">👥 <?= htmlspecialchars($fg['group_name']) ?></span>
-                            <input type="checkbox" class="fwd-group-cb" value="<?= (int)$fg['id'] ?>" style="width:18px; height:18px; accent-color:#00a884;">
+                            <input type="checkbox" class="fwd-group-cb" value="<?= (int)$fg['id'] ?>" style="width:18px; height:18px; accent-color:#10B981;">
                         </label>
                     <?php endforeach; ?>
                 <?php endif; ?>
             </div>
-            <button type="button" onclick="submitForwardMsg()" style="padding:12px; border-radius:22px; border:none; background:#00a884; color:#ffffff; font-weight:700; font-size:14.5px; cursor:pointer;">Forward Now ➤</button>
+            <button type="button" onclick="submitForwardMsg()" style="padding:12px; border-radius:22px; border:none; background:#10B981; color:#ffffff; font-weight:700; font-size:14.5px; cursor:pointer;">Forward Now ➤</button>
         </div>
     </div>
     <script>
@@ -1059,7 +1059,7 @@ function formatCommInviteBubbles() {
                         <a href="chat.php?chat_with=<?= (int)($chat_with_id ?? 0) ?>&lc_reject_ci=${invId}"
                            style="flex:1; text-align:center; padding:8px; border-radius:14px; background:#fee2e2; color:#dc2626; text-decoration:none; font-weight:700; font-size:13px;">✕ Reject</a>
                         <a href="chat.php?chat_with=<?= (int)($chat_with_id ?? 0) ?>&lc_accept_ci=${invId}"
-                           style="flex:1; text-align:center; padding:8px; border-radius:14px; background:#00a884; color:#ffffff; text-decoration:none; font-weight:700; font-size:13px;">✓ Accept</a>
+                           style="flex:1; text-align:center; padding:8px; border-radius:14px; background:#10B981; color:#ffffff; text-decoration:none; font-weight:700; font-size:13px;">✓ Accept</a>
                     </div>`;
             }
             b.innerHTML = `<div style="font-weight:600; color:#111b21;">${cleanText}</div>${btns}`;

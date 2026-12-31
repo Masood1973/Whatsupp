@@ -1,4 +1,4 @@
-<!-- LeafChat WhatsApp-Style Chat Theme Studio (Featured, Nature, Live, Chat Bubble, Wallpaper & Use AI) -->
+<!-- CalyxChat WhatsApp-Style Chat Theme Studio (Featured, Nature, Live, Chat Bubble, Wallpaper & Use AI) -->
 <style>
     #lcChatThemeStudio {
         display: none; position: fixed; inset: 0; background: #ffffff; color: #111b21;
@@ -85,7 +85,7 @@
     <!-- Row 1: Featured -->
     <div class="ct-sec-title">Featured</div>
     <div class="ct-scroll-row">
-        <div class="ct-card" onclick="applyLcStudioTheme('linear-gradient(180deg,#efeae2,#e2dcd0)', '#d9fdd3', '#ffffff')" style="background:linear-gradient(180deg,#efeae2,#e2dcd0);">
+        <div class="ct-card" onclick="applyLcStudioTheme('linear-gradient(180deg,#EDF7F1,#e2dcd0)', '#d9fdd3', '#ffffff')" style="background:linear-gradient(180deg,#EDF7F1,#e2dcd0);">
             <div class="ct-mini-in"></div><div class="ct-mini-out" style="background:#d9fdd3;"></div>
         </div>
         <div class="ct-card" onclick="applyLcStudioTheme('linear-gradient(160deg,#e9d5ff,#f5d0fe,#bae6fd)', '#9333ea', '#ffffff')" style="background:linear-gradient(160deg,#e9d5ff,#f5d0fe,#bae6fd);">

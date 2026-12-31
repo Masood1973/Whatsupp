@@ -21,7 +21,7 @@ while ($row = $msg_stmt->fetch(PDO::FETCH_ASSOC)) {
         if ($row['media_type'] === 'image') {
             echo "<img src='$path' style='max-width:220px; border-radius:6px; display:block; margin-bottom:5px;'>";
         } else {
-            echo "<a href='$path' target='_blank' style='color:#075E54; font-weight:bold; display:block; margin-bottom:5px;'>[Download File] " . htmlspecialchars($row['message']) . "</a>";
+            echo "<a href='$path' target='_blank' style='color:#0B3D2E; font-weight:bold; display:block; margin-bottom:5px;'>[Download File] " . htmlspecialchars($row['message']) . "</a>";
         }
     }
     

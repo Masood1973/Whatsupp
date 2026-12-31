@@ -72,7 +72,7 @@ try {
             <svg width="68" height="68" viewBox="0 0 64 64" fill="none" xmlns="http://w3.org">
                 <defs>
                     <linearGradient id="bubbleGrad" x1="8" y1="10" x2="48" y2="46" gradientUnits="userSpaceOnUse">
-                        <stop offset="0%" stop-color="#25d366"/>
+                        <stop offset="0%" stop-color="#10B981"/>
                         <stop offset="100%" stop-color="#008069"/>
                     </linearGradient>
                     <linearGradient id="starGrad" x1="34" y1="30" x2="58" y2="56" gradientUnits="userSpaceOnUse">

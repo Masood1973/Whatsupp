@@ -1,5 +1,5 @@
 <?php
-// LeafChat Style Chat 3-Dots Menu & More Submenu Module
+// CalyxChat Style Chat 3-Dots Menu & More Submenu Module
 if (isset($pdo) && isset($current_user_id) && isset($chat_with_id) && $chat_with_id > 0) {
     try {
         $pdo->exec("CREATE TABLE IF NOT EXISTS user_blocks (
@@ -16,7 +16,7 @@ if (isset($pdo) && isset($current_user_id) && isset($chat_with_id) && $chat_with
         $st = $pdo->prepare("SELECT m.*, u.name AS sender_name FROM messages m JOIN users u ON m.sender_id = u.id WHERE (m.sender_id = ? AND m.receiver_id = ?) OR (m.sender_id = ? AND m.receiver_id = ?) ORDER BY m.id ASC");
         $st->execute([$current_user_id, $chat_with_id, $chat_with_id, $current_user_id]);
         $rows = $st->fetchAll(PDO::FETCH_ASSOC);
-        $out = "LeafChat Exported Conversation\n==============================\n\n";
+        $out = "CalyxChat Exported Conversation\n==============================\n\n";
         foreach ($rows as $r) {
             $time = $r['created_at'] ?? '';
             $out .= "[" . $time . "] " . $r['sender_name'] . ": " . ($r['message'] ?: '[Media File]') . "\n";
@@ -108,7 +108,7 @@ if (isset($pdo) && isset($chat_with_id) && $chat_with_id > 0) {
             <?php endif; ?>
         </div>
         <h3 style="font-size:19px; margin-bottom:4px;"><?= htmlspecialchars($contact_profile['name'] ?? 'Contact') ?></h3>
-        <div style="font-size:13.5px; color:#059669; font-weight:600; margin-bottom:10px;"><?= htmlspecialchars($contact_profile['phone'] ?: 'LeafChat User') ?></div>
+        <div style="font-size:13.5px; color:#059669; font-weight:600; margin-bottom:10px;"><?= htmlspecialchars($contact_profile['phone'] ?: 'CalyxChat User') ?></div>
         <div style="background:#f8fafc; padding:10px 14px; border-radius:14px; font-size:13px; color:#475569; margin-bottom:16px;">
             <?= htmlspecialchars($contact_profile['bio'] ?: 'Hey there! I am using LeafChat.') ?>
         </div>

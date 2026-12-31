@@ -1,27 +1,27 @@
-<!-- Global LeafChat Themes Pack -->
+<!-- Global CalyxChat Themes Pack -->
 <style id="LeafChatThemeStyles">
     :root {
-        --bg-main: #ffffff;
-        --bg-sec: #f0f2f5;
+        --bg-main: #f4faf6;
+        --bg-sec: #e8f3ec;
         --bg-card: #ffffff;
-        --text-main: #111b21;
-        --text-muted: #667781;
-        --border-col: #e9edef;
-        --accent-col: #1daa61;
-        --pill-bg: #d8fdd2;
-        --chat-bg: #efeae2;
+        --text-main: #0b241b;
+        --text-muted: #527063;
+        --border-col: #d5e7dc;
+        --accent-col: #0e9f6e;
+        --pill-bg: #d1fae5;
+        --chat-bg: #edf7f1;
     }
 
     body[data-theme="dark"] {
-        --bg-main: #0b141a;
-        --bg-sec: #202c33;
-        --bg-card: #111b21;
-        --text-main: #e9edef;
-        --text-muted: #8696a0;
-        --border-col: #222d34;
-        --accent-col: #00a884;
-        --pill-bg: #0a332c;
-        --chat-bg: #0b141a;
+        --bg-main: #071511;
+        --bg-sec: #0f261f;
+        --bg-card: #0b1d18;
+        --text-main: #eef7f2;
+        --text-muted: #8ab0a0;
+        --border-col: #19382e;
+        --accent-col: #10b981;
+        --pill-bg: #0e392c;
+        --chat-bg: #071511;
     }
 
     body[data-theme="midnight"] {
@@ -125,7 +125,7 @@
     /* Theme Grid Cards */
     .theme-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 12px; }
     .theme-opt { border: 2px solid #e9edef; border-radius: 12px; padding: 12px; cursor: pointer; display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 13.5px; }
-    .theme-opt.active-th { border-color: #1daa61; }
+    .theme-opt.active-th { border-color: #10B981; }
     .th-dot { width: 22px; height: 22px; border-radius: 50%; flex-shrink: 0; border: 1px solid rgba(0,0,0,0.15); }
 </style>
 
@@ -136,14 +136,14 @@
             <strong style="font-size:17px;">🎨 App Themes</strong>
             <button type="button" onclick="document.getElementById('LeafChatThemeModal').style.display='none'" style="border:none; background:none; font-size:18px; color:inherit; cursor:pointer;">✕</button>
         </div>
-        <p style="font-size:12.5px; color:var(--text-muted, #667781);">Choose a look for LeafChat</p>
+        <p style="font-size:12.5px; color:var(--text-muted, #667781);">Choose a look for CalyxChat</p>
 
         <div class="theme-grid">
             <div class="theme-opt" data-th="light" onclick="setLeafChatTheme('light')">
                 <span class="th-dot" style="background:#ffffff;"></span> Light
             </div>
             <div class="theme-opt" data-th="dark" onclick="setLeafChatTheme('dark')">
-                <span class="th-dot" style="background:#0b141a;"></span> Dark
+                <span class="th-dot" style="background:#071511;"></span> Dark
             </div>
             <div class="theme-opt" data-th="midnight" onclick="setLeafChatTheme('midnight')">
                 <span class="th-dot" style="background:#0f172a;"></span> Midnight

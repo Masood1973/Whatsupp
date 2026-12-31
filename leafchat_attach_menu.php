@@ -1,5 +1,5 @@
 <?php
-// LeafChat Rich Attachment Menu Handler (Android & iOS Direct Touch Compatible)
+// CalyxChat Rich Attachment Menu Handler (Android & iOS Direct Touch Compatible)
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['lc_attach_action']) && isset($pdo) && isset($current_user_id)) {
     $act = $_POST['lc_attach_action'];
     $target_uid = isset($chat_with_id) ? (int)$chat_with_id : 0;

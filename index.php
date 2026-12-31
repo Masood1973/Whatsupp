@@ -247,12 +247,12 @@ if (!/Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navig
 
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>LeafChat</title>
+    <title>CalyxChat</title>
     <link rel="manifest" href="/manifest.json">
     <link rel="manifest" href="manifest.json?v=4">
     <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=2">
     <link rel="apple-touch-icon" href="icon-192.png?v=2">
-    <meta name="theme-color" content="#008069">
+    <meta name="theme-color" content="#0B3D2E">
 <?php
 $php_accent = isset($_COOKIE['lc_accent']) ? htmlspecialchars($_COOKIE['lc_accent'], ENT_QUOTES, 'UTF-8') : '#008069';
 $php_dark = (isset($_COOKIE['lc_dark']) && $_COOKIE['lc_dark'] === 'dark');
@@ -302,15 +302,15 @@ $php_dark = (isset($_COOKIE['lc_dark']) && $_COOKIE['lc_dark'] === 'dark');
         .tabs-scroll-container::-webkit-scrollbar { display: none; }
         .filter-chip { text-decoration: none; background-color: #f0f2f5; color: #54656f; font-size: 13.5px; font-weight: 600; padding: 7px 15px; border-radius: 20px; flex-shrink: 0; display: inline-flex; align-items: center; gap: 6px; }
         .filter-chip.active { background-color: #d8fdd2; color: #111b21; }
-        .chip-badge { background-color: #25d366; color: #ffffff; font-size: 11px; font-weight: 700; padding: 1px 6px; border-radius: 10px; }
+        .chip-badge { background-color: #10B981; color: #ffffff; font-size: 11px; font-weight: 700; padding: 1px 6px; border-radius: 10px; }
         .archived-row { display: flex; align-items: center; justify-content: space-between; padding: 13px 20px; text-decoration: none; color: #111b21; font-weight: 600; font-size: 15px; border-bottom: 1px solid #f5f6f6; }
         .chats-vertical-list { display: flex; flex-direction: column; background-color: #ffffff; }
         .chat-row { display: flex; align-items: center; padding: 12px 16px; text-decoration: none; color: inherit; transition: background 0.15s; position: relative; }
         .chat-row.selected-row { background-color: #e7fce3 !important; }
         .chat-avatar-wrap { position: relative; margin-right: 14px; flex-shrink: 0; }
         .chat-avatar { width: 50px; height: 50px; border-radius: 50%; background-color: #dfe5e7; color: #54656f; display: flex; align-items: center; justify-content: center; font-size: 19px; font-weight: 700; object-fit: cover; }
-        .online-dot { position: absolute; bottom: 1px; right: 1px; width: 13px; height: 13px; background: #25d366; border: 2px solid #ffffff; border-radius: 50%; }
-        .sel-check-badge { display: none; position: absolute; bottom: -2px; right: -2px; width: 22px; height: 22px; border-radius: 50%; background: #1daa61; color: #fff; border: 2px solid #fff; font-size: 12px; font-weight: bold; align-items: center; justify-content: center; }
+        .online-dot { position: absolute; bottom: 1px; right: 1px; width: 13px; height: 13px; background: #10B981; border: 2px solid #ffffff; border-radius: 50%; }
+        .sel-check-badge { display: none; position: absolute; bottom: -2px; right: -2px; width: 22px; height: 22px; border-radius: 50%; background: #10B981; color: #fff; border: 2px solid #fff; font-size: 12px; font-weight: bold; align-items: center; justify-content: center; }
         .chat-row.selected-row .sel-check-badge { display: flex; }
 
         .chat-details { flex: 1; min-width: 0; }
@@ -322,10 +322,10 @@ $php_dark = (isset($_COOKIE['lc_dark']) && $_COOKIE['lc_dark'] === 'dark');
         .chat-preview { font-size: 14px; color: #667781; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: flex; align-items: center; gap: 5px; }
         .row-badges { display: flex; align-items: center; gap: 6px; margin-left: 8px; flex-shrink: 0; }
         .status-mini-icon { font-size: 13px; color: #8696a0; }
-        .unread-badge { background-color: #1daa61; color: #ffffff; font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 12px; }
+        .unread-badge { background-color: #10B981; color: #ffffff; font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 12px; }
         .unread-badge-red { background-color: #e53935; color: #ffffff; font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 12px; }
         .comm-tag { background: #e8f5e9; color: #008069; font-size: 10.5px; padding: 2px 6px; border-radius: 6px; font-weight: 700; margin-left: 5px; }
-        .fab-new-chat { position: fixed; right: 20px; bottom: 76px; width: 56px; height: 56px; background-color: #1daa61; color: #ffffff; border-radius: 16px; display: flex; align-items: center; justify-content: center; text-decoration: none; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.22); z-index: 940; }
+        .fab-new-chat { position: fixed; right: 20px; bottom: 76px; width: 56px; height: 56px; background-color: #10B981; color: #ffffff; border-radius: 16px; display: flex; align-items: center; justify-content: center; text-decoration: none; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.22); z-index: 940; }
         .fab-new-chat svg { width: 24px; height: 24px; fill: currentColor; }
     </style>
 <script>
@@ -355,8 +355,8 @@ $php_dark = (isset($_COOKIE['lc_dark']) && $_COOKIE['lc_dark'] === 'dark');
     <div class="top-sticky-area">
         <div class="wa-top-bar">
             <div class="wa-logo-text" style="display: flex; align-items: center; gap: 8px;">
-                <img src="leafchat_logo.png" alt="LeafChat" style="width: 30px; height: 30px; border-radius: 6px; object-fit: contain;">
-                <span>LeafChat</span>
+                <img src="leafchat_logo.png" alt="CalyxChat" style="width: 30px; height: 30px; border-radius: 6px; object-fit: contain;">
+                <span>CalyxChat</span>
             </div>
            <div class="top-icons">
               <label for="quickCameraInput" title="Camera" style="cursor: pointer; display: inline-flex; align-items: center; margin: 0;">
@@ -409,7 +409,7 @@ $php_dark = (isset($_COOKIE['lc_dark']) && $_COOKIE['lc_dark'] === 'dark');
                 <span style="font-size:18px; color:#008069;">📥</span>
                 <span data-i18n="archived">Archived</span>
             </div>
-            <span style="font-size:12.5px; color:#1daa61; font-weight:700;"><?php echo $archived_count; ?></span>
+            <span style="font-size:12.5px; color:#10B981; font-weight:700;"><?php echo $archived_count; ?></span>
         </a>
     <?php endif; ?>
 
@@ -419,7 +419,7 @@ $php_dark = (isset($_COOKIE['lc_dark']) && $_COOKIE['lc_dark'] === 'dark');
             <?php foreach ($my_group_invites as $ginv): ?>
                 <div class="chat-row" style="background:#f0fdf4; border-bottom:1px solid #dcfce7;">
                     <div class="chat-avatar-wrap">
-                        <div class="chat-avatar" style="background-color:#25d366; color:#ffffff;">👥</div>
+                        <div class="chat-avatar" style="background-color:#10B981; color:#ffffff;">👥</div>
                     </div>
                     <div class="chat-details">
                         <div class="chat-row-top">
@@ -434,7 +434,7 @@ $php_dark = (isset($_COOKIE['lc_dark']) && $_COOKIE['lc_dark'] === 'dark');
                                 Invited by <?php echo htmlspecialchars($ginv['inviter_name']); ?>
                             </span>
                             <div class="row-badges">
-                                <a href="groups.php?accept_invite=<?php echo (int)$ginv['invite_id']; ?>" style="background:#00a884; color:#ffffff; font-size:11.5px; font-weight:700; padding:5px 12px; border-radius:14px; text-decoration:none;">Accept</a>
+                                <a href="groups.php?accept_invite=<?php echo (int)$ginv['invite_id']; ?>" style="background:#10B981; color:#ffffff; font-size:11.5px; font-weight:700; padding:5px 12px; border-radius:14px; text-decoration:none;">Accept</a>
                                 <a href="groups.php?decline_invite=<?php echo (int)$ginv['invite_id']; ?>" style="background:#fee2e2; color:#dc2626; font-size:11.5px; font-weight:700; padding:5px 10px; border-radius:14px; text-decoration:none;">Decline</a>
                             </div>
                         </div>
@@ -488,7 +488,7 @@ $php_dark = (isset($_COOKIE['lc_dark']) && $_COOKIE['lc_dark'] === 'dark');
                             <span class="chat-title">
                                 <?php echo htmlspecialchars($c['name']); ?>
                                 <?php if ($is_online): ?>
-                                    <span style="font-size:11px; color:#00a884; font-weight:600; margin-left:5px;">● online</span>
+                                    <span style="font-size:11px; color:#10B981; font-weight:600; margin-left:5px;">● online</span>
                                 <?php endif; ?>
                             </span>
                             <span class="chat-time <?php echo $has_unread ? 'unread' : ''; ?>"><?php echo $time_label; ?></span>
@@ -503,7 +503,7 @@ $php_dark = (isset($_COOKIE['lc_dark']) && $_COOKIE['lc_dark'] === 'dark');
                                     <?php endif; ?>
                                     <span><?php echo !empty($raw_msg) ? htmlspecialchars($raw_msg) : 'Photo'; ?></span>
                                 <?php elseif ($is_voice): ?>
-                                    <span style="color:#00a884;">🎤</span>
+                                    <span style="color:#10B981;">🎤</span>
                                     <span><?php echo !empty($raw_msg) ? htmlspecialchars($raw_msg) : 'Voice message'; ?></span>
                                 <?php elseif (!empty($raw_msg)): ?>
                                     <span><?php echo htmlspecialchars($raw_msg); ?></span>
@@ -688,10 +688,10 @@ $php_dark = (isset($_COOKIE['lc_dark']) && $_COOKIE['lc_dark'] === 'dark');
     <div id="incomingCallModal" style="display:none; position:fixed; top:16px; left:50%; transform:translateX(-50%); background:#111b21; color:#fff; padding:14px 20px; border-radius:16px; box-shadow:0 6px 20px rgba(0,0,0,0.45); z-index:99999; width:92%; max-width:380px; align-items:center; justify-content:space-between;">
         <div>
             <div id="incCallerName" style="font-weight:bold; font-size:15px;">Incoming Call</div>
-            <div id="incCallType" style="font-size:12px; color:#25d366;">LeafChat Call...</div>
+            <div id="incCallType" style="font-size:12px; color:#10B981;">CalyxChat Call...</div>
         </div>
         <div style="display:flex; gap:10px;">
-            <a id="incAcceptBtn" href="#" style="background:#00a884; color:#fff; padding:8px 14px; border-radius:20px; text-decoration:none; font-weight:bold; font-size:13px;">Accept</a>
+            <a id="incAcceptBtn" href="#" style="background:#10B981; color:#fff; padding:8px 14px; border-radius:20px; text-decoration:none; font-weight:bold; font-size:13px;">Accept</a>
             <button onclick="document.getElementById('incomingCallModal').style.display='none'; if(typeof stopLcRingtone==='function') stopLcRingtone();" style="background:#ea4335; color:#fff; border:none; padding:8px 12px; border-radius:20px; font-weight:bold; font-size:13px; cursor:pointer;">Ignore</button>
         </div>
     </div>
@@ -716,7 +716,7 @@ $php_dark = (isset($_COOKIE['lc_dark']) && $_COOKIE['lc_dark'] === 'dark');
             }).catch(function() {});
     }, 2000);
     </script>
-    <a href="leafchat_ai.php" title="Ask LeafChat AI" style="position:fixed; bottom:148px; right:20px; width:48px; height:48px; border-radius:50%; background:conic-gradient(from 45deg,#3b82f6,#10b981,#ec4899,#8b5cf6,#3b82f6); padding:3.5px; box-shadow:0 4px 14px rgba(59,130,246,0.35); z-index:95; display:flex; align-items:center; justify-content:center; text-decoration:none;">
+    <a href="leafchat_ai.php" title="Ask CalyxChat AI" style="position:fixed; bottom:148px; right:20px; width:48px; height:48px; border-radius:50%; background:conic-gradient(from 45deg,#3b82f6,#10b981,#ec4899,#8b5cf6,#3b82f6); padding:3.5px; box-shadow:0 4px 14px rgba(59,130,246,0.35); z-index:95; display:flex; align-items:center; justify-content:center; text-decoration:none;">
         <span style="width:100%; height:100%; border-radius:50%; background:#ffffff; display:flex; align-items:center; justify-content:center; font-size:20px;">✨</span>
     </a>
 
@@ -730,17 +730,17 @@ $php_dark = (isset($_COOKIE['lc_dark']) && $_COOKIE['lc_dark'] === 'dark');
             <p style="font-size:13.5px; color:#667781; line-height:1.45; margin-bottom:20px;">Would you like to join this group conversation?</p>
             <div style="display:flex; gap:10px;">
                 <a id="lcGrpDeclineBtn" href="#" style="flex:1; padding:11px; border-radius:22px; background:#fee2e2; color:#dc2626; text-decoration:none; font-weight:700; font-size:14px;">Decline</a>
-                <a id="lcGrpAcceptBtn" href="#" style="flex:1; padding:11px; border-radius:22px; background:#00a884; color:#ffffff; text-decoration:none; font-weight:700; font-size:14px;">Accept &amp; Join</a>
+                <a id="lcGrpAcceptBtn" href="#" style="flex:1; padding:11px; border-radius:22px; background:#10B981; color:#ffffff; text-decoration:none; font-weight:700; font-size:14px;">Accept &amp; Join</a>
             </div>
         </div>
     </div>
 
-    <div id="lcMsgBanner" onclick="window.location.href=this.getAttribute('data-url')" style="display:none; position:fixed; top:14px; left:50%; transform:translateX(-50%); background:#111b21; color:#ffffff; padding:12px 18px; border-radius:16px; box-shadow:0 8px 24px rgba(0,0,0,0.35); z-index:999999; width:92%; max-width:390px; align-items:center; justify-content:space-between; cursor:pointer; border-left:4px solid #25d366;">
+    <div id="lcMsgBanner" onclick="window.location.href=this.getAttribute('data-url')" style="display:none; position:fixed; top:14px; left:50%; transform:translateX(-50%); background:#111b21; color:#ffffff; padding:12px 18px; border-radius:16px; box-shadow:0 8px 24px rgba(0,0,0,0.35); z-index:999999; width:92%; max-width:390px; align-items:center; justify-content:space-between; cursor:pointer; border-left:4px solid #10B981;">
         <div style="min-width:0; flex:1;">
-            <div id="lcBannerSender" style="font-weight:700; font-size:14.5px; color:#25d366;">New Message</div>
+            <div id="lcBannerSender" style="font-weight:700; font-size:14.5px; color:#10B981;">New Message</div>
             <div id="lcBannerText" style="font-size:13px; color:#e9edef; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; margin-top:2px;">...</div>
         </div>
-        <span style="background:#00a884; color:#fff; font-size:11px; font-weight:700; padding:5px 10px; border-radius:12px; margin-left:10px;">Open</span>
+        <span style="background:#10B981; color:#fff; font-size:11px; font-weight:700; padding:5px 10px; border-radius:12px; margin-left:10px;">Open</span>
     </div>
     <script>
     var lastNotifiedMsgId = parseInt(localStorage.getItem('lc_last_msg_id') || '0', 10);
@@ -916,7 +916,7 @@ $php_dark = (isset($_COOKIE['lc_dark']) && $_COOKIE['lc_dark'] === 'dark');
         
         <input type="text" name="status_text" data-i18n-placeholder="add_status" placeholder="Add a status..." autocomplete="off" style="flex: 1; padding: 12px 16px; border-radius: 25px; border: none; background: #2a3942; color: #fff; font-size: 15px; outline: none;">
         
-        <button type="submit" name="post_status" style="width: 46px; height: 46px; border-radius: 50%; border: none; background: #00a884; color: #fff; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 18px;">
+        <button type="submit" name="post_status" style="width: 46px; height: 46px; border-radius: 50%; border: none; background: #10B981; color: #fff; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 18px;">
             &#10148;
         </button>
     </form>

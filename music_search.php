@@ -33,19 +33,19 @@ echo json_encode([
     'results' => [
         [
             'trackName' => 'Calm Lo-Fi Beat',
-            'artistName' => 'LeafChat Studio',
+            'artistName' => 'CalyxChat Studio',
             'artworkUrl100' => 'https://placehold.co',
             'previewUrl' => 'https://soundhelix.com'
         ],
         [
             'trackName' => 'Evening Acoustic Vibe',
-            'artistName' => 'LeafChat Originals',
+            'artistName' => 'CalyxChat Originals',
             'artworkUrl100' => 'https://placehold.co',
             'previewUrl' => 'https://soundhelix.com'
         ],
         [
             'trackName' => 'Upbeat Celebration',
-            'artistName' => 'LeafChat Party',
+            'artistName' => 'CalyxChat Party',
             'artworkUrl100' => 'https://placehold.co',
             'previewUrl' => 'https://soundhelix.com'
         ]

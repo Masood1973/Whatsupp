@@ -53,7 +53,7 @@ try {
                         <span style="font-size: 12px; color: #15803d;">Invited by <strong><?= htmlspecialchars($inv['inviter_name']) ?></strong></span>
                     </div>
                     <div style="display: flex; gap: 6px;">
-                        <a href="groups.php?accept_invite=<?= $inv['invite_id'] ?>" target="rightFrame" onclick="showStage()" style="background:#00a884; color:#fff; padding:5px 10px; border-radius:14px; font-size:11.5px; font-weight:600; text-decoration:none;">Accept</a>
+                        <a href="groups.php?accept_invite=<?= $inv['invite_id'] ?>" target="rightFrame" onclick="showStage()" style="background:#10B981; color:#fff; padding:5px 10px; border-radius:14px; font-size:11.5px; font-weight:600; text-decoration:none;">Accept</a>
                         <a href="groups.php?decline_invite=<?= $inv['invite_id'] ?>" style="background:#fee2e2; color:#dc2626; padding:5px 10px; border-radius:14px; font-size:11.5px; font-weight:600; text-decoration:none;">Decline</a>
                     </div>
                 </div>
@@ -63,7 +63,7 @@ try {
         <?php if (count($my_groups) > 0): ?>
             <?php foreach ($my_groups as $g): ?>
                 <a href="group_chat.php?group_id=<?= $g['id'] ?>" target="rightFrame" onclick="openChat(this)" class="contact-item desk-grp-row">
-                    <div class="avatar" style="background: #00a884; color: #fff;">👥</div>
+                    <div class="avatar" style="background: #10B981; color: #fff;">👥</div>
                     <div style="flex: 1; min-width: 0;">
                         <strong style="font-size: 15.5px; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
                             <?= htmlspecialchars($g['group_name']) ?>
@@ -87,7 +87,7 @@ try {
     <div class="welcome-wrap" id="welcomeBox" style="display: flex;">
         <div class="promo-card">
             <div style="font-size: 48px;">👥💬</div>
-            <h3>LeafChat Groups</h3>
+            <h3>CalyxChat Groups</h3>
             <p>Select a group on the left to chat, invite members, or create a new group.</p>
             <a href="new_chat.php?mode=group" target="rightFrame" onclick="showStage()" class="btn-calls">+ Create New Group</a>
         </div>
